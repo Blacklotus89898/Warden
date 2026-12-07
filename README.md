@@ -5,6 +5,7 @@
 [![Go 1.25](https://img.shields.io/badge/go-1.25-00ADD8?logo=go)](go.mod)
 [![image](https://img.shields.io/badge/image-ghcr.io%2Fblacklotus89898%2Fwarden-2496ED?logo=docker)](https://github.com/Blacklotus89898/Warden/pkgs/container/warden)
 [![last commit](https://img.shields.io/github/last-commit/Blacklotus89898/Warden)](https://github.com/Blacklotus89898/Warden/commits/main)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 A read-only incident investigator for the homelab. When an alert fires, Warden
 collects the evidence (pods, logs, events, ArgoCD, nodes, the alert's metric,
