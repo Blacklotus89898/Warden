@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/Blacklotus89898/Warden/actions/workflows/ci.yaml/badge.svg)](https://github.com/Blacklotus89898/Warden/actions/workflows/ci.yaml)
 [![image](https://github.com/Blacklotus89898/Warden/actions/workflows/build-image.yaml/badge.svg)](https://github.com/Blacklotus89898/Warden/actions/workflows/build-image.yaml)
+[![release](https://img.shields.io/github/v/release/Blacklotus89898/Warden)](https://github.com/Blacklotus89898/Warden/releases)
 [![Go 1.25](https://img.shields.io/badge/go-1.25-00ADD8?logo=go)](go.mod)
 [![image](https://img.shields.io/badge/image-ghcr.io%2Fblacklotus89898%2Fwarden-2496ED?logo=docker)](https://github.com/Blacklotus89898/Warden/pkgs/container/warden)
 [![last commit](https://img.shields.io/github/last-commit/Blacklotus89898/Warden)](https://github.com/Blacklotus89898/Warden/commits/main)
