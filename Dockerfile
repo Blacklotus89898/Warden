@@ -1,6 +1,6 @@
 # Static Go binary on distroless :nonroot (the Tulip image pattern). Warden
 # only reads the cluster; it still gets no root and a read-only root fs.
-FROM golang:1.25-alpine AS build
+FROM golang:1.27-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
