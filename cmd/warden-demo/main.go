@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/Blacklotus89898/Warden/internal/console"
+	"github.com/Blacklotus89898/Warden/internal/creds"
 	"github.com/Blacklotus89898/Warden/internal/demo"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/journal"
@@ -70,6 +71,7 @@ func main() {
 		UserHeader: "X-Authentik-Username",
 		Notify:     notify.Ntfy{}, // no URL: pushes are off
 	}
+	srv.Creds = func() ([]creds.Item, error) { return demo.Credentials(src.Now), nil }
 	srv.Start(ctx)
 	mux := http.NewServeMux()
 	srv.Routes(mux)

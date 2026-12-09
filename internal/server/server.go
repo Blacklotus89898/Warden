@@ -22,6 +22,7 @@ import (
 	"github.com/Blacklotus89898/Warden/internal/alert"
 	"github.com/Blacklotus89898/Warden/internal/authjwt"
 	"github.com/Blacklotus89898/Warden/internal/console"
+	"github.com/Blacklotus89898/Warden/internal/creds"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/journal"
 	"github.com/Blacklotus89898/Warden/internal/notify"
@@ -76,6 +77,9 @@ type Server struct {
 	Map      *statusmap.Builder // nil = no /map
 	Services *services.Builder  // nil = no /services
 	Console  *console.Console   // nil = no /console
+	// Creds loads the credentials inventory (names and dates, never values);
+	// nil = no /console/credentials and no warden_credential_* metrics.
+	Creds func() ([]creds.Item, error)
 	// PublicURL is where the console is reached (https://warden.lab.home);
 	// pushes link to their investigation there. Empty = no link.
 	PublicURL string
@@ -509,6 +513,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 			enabled = 1
 		}
 		fmt.Fprintf(&b, "# HELP warden_enabled 1 when Warden investigates alerts.\n# TYPE warden_enabled gauge\nwarden_enabled %d\n", enabled)
+		s.credMetrics(&b)
 		fmt.Fprintf(&b, "# HELP warden_build_info Running build.\n# TYPE warden_build_info gauge\nwarden_build_info{version=%q} 1\n", s.Version)
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		_, _ = w.Write([]byte(b.String()))

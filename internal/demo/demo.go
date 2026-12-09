@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/Blacklotus89898/Warden/internal/creds"
 	"math"
 	"net/url"
 	"regexp"
@@ -513,3 +514,14 @@ func (s *Source) Fetch(context.Context) ([]kuma.Monitor, error) {
 }
 
 func f(v float64) *float64 { return &v }
+
+// Credentials is a fake inventory around now: one overdue, one soon, one later, one undated.
+func Credentials(now time.Time) []creds.Item {
+	d := func(days int) string { return now.AddDate(0, 0, days).Format("2006-01-02") }
+	return []creds.Item{
+		{Name: "heartbeat-github-pat", What: "GitHub PAT (repo)", Where: "SealedSecret heartbeat/heartbeat-github-pat", Services: []string{"heartbeat"}, Expires: d(-2), Rotate: "new PAT, reseal, PR"},
+		{Name: "tulip-ghcr-pull", What: "GitHub PAT (read:packages)", Where: "SealedSecret tulip/tulip-ghcr-pull", Services: []string{"tulip"}, Expires: d(9)},
+		{Name: "grafana-admin", What: "Grafana admin login", Where: "SealedSecret monitoring/grafana-admin-credentials", Services: []string{"monitoring"}, Review: d(40)},
+		{Name: "kubeconfig", What: "cluster admin cert", Where: "laptop ~/.kube/config", Services: []string{"kube-system"}},
+	}
+}

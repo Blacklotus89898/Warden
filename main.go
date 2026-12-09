@@ -21,6 +21,7 @@ import (
 
 	"github.com/Blacklotus89898/Warden/internal/authjwt"
 	"github.com/Blacklotus89898/Warden/internal/console"
+	"github.com/Blacklotus89898/Warden/internal/creds"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/journal"
 	"github.com/Blacklotus89898/Warden/internal/kb"
@@ -131,6 +132,9 @@ func main() {
 		Auth:       auth,
 		UserHeader: envOr("WARDEN_USER_HEADER", "X-Authentik-Username"),
 		Notify:     notify.Ntfy{URL: os.Getenv("WARDEN_NTFY_URL"), Topic: envOr("WARDEN_NTFY_TOPIC", "warden")},
+	}
+	if p := os.Getenv("WARDEN_CREDENTIALS_FILE"); p != "" {
+		srv.Creds = func() ([]creds.Item, error) { return creds.Load(p) } // re-read: ConfigMap edits show without a restart
 	}
 	srv.Start(ctx)
 	_, _ = j.Append(ctx, "service.started", "", map[string]any{
