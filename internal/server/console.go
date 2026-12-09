@@ -13,6 +13,7 @@ import (
 
 	"github.com/Blacklotus89898/Warden/internal/alert"
 	"github.com/Blacklotus89898/Warden/internal/console"
+	"github.com/Blacklotus89898/Warden/internal/creds"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/redact"
 	"github.com/Blacklotus89898/Warden/internal/services"
@@ -68,6 +69,29 @@ func (s *Server) consoleRoutes(mux *http.ServeMux) {
 		})
 	}
 
+	mux.HandleFunc("GET /console/credentials", func(w http.ResponseWriter, r *http.Request) {
+		if s.Console == nil || s.Creds == nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'")
+		w.Header().Set("X-Frame-Options", "DENY")
+		_, _ = w.Write(creds.Page)
+	})
+	api("GET /console/api/credentials", func(w http.ResponseWriter, r *http.Request) {
+		if s.Creds == nil {
+			http.NotFound(w, r)
+			return
+		}
+		items, err := s.Creds()
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		now := s.now()
+		writeJSON(w, map[string]any{"as_of": now.Format("2006-01-02"), "credentials": creds.Schedule(items, now)})
+	})
 	api("GET /console/api/whoami", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"user": s.user(r), "enabled": s.Enabled, "version": s.Version})
 	})
@@ -393,4 +417,24 @@ func validName(s string) bool {
 		}
 	}
 	return s != ""
+}
+
+// credMetrics adds days left per credential, for the alert rule in Homelab
+// (infrastructure: warden VMRule). A broken inventory shows as ok 0.
+func (s *Server) credMetrics(b *strings.Builder) {
+	if s.Creds == nil {
+		return
+	}
+	items, err := s.Creds()
+	ok := 1
+	if err != nil {
+		ok = 0
+	}
+	fmt.Fprintf(b, "# HELP warden_credential_inventory_ok 1 when the credentials inventory loads.\n# TYPE warden_credential_inventory_ok gauge\nwarden_credential_inventory_ok %d\n", ok)
+	b.WriteString("# HELP warden_credential_days_left Days until a credential expires or is due for review (negative: overdue).\n# TYPE warden_credential_days_left gauge\n")
+	for _, e := range creds.Schedule(items, s.now()) {
+		if e.DaysLeft != nil {
+			fmt.Fprintf(b, "warden_credential_days_left{name=%q,due_kind=%q,due=%q} %d\n", e.Name, e.DueKind, e.Due, *e.DaysLeft)
+		}
+	}
 }

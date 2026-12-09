@@ -256,6 +256,8 @@ grouped as on the Kuma status page.
 | `GET /map` | the status map page: host → nodes → platform → observability → apps → front doors |
 | `GET /map.json` | the data behind it (rebuilt at most every 15s) |
 | `GET /console` | the operator console (behind authentik at the gateway) |
+| `GET /console/credentials` | credentials calendar: due dates, where each is stored, affected services (needs `WARDEN_CREDENTIALS_FILE`) |
+| `GET /console/api/credentials` | the inventory with due date and days left; names and dates only, never values |
 | `GET /console/api/whoami` | the signed-in user, `WARDEN_ENABLED` and the version |
 | `GET /console/api/investigations[/{id}]` | investigations with source and diagnosis state; one bundle with its trail and diagnoses |
 | `POST /console/api/investigate` | `{"namespace","pod","node"}`: run the collectors now (journal only, no push) |
@@ -282,6 +284,7 @@ grouped as on the Kuma status page.
 | `WARDEN_KB_ROOTS` | — | `label=dir,label=dir` (git-synced markdown) |
 | `WARDEN_KUMA_URL` / `WARDEN_KUMA_SLUG` | `http://uptime-kuma.monitoring.svc:3001` / `homelab` | public status page read by `/services` (`off` = no monitors) |
 | `WARDEN_KUMA_MAP` | — | `Monitor name=namespace;…` for monitors whose name resolves to no namespace (`VictoriaMetrics=monitoring`). `;`-separated because names can hold commas |
+| `WARDEN_CREDENTIALS_FILE` | — | JSON credentials inventory (Homelab `services/warden/credentials.yaml`, a ConfigMap mounted as a file; re-read per request). Enables `/console/credentials` and the `warden_credential_days_left` metric the Homelab alert rule pages on. Unknown fields are refused so no value can slip in |
 | `WARDEN_PUBLIC_URL` | — | where the console is reached (`https://warden.lab.home`); pushes link to their investigation |
 | `WARDEN_AUTH_JWKS_URL` | — | authentik provider JWKS (`http://authentik.default.svc:9000/application/o/<slug>/jwks/`). Set in production: the console user then comes only from a verified `X-Authentik-Jwt` |
 | `WARDEN_AUTH_AUDIENCE` | — | **required with a JWKS URL**: the provider's client ID, which must be in `aud`. Without it the console refuses every sign-in (a token minted for another authentik app would otherwise pass); the rest of Warden runs |
