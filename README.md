@@ -273,6 +273,8 @@ grouped as on the Kuma status page.
 
 ## Configuration
 
+Flags: `-addr` (`:8080`) and `-db` (`data/warden.db`, the journal). The rest is env:
+
 | env | default | |
 |---|---|---|
 | `WARDEN_ENABLED` | `true` | `false` = journal only |
@@ -348,6 +350,7 @@ internal/notify        ntfy digest
 internal/statusmap     /map (+ map.html)
 internal/services      /services and its history (+ services.html)
 internal/console       /console data: timeline, traffic, blast radius (+ console.html)
+internal/creds         credentials inventory and /console/credentials (names and dates, never values)
 internal/authjwt       verifies authentik's X-Authentik-Jwt against the provider JWKS
 internal/server        HTTP handlers, grouping, rate limits, console guards
 internal/demo          fake sources for cmd/warden-demo (not used by the real binary)

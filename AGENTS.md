@@ -36,6 +36,7 @@ CI (`.github/workflows/ci.yaml`) runs vet/build/test on PRs and `main`;
 See README "Layout". In short: `main.go` wiring; `internal/kube` is the ONLY Kubernetes
 client (GET on a fixed catalogue); `internal/investigate` collectors; `internal/statusmap`,
 `internal/services`, `internal/console` back the three pages (each embeds its HTML);
+`internal/creds` reads the credentials inventory (names and dates, never values);
 `internal/authjwt` verifies the console user; `internal/server` handlers and limits;
 `internal/demo` + `cmd/warden-demo` are fake sources for local work, never used in production;
 `scripts/screenshots.sh` regenerates the README images from the demo.
