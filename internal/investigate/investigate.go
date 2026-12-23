@@ -91,23 +91,23 @@ type NodeState struct {
 
 // Bundle is the full evidence for one alert.
 type Bundle struct {
-	ID        string            `json:"id"`
-	Alert     alert.Alert       `json:"alert"`
-	Started   time.Time         `json:"started"`
-	Duration  string            `json:"duration"`
-	Namespace string            `json:"namespace,omitempty"`
+	ID        string      `json:"id"`
+	Alert     alert.Alert `json:"alert"`
+	Started   time.Time   `json:"started"`
+	Duration  string      `json:"duration"`
+	Namespace string      `json:"namespace,omitempty"`
 	// Door is set when the alert is about a front door (its instance is a
 	// probe URL); the namespace was then resolved from it, not labelled.
-	Door      string            `json:"door,omitempty"`
-	Pods      []PodState        `json:"pods,omitempty"`
-	Events    []EventLine       `json:"events,omitempty"`
-	Apps      []AppState        `json:"apps,omitempty"`
-	Nodes     []NodeState       `json:"nodes,omitempty"`
-	Expr      string            `json:"expr,omitempty"`
-	Metric    []vm.Sample       `json:"metric,omitempty"`
-	Runbook   string            `json:"runbook,omitempty"`
-	KB        []kb.Hit          `json:"kb,omitempty"`
-	Errors    map[string]string `json:"errors,omitempty"` // collector → error
+	Door    string            `json:"door,omitempty"`
+	Pods    []PodState        `json:"pods,omitempty"`
+	Events  []EventLine       `json:"events,omitempty"`
+	Apps    []AppState        `json:"apps,omitempty"`
+	Nodes   []NodeState       `json:"nodes,omitempty"`
+	Expr    string            `json:"expr,omitempty"`
+	Metric  []vm.Sample       `json:"metric,omitempty"`
+	Runbook string            `json:"runbook,omitempty"`
+	KB      []kb.Hit          `json:"kb,omitempty"`
+	Errors  map[string]string `json:"errors,omitempty"` // collector → error
 }
 
 func (iv *Investigator) now() time.Time {
@@ -434,9 +434,7 @@ func (iv *Investigator) kb(b *Bundle, a alert.Alert) {
 	}
 	terms := []string{a.Name(), b.Namespace}
 	for _, p := range b.Pods {
-		for _, pr := range p.Problems {
-			terms = append(terms, pr)
-		}
+		terms = append(terms, p.Problems...)
 	}
 	for _, e := range b.Events {
 		terms = append(terms, e.Reason)

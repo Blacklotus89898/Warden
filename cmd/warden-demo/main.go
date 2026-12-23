@@ -48,7 +48,7 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	defer os.RemoveAll(dir)
+	defer func() { _ = os.RemoveAll(dir) }()
 	j, err := journal.Open(ctx, filepath.Join(dir, "journal.db"))
 	if err != nil {
 		fail(err)

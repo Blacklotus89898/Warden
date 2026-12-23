@@ -59,12 +59,10 @@ func Open(ctx context.Context, path string) (*Journal, error) {
 	}
 	db.SetMaxOpenConns(1)
 	if err := db.PingContext(ctx); err != nil {
-		db.Close()
-		return nil, err
+		return nil, errors.Join(err, db.Close())
 	}
 	if _, err := db.ExecContext(ctx, schema); err != nil {
-		db.Close()
-		return nil, err
+		return nil, errors.Join(err, db.Close())
 	}
 	return &Journal{db: db}, nil
 }

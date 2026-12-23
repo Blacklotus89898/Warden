@@ -490,7 +490,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		_, _ = w.Write(b)
+		_, _ = w.Write(b) //nolint:gosec // G705: rng is one of services.Spans; b is JSON Warden built
 	})
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
 		counts, err := s.J.Counts(r.Context())

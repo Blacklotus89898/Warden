@@ -247,12 +247,14 @@ func (v *Verifier) fetch(ctx context.Context) (map[string]crypto.PublicKey, erro
 			}
 			out[k.Kid] = &rsa.PublicKey{N: n, E: int(e.Int64())}
 		case "EC":
-			x, y := b64(k.X), b64(k.Y)
-			if k.Crv != "P-256" || x == nil || y == nil {
+			x, errX := base64.RawURLEncoding.DecodeString(k.X)
+			y, errY := base64.RawURLEncoding.DecodeString(k.Y)
+			if k.Crv != "P-256" || errX != nil || errY != nil || len(x) != 32 || len(y) != 32 {
 				continue
 			}
-			pk := &ecdsa.PublicKey{Curve: elliptic.P256(), X: x, Y: y}
-			if !pk.Curve.IsOnCurve(x, y) { //nolint:staticcheck // validating untrusted key material
+			// Rejects a point that is not on the curve (untrusted key material).
+			pk, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), append(append([]byte{4}, x...), y...))
+			if err != nil {
 				continue
 			}
 			out[k.Kid] = pk
