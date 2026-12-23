@@ -82,7 +82,8 @@ func (b *Bundle) Digest() (title, body string) {
 			line("\nAlert expr now: %d series, e.g. %s = %s", len(b.Metric), labelString(b.Metric[0].Labels), b.Metric[0].Value)
 		}
 	}
-	for _, p := range b.Pods { // a few log lines, troubled pod first
+	if len(b.Pods) > 0 { // a few log lines of the first pod: the troubled one
+		p := b.Pods[0]
 		keys := make([]string, 0, len(p.Logs))
 		for k := range p.Logs {
 			keys = append(keys, k)
@@ -98,7 +99,6 @@ func (b *Bundle) Digest() (title, body string) {
 				line("  %s", redact.Truncate(l, 160))
 			}
 		}
-		break
 	}
 	if b.Runbook != "" || len(b.KB) > 0 {
 		line("\nKnowledge:")

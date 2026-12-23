@@ -47,7 +47,7 @@ type Entry struct {
 
 // Load reads and checks the inventory.
 func Load(path string) ([]Item, error) {
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(path) //nolint:gosec // G304: the path is Warden's own config (WARDEN_CREDS_FILE)
 	if err != nil {
 		return nil, err
 	}

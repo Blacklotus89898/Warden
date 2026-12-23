@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -15,13 +16,17 @@ import (
 
 var now = time.Date(2026, 11, 5, 0, 20, 0, 0, time.UTC)
 
+// fakeKube is called from Build's parallel reads, so got is guarded.
 type fakeKube struct {
 	resp map[string]string
+	mu   sync.Mutex
 	got  []string
 }
 
 func (f *fakeKube) GetJSON(_ context.Context, path string, _ url.Values, out any) error {
+	f.mu.Lock()
 	f.got = append(f.got, path)
+	f.mu.Unlock()
 	b, ok := f.resp[path]
 	if !ok {
 		b = `{"items":[]}`

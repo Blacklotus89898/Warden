@@ -434,9 +434,7 @@ func (iv *Investigator) kb(b *Bundle, a alert.Alert) {
 	}
 	terms := []string{a.Name(), b.Namespace}
 	for _, p := range b.Pods {
-		for _, pr := range p.Problems {
-			terms = append(terms, pr)
-		}
+		terms = append(terms, p.Problems...)
 	}
 	for _, e := range b.Events {
 		terms = append(terms, e.Reason)

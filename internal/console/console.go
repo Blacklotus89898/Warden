@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -451,8 +452,10 @@ func (c *Console) Blast(ctx context.Context, ns string) (*Blast, error) {
 				if other == "" || other == "unknown" || other == ns {
 					continue
 				}
-				var v float64
-				fmt.Sscan(s.Value, &v)
+				v, err := strconv.ParseFloat(s.Value, 64)
+				if err != nil {
+					continue // not a number: no traffic to show
+				}
 				l := set[other]
 				if l == nil {
 					l = &Link{Namespace: other}

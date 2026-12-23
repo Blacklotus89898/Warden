@@ -28,8 +28,11 @@ The real binary (`go build .`) only runs in-cluster. Use the demo to see a UI ch
 page starts reading something new, extend `internal/demo` so `TestDemoServesEveryPage` stays
 green, and rerun `scripts/screenshots.sh` to refresh `docs/images/` (README "Getting started").
 
-CI (`.github/workflows/ci.yaml`) runs vet/build/test on PRs and `main`;
-`build-image.yaml` publishes `ghcr.io/blacklotus89898/warden:<sha>` from `main`.
+CI (`.github/workflows/ci.yaml`) runs on PRs and `main`: gofmt, vet, build, tests with the race
+detector and a coverage floor (75%; raise it, never lower it), golangci-lint (`.golangci.yml`) and
+govulncheck. `build-image.yaml` scans the image with Trivy (fixable HIGH/CRITICAL fails), then
+publishes `ghcr.io/blacklotus89898/warden:<sha>` from `main` with an SBOM and provenance.
+Actions and base images are pinned by commit/digest; Dependabot moves them monthly.
 
 ## Layout
 

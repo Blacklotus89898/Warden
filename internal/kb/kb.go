@@ -84,7 +84,7 @@ func (x *Index) load() {
 			if !strings.HasSuffix(p, ".md") || noise[strings.ToUpper(d.Name())] {
 				return nil
 			}
-			b, err := os.ReadFile(p)
+			b, err := os.ReadFile(p) //nolint:gosec // G304: walking the configured knowledge folder
 			if err != nil || len(b) > 1<<20 {
 				return nil
 			}
