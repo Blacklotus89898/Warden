@@ -12,7 +12,7 @@ jobs:
   calltree:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: Blacklotus89898/CallTree@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Blacklotus89898/CallTree@6ec517421806192c432eac5bb700b5c1fbac1766 # v1.2.0
         with:
           commit: ${{ github.event_name == 'push' }}
