@@ -15,9 +15,9 @@ Warden · `internal/door/door.go:48` · go
 
 ## Resolver.Namespace
 Warden · `internal/door/door.go:57` · go
-- Called by: `Builder.Build`?? (internal/statusmap/statusmap.go:177), `Investigator.Run`?? (internal/investigate/investigate.go:131), `Server.investigate`?? (internal/server/server.go:222), `Server.skip`?? (internal/server/server.go:180), `monitorNamespace`?? (internal/services/services.go:142)
+- Called by: `Builder.Build`?? (internal/statusmap/statusmap.go:177), `monitorNamespace` (internal/services/services.go:142)
 - Calls: `IsDoor`
-- Tests: `TestKeyAndLabels`?? (internal/alert/alert_test.go:23), `TestLiveDoorsResolve`?? (internal/door/door_test.go:19), `TestPrefixTieIsStable`?? (internal/door/door_test.go:45), `fakeRunner.Run`?? (internal/server/server_test.go:22)
+- Tests: `TestLiveDoorsResolve`?? (internal/door/door_test.go:19), `TestPrefixTieIsStable`?? (internal/door/door_test.go:45)
 - Libraries: net, sort, strings
 
 ## Name

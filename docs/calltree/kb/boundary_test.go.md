@@ -6,18 +6,18 @@ generated_by: calltree
 ## TestKubeCatalogueIsReadOnlyAndClosed
 Warden · `boundary_test.go:20` · go
 - Calls: `Allowed` (internal/kube/kube.go:39)
+- Libraries: testing
 
 ## TestKubeClientRefusesBeforeTheNetwork
 Warden · `boundary_test.go:56` · go
-- Ambiguous: `internal/demo/demo.go::Source.Get`??, `internal/investigate/investigate_test.go::fakeKube.Get`??, `internal/kube/kube.go::Client.Get`??
-- Libraries: context, errors, net
+- Calls: `Client.Get` (internal/kube/kube.go:85)
+- Libraries: context, errors, net, testing
 
 ## TestCollectorCatalogueIsPinned
 Warden · `boundary_test.go:78` · go
-- Libraries: reflect
+- Libraries: reflect, testing
 
 ## TestKumaReadsOnlyThePublicStatusPage
 Warden · `boundary_test.go:87` · go
-- Guessed: `Client.Paths`? (internal/kuma/kuma.go:30)
-- Ambiguous: `internal/demo/demo.go::Source.Fetch`??, `internal/demo/demo.go::Source.Get`??, `internal/investigate/investigate_test.go::fakeKube.Get`??, `internal/kube/kube.go::Client.Get`??, `internal/kuma/kuma.go::Client.Fetch`??, `internal/services/services_test.go::fakeKuma.Fetch`??
-- Libraries: context, net, reflect, strings
+- Calls: `Client.Fetch` (internal/kuma/kuma.go:69), `Client.Paths` (internal/kuma/kuma.go:30)
+- Libraries: context, net, reflect, strings, testing

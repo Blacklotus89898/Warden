@@ -13,38 +13,38 @@ Warden · `internal/console/console_test.go:36` · go
 
 ## fakeVM.QueryRange
 Warden · `internal/console/console_test.go:48` · go
+- Libraries: sync, time
 
 ## fakeJournal.List
 Warden · `internal/console/console_test.go:57` · go
-- Tests: `TestAppendListByRefAndCounts`?? (internal/journal/journal_test.go:24), `TestAppendRejectsWhatJSONCannotEncode`?? (internal/journal/journal_test.go:142), `TestConsoleUserComesFromVerifiedJWT`?? (internal/server/console_test.go:189), `TestJournalIsAppendOnly`?? (internal/journal/journal_test.go:79), `TestListLimitIsBounded`?? (internal/journal/journal_test.go:62), `TestReopenKeepsEvents`?? (internal/journal/journal_test.go:108), `kindCount`?? (internal/server/server_test.go:109)
+- Tests: `TestAppendListByRefAndCounts`?? (internal/journal/journal_test.go:24), `TestAppendRejectsWhatJSONCannotEncode`?? (internal/journal/journal_test.go:142), `TestConsoleUserComesFromVerifiedJWT`?? (internal/server/console_test.go:189), `TestJournalIsAppendOnly`?? (internal/journal/journal_test.go:79), `TestListLimitIsBounded`?? (internal/journal/journal_test.go:62), `TestReopenKeepsEvents`?? (internal/journal/journal_test.go:108)
 
 ## ts
 Warden · `internal/console/console_test.go:61` · go
 - Tests: `TestTimeline` (internal/console/console_test.go:86)
+- Libraries: time
 
 ## TestValidNamespace
 Warden · `internal/console/console_test.go:63` · go
-- Calls: `ValidNamespace` (internal/console/console.go:79)
-- Guessed: `Console.Blast`? (internal/console/console.go:423), `Console.Timeline`? (internal/console/console.go:117), `Console.Traffic`? (internal/console/console.go:351)
-- Libraries: context, strings
+- Calls: `Console.Blast` (internal/console/console.go:423), `Console.Timeline` (internal/console/console.go:117), `Console.Traffic` (internal/console/console.go:351), `ValidNamespace` (internal/console/console.go:79)
+- Libraries: context, strings, testing
 
 ## TestTimeline
 Warden · `internal/console/console_test.go:86` · go
-- Calls: `ts`
-- Guessed: `Console.Timeline`? (internal/console/console.go:117)
-- Libraries: context, encoding, strings
+- Calls: `Console.Timeline` (internal/console/console.go:117), `ts`
+- Libraries: context, encoding, strings, testing
 
 ## TestTimelineSourceFailsAlone
 Warden · `internal/console/console_test.go:153` · go
-- Guessed: `Console.Timeline`? (internal/console/console.go:117)
-- Libraries: context
+- Calls: `Console.Timeline` (internal/console/console.go:117)
+- Libraries: context, testing
 
 ## TestTraffic
 Warden · `internal/console/console_test.go:164` · go
-- Guessed: `Console.Traffic`? (internal/console/console.go:351)
-- Libraries: context, strings
+- Calls: `Console.Traffic` (internal/console/console.go:351)
+- Libraries: context, strings, testing
 
 ## TestBlast
 Warden · `internal/console/console_test.go:187` · go
-- Guessed: `Console.Blast`? (internal/console/console.go:423)
-- Libraries: context
+- Calls: `Console.Blast` (internal/console/console.go:423)
+- Libraries: context, testing

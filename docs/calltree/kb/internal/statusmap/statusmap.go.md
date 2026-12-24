@@ -24,16 +24,15 @@ Warden · `internal/statusmap/statusmap.go:167` · go
 
 ## Builder.Build
 Warden · `internal/statusmap/statusmap.go:177` · go
-- Called by: `Server.BuildSummary`?? (internal/server/summary.go:98), `Server.hold`?? (internal/server/server.go:255), `Server.mapJSON`?? (internal/server/server.go:525), `Server.servicesJSON`?? (internal/server/server.go:560)
-- Calls: `Builder.now`, `Name` (internal/door/door.go:97), `NewResolver` (internal/door/door.go:33), `appendOnce`, `firstLine`, `in`, `worst`
-- Guessed: `Map.causes`?
+- Called by: `Server.hold` (internal/server/server.go:255), `Server.mapJSON` (internal/server/server.go:525)
+- Calls: `Builder.now`, `Map.causes`, `Name` (internal/door/door.go:97), `NewResolver` (internal/door/door.go:33), `appendOnce`, `firstLine`, `in`, `worst`
 - Ambiguous: `internal/alert/alert.go::Alert.Namespace`??, `internal/demo/demo.go::Source.GetJSON`??, `internal/demo/demo.go::Source.Query`??, `internal/door/door.go::Resolver.Namespace`??, `internal/kube/kube.go::Client.GetJSON`??, `internal/vm/vm.go::Client.Query`??
-- Tests: `TestBuildWithoutKuma`?? (internal/services/services_test.go:148), `TestBuild`?? (internal/services/services_test.go:88), `TestDemoServesEveryPage`?? (internal/demo/demo_test.go:18), `build`?? (internal/statusmap/statusmap_test.go:67)
-- Libraries: fmt, slices, sort, strings
+- Tests: `build` (internal/statusmap/statusmap_test.go:67)
+- Libraries: fmt, slices, sort, strings, sync
 
 ## Map.causes
 Warden · `internal/statusmap/statusmap.go:441` · go
-- Called by: `Builder.Build`? (internal/statusmap/statusmap.go:177)
+- Called by: `Builder.Build` (internal/statusmap/statusmap.go:177)
 - Libraries: fmt, strings
 
 ## Map.Attach

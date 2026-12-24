@@ -13,7 +13,7 @@ Warden · `internal/authjwt/authjwt_test.go:29` · go
 Warden · `internal/authjwt/authjwt_test.go:31` · go
 - Calls: `b64`
 - Tests: `TestJWKSCachedAndRateLimited` (internal/authjwt/authjwt_test.go:116), `TestNoAudienceRefusesEverything` (internal/authjwt/authjwt_test.go:143), `TestVerify` (internal/authjwt/authjwt_test.go:73)
-- Libraries: encoding, math, net, sync
+- Libraries: encoding, math, net, sync, testing
 
 ## sign
 Warden · `internal/authjwt/authjwt_test.go:48` · go
@@ -32,24 +32,20 @@ Warden · `internal/authjwt/authjwt_test.go:71` · go
 
 ## TestVerify
 Warden · `internal/authjwt/authjwt_test.go:73` · go
-- Calls: `b64`, `good`, `jwks`, `sign`, `with`
-- Guessed: `Verifier.Verify`? (internal/authjwt/authjwt.go:88)
-- Libraries: context, encoding, errors, strings
+- Calls: `Verifier.Verify` (internal/authjwt/authjwt.go:88), `b64`, `good`, `jwks`, `sign`, `with`
+- Libraries: context, encoding, errors, strings, testing
 
 ## TestJWKSCachedAndRateLimited
 Warden · `internal/authjwt/authjwt_test.go:116` · go
-- Calls: `good`, `jwks`, `sign`
-- Guessed: `Verifier.Verify`? (internal/authjwt/authjwt.go:88)
-- Libraries: context
+- Calls: `Verifier.Verify` (internal/authjwt/authjwt.go:88), `good`, `jwks`, `sign`
+- Libraries: context, testing
 
 ## TestJWKSDown
 Warden · `internal/authjwt/authjwt_test.go:134` · go
-- Calls: `good`, `sign`
-- Guessed: `Verifier.Verify`? (internal/authjwt/authjwt.go:88)
-- Libraries: context, net
+- Calls: `Verifier.Verify` (internal/authjwt/authjwt.go:88), `good`, `sign`
+- Libraries: context, net, testing
 
 ## TestNoAudienceRefusesEverything
 Warden · `internal/authjwt/authjwt_test.go:143` · go
-- Calls: `good`, `jwks`, `sign`
-- Guessed: `Verifier.Verify`? (internal/authjwt/authjwt.go:88)
-- Libraries: context, errors
+- Calls: `Verifier.Verify` (internal/authjwt/authjwt.go:88), `good`, `jwks`, `sign`
+- Libraries: context, errors, testing

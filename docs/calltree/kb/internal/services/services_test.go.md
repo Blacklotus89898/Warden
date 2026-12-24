@@ -13,7 +13,6 @@ Warden · `internal/services/services_test.go:33` · go
 
 ## fakeKuma.Fetch
 Warden · `internal/services/services_test.go:50` · go
-- Tests: `TestFetch`?? (internal/kuma/kuma_test.go:23), `TestKumaReadsOnlyThePublicStatusPage`?? (boundary_test.go:87)
 
 ## s
 Warden · `internal/services/services_test.go:61` · go
@@ -22,21 +21,21 @@ Warden · `internal/services/services_test.go:61` · go
 ## TestMonitorNamespace
 Warden · `internal/services/services_test.go:65` · go
 - Calls: `NewResolver` (internal/door/door.go:33), `monitorNamespace` (internal/services/services.go:142)
+- Libraries: testing
 
 ## TestBuild
 Warden · `internal/services/services_test.go:88` · go
-- Calls: `keys`, `s`
-- Ambiguous: `internal/services/services.go::Builder.Build`??, `internal/statusmap/statusmap.go::Builder.Build`??
-- Libraries: context, strings, time
+- Calls: `Builder.Build` (internal/services/services.go:160), `keys`, `s`
+- Libraries: context, strings, testing, time
 
 ## TestBuildWithoutKuma
 Warden · `internal/services/services_test.go:148` · go
-- Ambiguous: `internal/services/services.go::Builder.Build`??, `internal/statusmap/statusmap.go::Builder.Build`??
-- Libraries: context, errors, strings
+- Calls: `Builder.Build` (internal/services/services.go:160)
+- Libraries: context, errors, strings, testing
 
 ## TestQueriesCoverTheFourSignals
 Warden · `internal/services/services_test.go:159` · go
-- Libraries: strings
+- Libraries: strings, testing
 
 ## keys
 Warden · `internal/services/services_test.go:168` · go

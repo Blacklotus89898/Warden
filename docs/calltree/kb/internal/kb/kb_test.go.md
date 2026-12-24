@@ -5,5 +5,5 @@ generated_by: calltree
 
 ## TestSearchRanksTheMatchingRunbook
 Warden · `internal/kb/kb_test.go:9` · go
-- Ambiguous: `internal/investigate/investigate_test.go::fakeKB.Search`??, `internal/kb/kb.go::Index.Search`??
-- Libraries: os, path
+- Calls: `Index.Search` (internal/kb/kb.go:111)
+- Libraries: os, path, testing

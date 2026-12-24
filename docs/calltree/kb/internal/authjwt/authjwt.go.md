@@ -19,9 +19,9 @@ Warden · `internal/authjwt/authjwt.go:80` · go
 
 ## Verifier.Verify
 Warden · `internal/authjwt/authjwt.go:88` · go
-- Called by: `Server.user`? (internal/server/console.go:206)
+- Called by: `Server.user` (internal/server/console.go:206)
 - Calls: `Verifier.key`, `Verifier.now`, `decodeJSON`, `invalid`
-- Tests: `TestJWKSCachedAndRateLimited`? (internal/authjwt/authjwt_test.go:116), `TestJWKSDown`? (internal/authjwt/authjwt_test.go:134), `TestNoAudienceRefusesEverything`? (internal/authjwt/authjwt_test.go:143), `TestVerify`? (internal/authjwt/authjwt_test.go:73)
+- Tests: `TestJWKSCachedAndRateLimited` (internal/authjwt/authjwt_test.go:116), `TestJWKSDown` (internal/authjwt/authjwt_test.go:134), `TestNoAudienceRefusesEverything` (internal/authjwt/authjwt_test.go:143), `TestVerify` (internal/authjwt/authjwt_test.go:73)
 - Libraries: crypto, encoding, strings
 
 ## decodeJSON
@@ -33,7 +33,7 @@ Warden · `internal/authjwt/authjwt.go:163` · go
 Warden · `internal/authjwt/authjwt.go:173` · go
 - Called by: `Verifier.Verify` (internal/authjwt/authjwt.go:88)
 - Calls: `Verifier.fetch`, `Verifier.now`, `invalid`
-- Libraries: fmt
+- Libraries: fmt, sync
 
 ## Verifier.fetch
 Warden · `internal/authjwt/authjwt.go:205` · go

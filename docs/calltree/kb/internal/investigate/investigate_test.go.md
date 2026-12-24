@@ -5,8 +5,8 @@ generated_by: calltree
 
 ## fakeKube.Get
 Warden · `internal/investigate/investigate_test.go:24` · go
-- Tests: `TestGetRefusesOutsideTheCatalogueWithoutARequest`?? (internal/kube/kube_test.go:35), `TestGetReportsHTTPErrorsBriefly`?? (internal/kube/kube_test.go:71), `TestGetSendsAGetWithTheTokenAndQuery`?? (internal/kube/kube_test.go:49), `TestKubeClientRefusesBeforeTheNetwork`?? (boundary_test.go:56), `TestKumaReadsOnlyThePublicStatusPage`?? (boundary_test.go:87), `TestQueryRangeDropsBadPoints`?? (internal/vm/vm_test.go:56), `TestSendPublishesJSONWithButtons`?? (internal/notify/notify_test.go:11), `fakeKube.GetJSON` (internal/investigate/investigate_test.go:33)
-- Libraries: fmt
+- Tests: `TestQueryRangeDropsBadPoints`?? (internal/vm/vm_test.go:56), `fakeKube.GetJSON` (internal/investigate/investigate_test.go:33)
+- Libraries: fmt, net
 
 ## fakeKube.GetJSON
 Warden · `internal/investigate/investigate_test.go:33` · go
@@ -18,7 +18,6 @@ Warden · `internal/investigate/investigate_test.go:43` · go
 
 ## fakeKB.Search
 Warden · `internal/investigate/investigate_test.go:49` · go
-- Tests: `TestSearchRanksTheMatchingRunbook`?? (internal/kb/kb_test.go:9)
 
 ## harness
 Warden · `internal/investigate/investigate_test.go:81` · go
@@ -34,30 +33,30 @@ Warden · `internal/investigate/investigate_test.go:101` · go
 - Calls: `crashAlert`, `harness`
 - Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
-- Libraries: context, strings
+- Libraries: context, strings, testing
 
 ## TestCollectorFailureIsRecordedNotFatal
 Warden · `internal/investigate/investigate_test.go:159` · go
 - Calls: `crashAlert`, `harness`
 - Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
-- Libraries: context, strings
+- Libraries: context, strings, testing
 
 ## TestClusterWideAlertSkipsNamespaceCollectors
 Warden · `internal/investigate/investigate_test.go:171` · go
 - Calls: `harness`
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
-- Libraries: context, strings
+- Libraries: context, strings, testing
 
 ## TestFrontDoorAlertResolvesToItsNamespace
 Warden · `internal/investigate/investigate_test.go:188` · go
 - Calls: `harness`
 - Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
-- Libraries: context, strings
+- Libraries: context, strings, testing
 
 ## TestUnknownDoorSaysSo
 Warden · `internal/investigate/investigate_test.go:216` · go
 - Calls: `harness`
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
-- Libraries: context, strings
+- Libraries: context, strings, testing

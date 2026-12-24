@@ -17,13 +17,12 @@ Warden · `internal/kb/kb.go:58` · go
 Warden · `internal/kb/kb.go:64` · go
 - Called by: `Index.Search` (internal/kb/kb.go:111)
 - Calls: `tokens`
-- Guessed: `Alert.Name`? (internal/alert/alert.go:44)
-- Libraries: os, path, strings, time
+- Libraries: io, os, path, strings, time
 
 ## Index.Search
 Warden · `internal/kb/kb.go:111` · go
 - Called by: `Investigator.kb`? (internal/investigate/investigate.go:431)
 - Calls: `Index.load`, `tokens`
 - Guessed: `doc.titleMatch`?
-- Tests: `TestSearchRanksTheMatchingRunbook`?? (internal/kb/kb_test.go:9)
-- Libraries: sort
+- Tests: `TestSearchRanksTheMatchingRunbook` (internal/kb/kb_test.go:9)
+- Libraries: sort, sync

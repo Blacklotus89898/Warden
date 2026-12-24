@@ -5,13 +5,13 @@ generated_by: calltree
 
 ## TestSendPublishesJSONWithButtons
 Warden · `internal/notify/notify_test.go:11` · go
-- Ambiguous: `internal/demo/demo.go::Source.Get`??, `internal/investigate/investigate_test.go::fakeKube.Get`??, `internal/kube/kube.go::Client.Get`??, `internal/notify/notify.go::Ntfy.Send`??, `internal/server/server_test.go::fakeNotify.Send`??
-- Libraries: context, encoding, net
+- Calls: `Ntfy.Send` (internal/notify/notify.go:65)
+- Libraries: context, encoding, net, testing
 
 ## TestSendWithoutURLIsNoop
 Warden · `internal/notify/notify_test.go:53` · go
-- Libraries: context
+- Libraries: context, testing
 
 ## TestSendReportsHTTPErrors
 Warden · `internal/notify/notify_test.go:59` · go
-- Libraries: context, net
+- Libraries: context, net, testing
