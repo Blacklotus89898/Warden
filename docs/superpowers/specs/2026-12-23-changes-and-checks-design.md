@@ -1,6 +1,6 @@
 # What changed, and rule checks, in every investigation: design
 
-2026-12-23. Status: draft for the owner's approval. Approach A, chosen by the owner.
+2026-12-23. Status: approved by the owner (2026-12-23). Approach A, chosen by the owner.
 
 ## Intent
 
