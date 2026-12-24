@@ -189,13 +189,13 @@ func (iv *Investigator) Run(ctx context.Context, id string, a alert.Alert) *Bund
 		return iv.argocd(c, b, apps)
 	})
 	if b.Namespace != "" {
-		var jobs *kube.List[kube.Job]
+		var lists nsLists
 		step("changes", func(c context.Context) error {
 			var err error
-			jobs, err = iv.changes(c, b, apps)
+			lists, err = iv.changes(c, b, apps)
 			return err
 		})
-		step("checks", func(c context.Context) error { return iv.checks(c, b, jobs) })
+		step("checks", func(c context.Context) error { return iv.checks(c, b, lists) })
 	}
 	step("nodes", func(c context.Context) error { return iv.nodes(c, b, a) })
 	step("metric", func(c context.Context) error { return iv.metric(c, b, a) })

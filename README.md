@@ -98,7 +98,7 @@ is recorded without stopping the rest:
 | logs | last 30 lines of troubled containers; the **previous** instance after a restart (that's where the crash is) |
 | events | Warning events in the namespace, last 2h, merged per object+reason |
 | argocd | the Applications deploying into the namespace (cluster-wide alert: every app not Synced/Healthy) |
-| changes | **What changed (last 24h)**, newest first, at most 10: Deployment rollouts with the image change from the previous revision, Argo CD syncs and failed sync operations, Jobs started or failed |
+| changes | **What changed (last 24h)**, newest first, at most 10: Deployment rollouts with the image change from the previous revision (a rollback that reuses an earlier ReplicaSet included), Argo CD syncs and failed sync operations, Jobs started or failed |
 | checks | five fixed rules on the namespace, at most 10 findings, each naming its rule: `service-no-endpoints`, `pvc-pending` (over 5 min), `deployment-unavailable` (0 available, or a stalled rollout), `statefulset-not-ready`, `job-failed` (last 24h). No rule matched means none of these five fired, not that the namespace is healthy |
 | nodes | the alert's node, plus any node NotReady, cordoned or under pressure |
 | metric | the alert's own expression, evaluated now (narrowed to the alert's `instance` when it has one) |

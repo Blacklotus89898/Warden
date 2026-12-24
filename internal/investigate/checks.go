@@ -144,8 +144,9 @@ func ordered(fs []Finding, max int) ([]Finding, int) {
 }
 
 // checks runs the rules on the namespace. A list that fails skips only its
-// own rules. jobs is the list the changes step fetched, or nil.
-func (iv *Investigator) checks(ctx context.Context, b *Bundle, jobs *kube.List[kube.Job]) error {
+// own rules. got holds the lists the changes step fetched (nil if failed).
+func (iv *Investigator) checks(ctx context.Context, b *Bundle, got nsLists) error {
+	jobs := got.jobs
 	var errs []error
 	// Errors name the list, not the path: the redactor hides long paths.
 	get := func(p string, out any) bool {
@@ -166,9 +167,14 @@ func (iv *Investigator) checks(ctx context.Context, b *Bundle, jobs *kube.List[k
 	if get(core+"/persistentvolumeclaims", &pvcs) {
 		fs = append(fs, checkPVCs(pvcs.Items, iv.now())...)
 	}
-	var ds kube.List[kube.Deployment]
-	if get(apps+"/deployments", &ds) {
-		fs = append(fs, checkDeployments(ds.Items)...)
+	if got.deps == nil {
+		var ds kube.List[kube.Deployment]
+		if get(apps+"/deployments", &ds) {
+			got.deps = &ds
+		}
+	}
+	if got.deps != nil {
+		fs = append(fs, checkDeployments(got.deps.Items)...)
 	}
 	var ss kube.List[kube.StatefulSet]
 	if get(apps+"/statefulsets", &ss) {
