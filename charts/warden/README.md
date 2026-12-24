@@ -19,7 +19,8 @@ PVC that `helm uninstall` keeps (`helm.sh/resource-policy: keep`).
 
 Needs Kubernetes 1.25+ and a Prometheus-compatible query API (Prometheus,
 kube-prometheus-stack, VictoriaMetrics). Argo CD is optional: without it,
-investigations skip the Argo CD step and say so.
+investigations skip the Argo CD step and say so, and `/services` lists the
+namespaces that have metrics.
 
 ## Values
 
@@ -29,7 +30,7 @@ investigations skip the Argo CD step and say so.
 | `image.tag` | `""` (the chart's appVersion) | image tag |
 | `image.digest` | `""` | `sha256:…`; wins over the tag |
 | `image.pullPolicy` | `IfNotPresent` | |
-| `warden.enabled` | `true` | `false`: journal only, no investigations pushed |
+| `warden.enabled` | `true` | `false`: alerts are journaled as skipped; nothing is investigated or pushed |
 | `warden.dailyCap` | `40` | investigations per day; beyond it alerts are journaled as skipped |
 | `metrics.url` | `http://kube-prometheus-stack-prometheus.monitoring.svc:9090` | Prometheus-compatible API for the alert's metric and the services page |
 | `auth.mode` | `local` | `local`, `header` or `oidc` (see Security) |
@@ -42,7 +43,7 @@ investigations skip the Argo CD step and say so.
 | `notify.ntfy.topic` | `warden` | ntfy topic |
 | `kuma.url` | `off` | Uptime Kuma base URL; `off` disables it |
 | `kuma.slug` | `""` | Uptime Kuma status page slug |
-| `kb.roots` | `""` | comma-separated knowledge-base folders mounted into the pod (use `extraEnv`/volumes) |
+| `kb.roots` | `""` | knowledge-base folders to search (`name=path,…`), mounted with `extraVolumes`/`extraVolumeMounts` |
 | `mapHosts` | `""` | status map hosts (README "Status map") |
 | `publicUrl` | `""` | Warden's URL, for links in digests |
 | `grafanaUrl` | `""` | Grafana base URL, for links from the console |
@@ -77,6 +78,8 @@ investigations skip the Argo CD step and say so.
 | `nodeSelector`, `tolerations`, `affinity` | empty | scheduling |
 | `podAnnotations` | `{}` | |
 | `extraEnv` | `[]` | more `WARDEN_*` variables (README "Configuration") |
+| `extraVolumes` | `[]` | more pod volumes (e.g. runbooks for `kb.roots`) |
+| `extraVolumeMounts` | `[]` | their mounts in the Warden container |
 
 `values.schema.json` rejects unknown keys and a bad `auth.mode`.
 

@@ -3,6 +3,7 @@
 # safe defaults, the refusal guards, and that the ClusterRole is exactly the
 # golden read-only rules. Needs helm, kubeconform and yq (mikefarah v4).
 set -euo pipefail
+export MSYS_NO_PATHCONV=1 # Git Bash: keep --set values like /kb as written
 cd "$(dirname "$0")/../../.."
 chart=charts/warden
 tests=$chart/tests
@@ -68,6 +69,12 @@ err=$(render --set prometheusRule.enabled=true 2>&1 >/dev/null) && fail "guard: 
 grep -q 'serviceMonitor.enabled' <<<"$err" || fail "guard message (rule without scrape): $err"
 err=$(render --set vmRule.enabled=true 2>&1 >/dev/null) && fail "guard: VMRule without VMServiceScrape rendered"
 grep -q 'vmServiceScrape.enabled' <<<"$err" || fail "guard message (vmrule): $err"
+
+# Knowledge-base folders: extraVolumes + extraVolumeMounts reach the pod.
+kb=$(render --set kb.roots=/kb --set 'extraVolumes[0].name=kb' --set 'extraVolumes[0].configMap.name=runbooks' --set 'extraVolumeMounts[0].name=kb' --set 'extraVolumeMounts[0].mountPath=/kb')
+[ "$(yq 'select(.kind == "Deployment") | .spec.template.spec.volumes[] | select(.name == "kb") | .configMap.name' <<<"$kb")" = runbooks ] || fail "extraVolumes: kb volume"
+[ "$(yq 'select(.kind == "Deployment") | .spec.template.spec.containers[0].volumeMounts[] | select(.name == "kb") | .mountPath' <<<"$kb")" = /kb ] || fail "extraVolumeMounts: /kb mount"
+[ "$(env_of "$kb" WARDEN_KB_ROOTS)" = /kb ] || fail "kb.roots: WARDEN_KB_ROOTS"
 
 diff <(yq -o=json '.rules' $tests/clusterrole.golden.yaml) \
      <(yq -o=json 'select(.kind == "ClusterRole") | .rules' <<<"$def") || fail "ClusterRole differs from the golden read-only rules"

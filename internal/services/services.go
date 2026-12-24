@@ -120,6 +120,8 @@ type View struct {
 	Services  []*Service     `json:"services"`
 	Outside   []kuma.Monitor `json:"outside,omitempty"` // monitors with no namespace
 	Errors    []string       `json:"errors,omitempty"`
+	// Note says where the list came from when it isn't Argo CD.
+	Note string `json:"note,omitempty"`
 }
 
 // Builder assembles a View.
@@ -157,7 +159,8 @@ func monitorNamespace(r *door.Resolver, explicit map[string]string, name string)
 
 // Build reads ArgoCD, vmsingle and Kuma. A failing source is listed in
 // Errors and leaves its cells empty; Build only fails if it cannot list the
-// ArgoCD Applications that define what a service is.
+// ArgoCD Applications that define what a service is. Without Argo CD (404)
+// every namespace with a measured signal is a service, and Note says so.
 func (b *Builder) Build(ctx context.Context) (*View, error) {
 	now := time.Now
 	if b.Now != nil {
@@ -166,8 +169,12 @@ func (b *Builder) Build(ctx context.Context) (*View, error) {
 	v := &View{Generated: now().UTC(), Window: Window}
 
 	var apps kube.List[kube.Application]
-	if err := b.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &apps); err != nil && !errors.Is(err, kube.ErrNotFound) {
-		return nil, fmt.Errorf("services: applications: %w", err)
+	argoMissing := false
+	if err := b.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &apps); err != nil {
+		if !errors.Is(err, kube.ErrNotFound) {
+			return nil, fmt.Errorf("services: applications: %w", err)
+		}
+		argoMissing = true
 	}
 	byNS := map[string]*Service{}
 	appNS := map[string]string{}
@@ -237,6 +244,17 @@ func (b *Builder) Build(ctx context.Context) (*View, error) {
 			return &f
 		}
 		return nil
+	}
+	// Without Argo CD, a service is a namespace with any measured signal.
+	if argoMissing {
+		v.Note = "Argo CD is not installed: services are the namespaces with metrics."
+		for _, m := range results {
+			for ns := range m {
+				if byNS[ns] == nil {
+					byNS[ns] = &Service{Namespace: ns, Status: statusmap.Green}
+				}
+			}
+		}
 	}
 	for ns, s := range byNS {
 		s.Signals = Signals{

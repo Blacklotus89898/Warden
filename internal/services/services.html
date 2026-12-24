@@ -102,6 +102,7 @@ tr.detail td { background: var(--sunk); }
 </header>
 <main>
   <div class="errors" id="errors"></div>
+  <div class="errors" id="source"></div>
   <p class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>History:</span>
     <span class="ranges" id="ranges" role="group" aria-label="History range"></span>
     <span id="histnote"></span></p>
@@ -271,6 +272,7 @@ function render(v) {
   if (down) c.append(el("span", "pill red", down + " outside down"));
 
   $("errors").textContent = (v.errors || []).length ? "Could not read: " + v.errors.join(" · ") : "";
+  $("source").textContent = v.note || "";
 
   const rows = $("rows"); rows.replaceChildren();
   for (const s of v.services) {
