@@ -67,7 +67,7 @@ func TestEditRefuses(t *testing.T) {
 		src string
 		p   Proposal
 	}{
-		"flow style": {strings.Replace(linkdingYAML, "limits:\n              memory: 256Mi   # raised after the 2026-11 import", "limits: {memory: 256Mi}", 1), memProposal()},
+		"flow style":        {strings.Replace(linkdingYAML, "limits:\n              memory: 256Mi   # raised after the 2026-11 import", "limits: {memory: 256Mi}", 1), memProposal()},
 		"old differs":       {linkdingYAML, Proposal{Kind: RaiseMemory, WorkloadKind: "Deployment", Workload: "linkding", Container: "app", Old: "512Mi", New: "768Mi"}},
 		"container missing": {linkdingYAML, Proposal{Kind: RaiseMemory, WorkloadKind: "Deployment", Workload: "linkding", Container: "web", Old: "256Mi", New: "384Mi"}},
 		"limit missing":     {strings.Replace(linkdingYAML, "            limits:\n              memory: 256Mi   # raised after the 2026-11 import\n", "", 1), memProposal()},

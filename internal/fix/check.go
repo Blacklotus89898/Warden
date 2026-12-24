@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"strings"
 	"strconv"
+	"strings"
 
 	"go.yaml.in/yaml/v3"
 )
