@@ -156,7 +156,11 @@ type Pod struct {
 		CreationTimestamp time.Time         `json:"creationTimestamp"`
 	} `json:"metadata"`
 	Spec struct {
-		NodeName   string `json:"nodeName"`
+		NodeName string `json:"nodeName"`
+		// Resources is the optional pod-level budget shared by all containers.
+		Resources struct {
+			Limits map[string]string `json:"limits"`
+		} `json:"resources"`
 		Containers []struct {
 			Name      string `json:"name"`
 			Resources struct {

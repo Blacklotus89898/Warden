@@ -279,8 +279,9 @@ func podState(p kube.Pod) PodState {
 	return st
 }
 
-// oomNote: for an OOM kill, the memory the container was allowed. With no limit
-// the kernel killed it because the whole node was short, which needs another fix.
+// oomNote: for an OOM kill, the memory the container was allowed: its own limit,
+// else the pod-level one. With neither, the kernel killed it because the whole
+// node was short, which needs another fix.
 func oomNote(p kube.Pod, container, reason string) string {
 	if reason != "OOMKilled" {
 		return ""
@@ -291,6 +292,8 @@ func oomNote(p kube.Pod, container, reason string) string {
 		}
 		lim, req := c.Resources.Limits["memory"], c.Resources.Requests["memory"]
 		switch {
+		case lim == "" && p.Spec.Resources.Limits["memory"] != "":
+			return ", pod limit " + p.Spec.Resources.Limits["memory"]
 		case lim == "":
 			return ", no memory limit: the node ran out of memory"
 		case req != "":
