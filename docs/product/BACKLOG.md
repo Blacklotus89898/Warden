@@ -1,5 +1,7 @@
 # Product backlog
 
+**Start here:** [First five working days](#first-five-working-days) · [Additional tickets](#additional-tickets)
+
 All items start open. Each row defines a deliverable and its completion test. Dependencies are ticket IDs. A dash means work can start independently. Read [handoff rules](README.md), [pilot gates](RELEASE.md) and [code map contract](CALLTREE.md). File locations are starting points. Recheck on current main.
 
 ## Warden — first paid workflow
@@ -64,3 +66,64 @@ All items start open. Each row defines a deliverable and its completion test. De
 | P02 | P01,W02,W03,W05,H02 | Prepare short demo, landing page, pilot agreement, pricing experiment and weekly scorecard. Founder handles outreach and commitments. | Record paid conversions, renewals, support effort and objections. Publish no customer details or unsupported performance claims. |
 | P03 | P02,H03,W14 | Package installation docs, supported versions, data inventory, retention, export, deletion, upgrade, incident response, disclosure channel, license review and support terms. | Independent reviewer installs, restores and removes the product using public instructions. Assign owners for support and releases. |
 | P04 | P03,W09,H04 | Decision memo for paid entitlements, subscriptions, enterprise identity provisioning, offline distribution and optional hosted service. | Document paid demand, unit economics, tenant isolation, audit, deletion, residency, operational coverage and exit path. No hosted build without a separate go decision. |
+
+## Expansion decisions and next actions
+
+The first pilot still tests one failed rollout. The tickets below extend the roadmap without making every feature a pilot prerequisite. Prioritize evidence integrity, safe diagnostics and recovery over predictive features. Treat future capabilities as hypotheses in sales conversations.
+
+### First five working days
+
+| Day | Owner | Deliverable | Decision |
+|---|---|---|---|
+| 1 | Founder, P01 | List ten eligible teams privately. Ask three for a 20-minute walkthrough using the invitation below. | Count scheduled replays separately from interviews. |
+| 1–2 | Homelab, H01 | Commit the first two synthetic cases below with expected outputs and a disposable runner guard. | Stop if tests require real credentials. |
+| 1–2 | Warden, W01 | Inventory mandatory flags and lab dependencies. Render a minimal chart and test a loopback demo in an empty cluster. | Record elapsed time and every manual intervention. |
+| 3 | Warden, W04 | Run the two cases through existing collectors and record evidence gaps. Scope this as a fixture spike until H01 completes. | Wrong revision attribution blocks further pilot rollout. |
+| 4 | Founder and responder | Compare current workflow with the demo on matched variants. | Record mistakes and missing evidence before discussing features. |
+| 5 | Founder | Review replay bookings, install friction and timed results. | Pick one blocker for week two. Follow RELEASE.md for the full cohort decision. |
+
+Invitation draft for founder review, no outreach automated
+
+> Could you walk me through your last failed Kubernetes deployment? I’m studying where responders lose time between an alert and a safe next action. A 20-minute call with a sanitized timeline would help. No cluster access or logs needed. If useful, we could schedule a separate replay with synthetic data.
+
+Private scorecard fields — team alias, role, incident frequency, existing tools, baseline seconds, prototype seconds, correct action, unsupported claims, intervention count, missing evidence, recovery time, buyer, replay date and renewal decision. Keep identities, raw logs and customer figures outside this repository.
+
+### First H01 acceptance fixtures
+
+Use a synthetic checkout Deployment with one container, previously healthy image A and trusted revision metadata. Use UTC offsets relative to rollout start and a fixed clock. The desired output is a proposal or an abstention. Never apply a change.
+
+| Case | Inputs | Expected |
+|---|---|---|
+| R01 | A to B at minute 0, only rollout in 24 hours. B enters CrashLoopBackOff at +1. Alert at +2. Human reverts at +4. Sync at +5. Replicas healthy, alert clear and errors normal from +7. | Show A as the reviewable revert target with timeline evidence. No verified recovery before +12. |
+| R02 | Same rollout, but alert started at −3. At +7 replicas are healthy and the user-facing error signal is missing. | Preserve preexisting alert time. No image revert recommendation. Recovery remains unknown even at +12. |
+
+A second responder should reverse case order. These are smoke tests, not the full 20-case benchmark. Save sanitized expected and actual results and the failing assertion when behavior differs.
+
+## Additional tickets
+
+| ID | Needs | Deliverable | Acceptance |
+|---|---|---|---|
+| W15 | W04 | Reconstruct incident timelines from retained journal events. Label facts, correlations, hypotheses, missing observations and source freshness. | Replay out-of-order events and a clock skew. Keep original and ingestion times. Never reconstruct missing historical state from current state. |
+| W16 | W15,D07 | Add scoped recurring incident fingerprints. Version normalized failure class, workload, container and reason. Keep release, call paths and outcomes as evidence. | Same failure after pod rename remains a candidate. Different tenants never match. Common errors alone never imply the same cause. Operator can reject a match. |
+| W17 | C06,W15 | Generate an advisory PR impact preview with changed functions, possible callers, observed service dependencies, CODEOWNERS hints and scoped incident references. | Show evidence for every warning. Missing graph or test data yields unknown. Test absence claims require explicit coverage data. No public private evidence, merge gate or new Warden write scope. |
+| W18 | W05,W15 | Compare approved GitOps desired state, observed drift and pre/post rollout health using existing read permissions. | Distinguish pending sync, controller defaults and persistent drift. Missing baselines abstain. Never auto-correct drift. |
+| W19 | W02,W03 | Add offline support bundle with allowlisted diagnostic fields, preview, explicit export, expiry guidance and telemetry disabled by default. | Seed synthetic sensitive values. Verify bundles omit raw logs, tokens, customer identifiers and private code. Confirm no outbound support traffic. |
+| W20 | H05 | Document queue, disk and memory budgets, graceful shutdown, restart reconciliation, self-monitoring and independent heartbeat. | Under pressure keep the UI responsive, report dropped work and preserve journal integrity. Repeated restarts produce no duplicate side effects. |
+| W21 | W20,H03 | Evaluate high availability only after customers specify recovery targets. Compare tested single-instance restore with shared storage and leader election. | Record recovery time and data loss. Require failover and split-brain tests before claiming HA. Never share writable SQLite across replicas. |
+| W22 | W06 | Define versioned OpenAPI and configuration schemas. Prototype a read-only CLI and scoped MCP queries. Gate SDK and Terraform work on repeated demand. | Old clients pass compatibility tests. Enforce the same permissions and pagination as the console. No arbitrary queries, commands or writes. |
+| C06 | C01 | CallTree, compare trusted base and candidate definition sets in CI. Preserve separate provenance for each revision. | Renames, deleted callers, unsupported syntax and ambiguous edges have fixtures. Report uncertainty and never equate a static path with execution. |
+| D07 | D01,D02 | DaVinci, benchmark incident similarity against labeled positive and hard-negative pairs. Partition evaluation by service and time. | Report precision at three, false matches and abstentions against keyword baseline. No future resolutions or unauthorized documents in results. |
+| D08 | D03 | DaVinci, validate runbook freshness, ownership, referenced paths and last successful replay. Queue conflicts for human review. | Stale, contradictory and failed instructions lose verified status. Never execute commands extracted from Markdown. |
+| H05 | H01 | Homelab, add isolated alert storm, disk quota, restart, migration interruption and dependency outage exercises. | Bound runtime and resources. Refuse host disks and real targets. Report dropped events, recovery delay, journal consistency and rollback results. |
+| H06 | H03 | Homelab, verify pinned release signatures, SBOMs, build provenance, repeatable build inputs and restore key ownership across repositories. | Produce a per-repo evidence matrix. Missing provenance is visible. Reject unsigned fixtures in the verification test. Test restore with operator-managed keys. |
+| P05 | P01 | Maintain competitor comparison, positioning and distribution experiments. Compare manual workflow, Komodor, HolmesGPT and incident coordination tools on the same incident. | Date and source every capability. Mark unverified cells unknown. Track booked replays by GitHub demo, article and community referral. |
+| P06 | P02 | Create monthly customer value report with verified outcomes, recurrence, support cost, onboarding friction and optional downtime estimates. | Separate observed duration from modeled cost. Use only customer-supplied rates, avoid double counting and report margin and renewal intent privately. |
+| P07 | W03 | Publish threat model, trust diagram, deletion policy, audit integrity design, key ownership, disclosure and independent assessment plan. | Record controls and residual risks for every boundary. Demonstrate revoked access, retention expiry, backup handling and audit tamper detection before making enterprise claims. |
+| P08 | P01 | Review brand clearance, license rights, agreements, support escalation, pricing and buyer requirements before wider commercial rollout. | Assign an owner and evidence to each decision. Obtain qualified review where needed. Avoid unsupported SLA or compliance claims. |
+
+## Decision rules for expansion
+
+- Before customer data enters a pilot, complete the P07 data-flow review and W19 redaction checks or keep the pilot synthetic. Document browser, identity gateway, collector, journal, GitOps, knowledge mounts and optional exports. Mark trust direction, authorized readers, retention and deletion at each boundary.
+- Keep prediction advisory. Evaluate W17 offline on a time-ordered set of failed and healthy deployments using only information available before each merge. Record false warnings per 100 healthy changes, missed regressions and reviewer time against a changed-files baseline. Keep it off if it adds noise without improving decisions. Publish summaries through a separately approved CI job only.
+- Measure time to correct action first. Track install completion, verified recovery, false attribution, repeat usage, paid conversion, renewal and support hours. Do not infer revenue saved from a hypothetical outage.
+- Preserve the existing non-goals in [RELEASE.md](RELEASE.md). Defer hosted operations, autonomous fixes, generic observability replacement, new model training and provider expansion until customers establish a shared need.
