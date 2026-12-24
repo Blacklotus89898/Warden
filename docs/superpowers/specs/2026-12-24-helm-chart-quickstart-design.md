@@ -254,6 +254,50 @@ pulls; kps is the big one.
 - README: Getting started leads with the quickstart; the demo stays as the
   no-cluster option. The Configuration table notes `WARDEN_LOCAL_USER`.
 
+## Calls made after the builder check (mine, for the owner to check)
+
+1. **Which binary a checkout runs.** The chart's default tag is its
+   `appVersion` (the release). `quickstart.sh up` from a checkout builds the
+   image locally (`docker build`, then `kind load docker-image`) and installs
+   with `image.tag=dev`, so a PR always tests its own code. Only
+   `--from-release` pulls the published chart and image. The e2e job uses the
+   checkout path, so it works before any release exists.
+2. **Release publishing lives inline in `auto-release.yml`.** A release made
+   with `GITHUB_TOKEN` doesn't trigger other workflows. After the tag, the
+   same job:
+   - walks back from the tagged commit to the nearest ancestor whose
+     `:<sha>` image exists (at most 50 commits);
+   - re-tags that digest as `:vX.Y.Z`, then packages and pushes the chart.
+   - It fails loudly if no image is found, or if the tagged commit's own
+     image build is still running (it checks that commit's
+     `build-image.yaml` run and waits up to 15 minutes).
+3. **Local mode overrides the header.** With `WARDEN_LOCAL_USER` set, the
+   user header is ignored entirely, so a spoofed header can't become another
+   user. `auth.mode=header` stays allowed. The chart README says it's only
+   safe behind a proxy that strips and sets that header, and NOTES.txt warns
+   about it.
+4. **`/alerts` stays unauthenticated in v1**, as it is in the Homelab.
+   - The chart ships an optional NetworkPolicy, off by default. It admits
+     the Warden port only from `networkPolicy.allowedNamespaces` (default
+     `[monitoring]`) and from ingress-controller namespaces if listed.
+   - The README's security notes say that alerts are untrusted input and are
+     redacted, and that a forged alert can only trigger a bounded, read-only
+     investigation.
+   - A shared-secret webhook is a later item.
+5. **Versions:** the chart and the next release continue the existing
+   series. The first chart release is whatever `auto-release` cuts next
+   (`v0.3.0` or similar). 0.y.z is fine before 1.0. CI doesn't test
+   `--from-release` until the first chart release exists and the owner has
+   made the package public.
+6. **The e2e job is not a required check at first.** It runs on PRs that
+   touch the chart, scripts or Go code, and nightly. It becomes required
+   once it has two weeks of green nightlies.
+7. **RBAC parity:** a golden file `charts/warden/tests/clusterrole.golden.yaml`
+   (copied from the Homelab `rbac.yaml` on 2026-12-24). Chart CI renders the
+   ClusterRole and diffs it against the golden file. `boundary_test.go`
+   gains a test that every kube catalogue path is covered by a golden-file
+   rule, so the code and the chart can't drift apart silently.
+
 ## Left to the builder
 
 - Exact template helper names, label conventions (standard
