@@ -17,6 +17,9 @@ import (
 
 	"github.com/Blacklotus89898/Warden/internal/authjwt"
 	"github.com/Blacklotus89898/Warden/internal/console"
+	"github.com/Blacklotus89898/Warden/internal/fix"
+	"github.com/Blacklotus89898/Warden/internal/fixer"
+	"github.com/Blacklotus89898/Warden/internal/investigate"
 )
 
 func consoleServer(t *testing.T) (*Server, *fakeRunner, *http.ServeMux, *clock) {
@@ -233,5 +236,34 @@ func TestConsoleUserComesFromVerifiedJWT(t *testing.T) {
 	evs, _ := s.J.List(context.Background(), KindRequested, 5)
 	if len(evs) != 1 || !strings.Contains(string(evs[0].Payload), `"by":"steve"`) {
 		t.Errorf("the user must come from the token, not the header: %s", evs[0].Payload)
+	}
+}
+
+// Review fix 4: the evidence page shows where a fix PR ended up, not the state
+// frozen in the bundle.
+func TestInvestigationShowsFixOutcome(t *testing.T) {
+	s, _, mux, _ := consoleServer(t)
+	ctx := context.Background()
+	b := &investigate.Bundle{ID: "inv_fx", Namespace: "linkding", Fixes: []fix.Proposal{
+		{Kind: fix.RaiseMemory, Namespace: "linkding", Workload: "linkding", Container: "app", State: fix.StateOpen, PR: 11},
+		{Kind: fix.RevertImage, Namespace: "linkding", Workload: "linkding", Container: "app", State: fix.StateOpen, PR: 12},
+	}}
+	if _, err := s.J.Append(ctx, KindInvestigated, "inv_fx", b); err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range []string{`{"pr":11,"state":"merged-by-person"}`, `{"pr":11,"state":"closed"}`} {
+		if _, err := s.J.Append(ctx, fixer.KindOutcome, "", json.RawMessage(o)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w := get(mux, "/console/api/investigations/inv_fx", signedIn)
+	var out struct {
+		Bundle investigate.Bundle `json:"bundle"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil || len(out.Bundle.Fixes) != 2 {
+		t.Fatalf("%v %s", err, w.Body.String())
+	}
+	if out.Bundle.Fixes[0].State != fix.StateClosed || out.Bundle.Fixes[1].State != fix.StateOpen {
+		t.Errorf("states %q %q: want the latest outcome for PR 11, PR 12 unchanged", out.Bundle.Fixes[0].State, out.Bundle.Fixes[1].State)
 	}
 }

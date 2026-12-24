@@ -246,6 +246,7 @@ func newestFirst(lines []ChangeLine, max int) ([]ChangeLine, int) {
 type nsLists struct {
 	jobs *kube.List[kube.Job]
 	deps *kube.List[kube.Deployment]
+	rs   *kube.List[kube.ReplicaSet]
 }
 
 func (iv *Investigator) changes(ctx context.Context, b *Bundle, apps *kube.List[kube.Application]) (nsLists, error) {
@@ -263,6 +264,7 @@ func (iv *Investigator) changes(ctx context.Context, b *Bundle, apps *kube.List[
 	if err := iv.Kube.GetJSON(ctx, "/apis/apps/v1/namespaces/"+b.Namespace+"/replicasets", nil, &rs); err != nil {
 		errs = append(errs, fmt.Errorf("replicasets: %w", err))
 	} else {
+		got.rs = &rs
 		var deps []kube.Deployment
 		if got.deps != nil {
 			deps = got.deps.Items

@@ -14,6 +14,8 @@ import (
 	"github.com/Blacklotus89898/Warden/internal/alert"
 	"github.com/Blacklotus89898/Warden/internal/console"
 	"github.com/Blacklotus89898/Warden/internal/creds"
+	"github.com/Blacklotus89898/Warden/internal/fix"
+	"github.com/Blacklotus89898/Warden/internal/fixer"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/redact"
 	"github.com/Blacklotus89898/Warden/internal/services"
@@ -122,7 +124,7 @@ func (s *Server) consoleRoutes(mux *http.ServeMux) {
 		for _, e := range evs {
 			switch e.Kind {
 			case KindInvestigated:
-				out["bundle"] = e.Payload
+				out["bundle"] = s.withFixOutcomes(r.Context(), e.Payload)
 				out["ts"] = e.TS
 			case KindDiagnosis:
 				var d console.Diagnosis
@@ -437,4 +439,46 @@ func (s *Server) credMetrics(b *strings.Builder) {
 			fmt.Fprintf(b, "warden_credential_days_left{name=%q,due_kind=%q,due=%q} %d\n", e.Name, e.DueKind, e.Due, *e.DaysLeft)
 		}
 	}
+}
+
+// withFixOutcomes sets each fix's state to where its PR ended up (merged by a
+// person, merged by a rule, closed), so the page never shows a PR merged
+// weeks ago as waiting. The stored bundle is not changed.
+func (s *Server) withFixOutcomes(ctx context.Context, payload json.RawMessage) json.RawMessage {
+	var b map[string]json.RawMessage
+	var fixes []fix.Proposal
+	if json.Unmarshal(payload, &b) != nil || json.Unmarshal(b["fixes"], &fixes) != nil || len(fixes) == 0 {
+		return payload
+	}
+	evs, err := s.J.List(ctx, fixer.KindOutcome, 500) // newest first
+	if err != nil {
+		return payload
+	}
+	latest := map[int]string{}
+	for _, e := range evs {
+		var o struct {
+			PR    int    `json:"pr"`
+			State string `json:"state"`
+		}
+		if json.Unmarshal(e.Payload, &o) == nil && o.PR > 0 && latest[o.PR] == "" {
+			latest[o.PR] = o.State
+		}
+	}
+	changed := false
+	for i, f := range fixes {
+		if st := latest[f.PR]; f.PR > 0 && st != "" {
+			fixes[i].State, changed = st, true
+		}
+	}
+	if !changed {
+		return payload
+	}
+	if b["fixes"], err = json.Marshal(fixes); err != nil {
+		return payload
+	}
+	out, err := json.Marshal(b)
+	if err != nil {
+		return payload
+	}
+	return out
 }

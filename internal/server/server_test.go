@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/Blacklotus89898/Warden/internal/alert"
+	"github.com/Blacklotus89898/Warden/internal/fix"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/journal"
 	"github.com/Blacklotus89898/Warden/internal/notify"
@@ -213,4 +214,40 @@ func TestStormIsOneNotice(t *testing.T) {
 	a.Labels["namespace"] = "later"
 	s.Accept(ctx, alert.Payload{Alerts: []alert.Alert{a}})
 	waitFor(t, func() bool { return n.count() == StormAfter+2 })
+}
+
+type fixRunner struct{}
+
+func (fixRunner) Run(_ context.Context, id string, a alert.Alert) *investigate.Bundle {
+	return &investigate.Bundle{ID: id, Alert: a, Namespace: a.Namespace(), Duration: "1ms",
+		Fixes: []fix.Proposal{{Kind: fix.RaiseMemory, Namespace: "petal", Workload: "petal", Container: "app", Old: "256Mi", New: "384Mi"}}}
+}
+
+type failingFixer struct{ polled int }
+
+func (failingFixer) Handle(_ context.Context, _ string, ps []fix.Proposal) []fix.Proposal {
+	out := append([]fix.Proposal{}, ps...)
+	out[0].State, out[0].Note = fix.StateError, "github: PUT x: 500 boom"
+	return out
+}
+func (f *failingFixer) Poll(context.Context) { f.polled++ }
+
+func TestFixerErrorStillJournalsAndNotifies(t *testing.T) {
+	j, err := journal.Open(context.Background(), filepath.Join(t.TempDir(), "w.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { j.Close() })
+	n := &fakeNotify{}
+	ff := &failingFixer{}
+	s := &Server{J: j, Runner: fixRunner{}, Notify: n, Enabled: true, Fixer: ff}
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	s.Start(ctx)
+	s.Accept(ctx, alert.Payload{Alerts: []alert.Alert{firing("PetalOOM", "fp1", time.Now())}})
+	waitFor(t, func() bool { return n.count() == 1 })
+	ev, err := j.List(ctx, KindInvestigated, 5)
+	if err != nil || len(ev) != 1 || !strings.Contains(string(ev[0].Payload), `"state":"error"`) {
+		t.Fatalf("bundle journalled with the fix state: %v %v", ev, err)
+	}
 }

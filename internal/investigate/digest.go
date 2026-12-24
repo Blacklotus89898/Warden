@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/Blacklotus89898/Warden/internal/fix"
 	"github.com/Blacklotus89898/Warden/internal/redact"
 )
 
@@ -57,6 +58,11 @@ func (b *Bundle) Digest() (title, body string) {
 	if len(b.Changes) > 0 {
 		c := b.Changes[0]
 		line("\nLast change: %s %s", c.At.UTC().Format("15:04"), redact.Truncate(c.Text, 160))
+	}
+	if len(b.Fixes) > 0 {
+		p := b.Fixes[0]
+		line("\nSuggested fix: %s %s/%s %s %s → %s (%s)", p.Kind, p.Namespace, p.Workload, p.Container,
+			redact.Truncate(p.Old, 80), redact.Truncate(p.New, 80), fixStatus(p))
 	}
 	if len(b.Events) > 0 {
 		line("\nWarning events (2h):")
@@ -158,4 +164,26 @@ func labelString(m map[string]string) string {
 	}
 	s := "{" + strings.Join(parts, ",") + "}"
 	return redact.Truncate(redact.String(s), 160)
+}
+
+// fixStatus is the digest's words for where a proposal stands.
+func fixStatus(p fix.Proposal) string {
+	pr := ""
+	if p.PR > 0 {
+		pr = fmt.Sprintf(", PR #%d", p.PR)
+	}
+	switch p.State {
+	case fix.StateOpen:
+		return "waiting for you" + pr
+	case fix.StatePreApproved:
+		return "pre-approved, merges when checks pass" + pr
+	case fix.StateBlocked:
+		return redact.Truncate(p.Note, 120)
+	case fix.StateError:
+		return "could not open the PR: see the evidence page"
+	case fix.StateJournalOnly:
+		return "journalled only"
+	default:
+		return "apply by hand"
+	}
 }

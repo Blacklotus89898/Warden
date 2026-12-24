@@ -16,6 +16,7 @@ import (
 
 	"github.com/Blacklotus89898/Warden/internal/alert"
 	"github.com/Blacklotus89898/Warden/internal/door"
+	"github.com/Blacklotus89898/Warden/internal/fix"
 	"github.com/Blacklotus89898/Warden/internal/kb"
 	"github.com/Blacklotus89898/Warden/internal/kube"
 	"github.com/Blacklotus89898/Warden/internal/redact"
@@ -47,6 +48,8 @@ type Investigator struct {
 	// with the status map so a door resolves to the same namespace in both.
 	Hosts map[string]string
 	Now   func() time.Time
+	// Ceiling is the default raise-memory ceiling in MiB (0 = 2Gi).
+	Ceiling int64
 }
 
 // Collectors is the fixed catalogue of evidence, in order (pinned by a test).
@@ -114,6 +117,9 @@ type Bundle struct {
 	Runbook      string            `json:"runbook,omitempty"`
 	KB           []kb.Hit          `json:"kb,omitempty"`
 	Errors       map[string]string `json:"errors,omitempty"` // collector → error
+	// Fixes are the fix rules that matched (built from the objects already
+	// read: no collector, no extra request).
+	Fixes []fix.Proposal `json:"fixes,omitempty"`
 }
 
 func (iv *Investigator) now() time.Time {
@@ -188,8 +194,8 @@ func (iv *Investigator) Run(ctx context.Context, id string, a alert.Alert) *Bund
 		}
 		return iv.argocd(c, b, apps)
 	})
+	var lists nsLists
 	if b.Namespace != "" {
-		var lists nsLists
 		step("changes", func(c context.Context) error {
 			var err error
 			lists, err = iv.changes(c, b, apps)
@@ -200,6 +206,9 @@ func (iv *Investigator) Run(ctx context.Context, id string, a alert.Alert) *Bund
 	step("nodes", func(c context.Context) error { return iv.nodes(c, b, a) })
 	step("metric", func(c context.Context) error { return iv.metric(c, b, a) })
 	step("kb", func(context.Context) error { iv.kb(b, a); return nil })
+	if b.Namespace != "" {
+		b.Fixes = iv.fixes(pods, lists, a)
+	}
 	if len(b.Errors) == 0 {
 		b.Errors = nil
 	}
@@ -490,4 +499,21 @@ func (iv *Investigator) kb(b *Bundle, a alert.Alert) {
 		terms = append(terms, e.Reason)
 	}
 	b.KB = iv.KB.Search(terms, 3)
+}
+
+// fixes applies the fix rules to what the collectors fetched. The ceiling
+// here is the default; the fixer applies a pre-approved rule's own ceiling.
+func (iv *Investigator) fixes(pods []kube.Pod, l nsLists, a alert.Alert) []fix.Proposal {
+	ceiling := iv.Ceiling
+	if ceiling <= 0 {
+		ceiling = fix.DefaultCeilingMi
+	}
+	in := fix.Input{Pods: pods, AlertStart: a.StartsAt, Now: iv.now(), Ceiling: func(string) int64 { return ceiling }}
+	if l.rs != nil {
+		in.ReplicaSets = l.rs.Items
+	}
+	if l.deps != nil {
+		in.Deployments = l.deps.Items
+	}
+	return fix.Propose(in)
 }

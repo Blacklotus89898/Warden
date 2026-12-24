@@ -230,3 +230,25 @@ func TestConsoleHasChangeAndCheckCards(t *testing.T) {
 		}
 	}
 }
+
+func TestConsoleHasSuggestedFixCard(t *testing.T) {
+	page := string(Page)
+	for _, s := range []string{`card("Suggested fix", "full")`, "Waiting for you", "Pre-approved", "Apply by hand", "Warden names facts, not a cause"} {
+		if !strings.Contains(page, s) {
+			t.Errorf("console page lacks %q", s)
+		}
+	}
+	// A PR link only ever points at github.com: the URL comes from the API.
+	if !strings.Contains(page, `startsWith("https://github.com/")`) {
+		t.Error("PR links must be limited to github.com")
+	}
+}
+
+func TestConsoleFixCardHasOutcomeWords(t *testing.T) {
+	page := string(Page)
+	for _, s := range []string{`"merged-by-person": ["Merged`, `"merged-by-rule": ["Merged by a rule`, `"closed": ["Closed`} {
+		if !strings.Contains(page, s) {
+			t.Errorf("console page lacks %q", s)
+		}
+	}
+}

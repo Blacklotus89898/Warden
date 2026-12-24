@@ -34,7 +34,7 @@ h2 { font-size: 18px; margin: 4px 0 4px; } h3 { font-size: 14px; margin: 0 0 8px
 .sub { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
-.card.full { grid-column: 1 / -1; }
+.card.full { grid-column: 1 / -1; } .fix { margin: 4px 0 14px; } .fix pre { margin: 6px 0; }
 .muted { color: var(--muted); } .small { font-size: 12px; }
 .err { color: var(--unknown); font-size: 12px; margin: 6px 0; }
 .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
@@ -287,6 +287,34 @@ async function investigation(id) {
     }
   }
   grid.append(pc);
+
+  if ((b.fixes || []).length) {
+    const fx = card("Suggested fix", "full");
+    const words = {
+      "open": ["Waiting for you: merge to apply, close to say no", "warn"],
+      "pre-approved": ["Pre-approved by a rule: merges when the checks pass", "green"],
+      "text-only": ["Apply by hand", "info"],
+      "journal-only": ["Journalled only (pull requests are off)", "info"],
+      "blocked": ["Not proposed", "info"],
+      "error": ["Could not open the pull request", "bad"],
+      "merged-by-person": ["Merged: Argo CD applies it", "green"],
+      "merged-by-rule": ["Merged by a rule: Argo CD applies it", "green"],
+      "closed": ["Closed without merging: not proposed again for 7 days", "info"],
+    };
+    for (const f of b.fixes) {
+      const [w, cls] = words[f.state] || ["Apply by hand", "info"];
+      const one = el("div", "fix");
+      const head = el("div");
+      head.append(el("span", "pill " + cls, w), document.createTextNode(" " + f.kind + " " + f.namespace + "/" + f.workload + ", container " + f.container));
+      one.append(head, el("pre", null, (f.file ? f.file + "\n" : "") + "- " + f.old + "\n+ " + f.new));
+      if ((f.facts || []).length) { const ul = el("ul", "small"); for (const x of f.facts) ul.append(el("li", null, x)); one.append(ul); }
+      if (f.note) one.append(el("div", "muted small", f.note));
+      if (f.pr_url && f.pr_url.startsWith("https://github.com/")) one.append(link(f.pr_url, "Pull request #" + f.pr));
+      fx.append(one);
+    }
+    fx.append(el("div", "muted small", "Warden names facts, not a cause: check them before you merge. Undo = revert the pull request."));
+    grid.append(fx);
+  }
 
   const ec = card("Warning events (last 2h)");
   if (!(b.events || []).length) ec.append(el("div", "empty", "None."));

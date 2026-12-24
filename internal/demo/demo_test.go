@@ -10,7 +10,10 @@ import (
 
 	"github.com/Blacklotus89898/Warden/internal/alert"
 	"github.com/Blacklotus89898/Warden/internal/console"
+	"github.com/Blacklotus89898/Warden/internal/fix"
+	"github.com/Blacklotus89898/Warden/internal/fixer"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
+	"github.com/Blacklotus89898/Warden/internal/journal"
 	"github.com/Blacklotus89898/Warden/internal/services"
 	"github.com/Blacklotus89898/Warden/internal/statusmap"
 )
@@ -94,5 +97,27 @@ func TestDemoInvestigationHasChangesAndFindings(t *testing.T) {
 	}
 	if len(b.Findings) != 1 || b.Findings[0].Rule != "deployment-unavailable" {
 		t.Errorf("findings = %+v", b.Findings)
+	}
+	if len(b.Fixes) != 2 || b.Fixes[0].Kind != fix.RaiseMemory || b.Fixes[0].New != "384Mi" || b.Fixes[1].Kind != fix.RevertImage || b.Fixes[1].New != "ghcr.io/example/linkding:1.35.0" {
+		t.Errorf("fixes = %+v", b.Fixes)
+	}
+}
+
+// The demo's fake GitHub lets the fixer open both PRs without a token.
+func TestDemoGitHubOpensPRs(t *testing.T) {
+	now := time.Date(2026, 11, 24, 14, 0, 0, 0, time.UTC)
+	src := New(now)
+	iv := &investigate.Investigator{Kube: src, Metrics: src, Now: func() time.Time { return now }}
+	b := iv.Run(context.Background(), "inv_demo", alert.Alert{Status: "firing", StartsAt: now,
+		Labels: map[string]string{"alertname": "KubePodCrashLooping", "namespace": "linkding"}})
+	j, err := journal.Open(context.Background(), filepath.Join(t.TempDir(), "w.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	f := &fixer.Fixer{GH: &GitHub{}, J: j, Send: true, On: true, Base: "main", Folders: []string{"services/"}, RulesPath: "services/warden/fix-rules.yaml", Now: func() time.Time { return now }}
+	got := f.Handle(context.Background(), b.ID, b.Fixes)
+	if len(got) != 2 || got[0].State != fix.StatePreApproved || got[1].State != fix.StateOpen || got[0].PR == 0 || got[1].PR == got[0].PR {
+		t.Errorf("got %+v", got)
 	}
 }

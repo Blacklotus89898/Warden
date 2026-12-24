@@ -14,7 +14,9 @@ runbooks), journals it and pushes a short digest to your phone. Its pages
 show the platform's state, each service's golden signals and history, and a
 console where **you** investigate and record what happened. **It reads the
 cluster but never writes to it**, and it draws no conclusions: it lays out the
-evidence and you decide.
+evidence and you decide. When a fixed rule matches (an OOM kill, a bad
+rollout), it can open a pull request against the GitOps repo; a person merges
+it, or a rule you wrote in advance does ([Fix proposals](#fix-proposals)).
 
 - Decision record: [Homelab ADR 0011](https://github.com/Blacklotus89898/Homelab/blob/main/docs/adr/0011-warden-sre-agent.md)
 - Deployment: [Homelab `services/warden`](https://github.com/Blacklotus89898/Homelab/tree/main/services/warden)
@@ -123,8 +125,14 @@ outside the digest cap.
   Secrets, configmaps, exec, attach, proxy and port-forward are refused
   before any request leaves the process. Separately, the ServiceAccount's
   ClusterRole (`warden-read`) grants the same set and nothing more.
-- **Tools:** there is no shell, no generic HTTP fetch and no write path.
-  Warden's only outputs are its journal and ntfy.
+- **Tools:** there is no shell, no generic HTTP fetch and no write path to
+  the cluster. Warden's outputs are its journal, ntfy and, when
+  `WARDEN_FIX_ENABLED=true`, fix pull requests.
+- **GitHub (fix PRs only):** `internal/gh` reaches one repo
+  (`WARDEN_FIX_REPO`) on nine REST calls: read the tree, a file and `main`'s
+  head; create a `warden/…` branch, commit one file to it, open a PR, label
+  it, comment, read a PR. It never merges, never pushes to `main` and never
+  calls GraphQL (`TestGitHubCatalogueIsClosed`).
 - **Uptime Kuma:** two fixed `GET` paths on its *public* status page
   (`/api/status-page/<slug>` and `.../heartbeat/<slug>`), no credentials.
   It sees exactly what a browser on the LAN sees.
@@ -146,6 +154,50 @@ outside the digest cap.
   audience). A username header alone is ignored, so neither a LAN client nor
   a pod calling Warden's Service can claim to be someone. One fixed `GET` to
   the JWKS URL, cached.
+
+## Fix proposals
+
+Two fixed rules, applied to what the collectors already read (no extra
+requests). Each names facts, never a cause:
+
+| Rule | Matches | Proposes |
+|---|---|---|
+| `raise-memory` | a container's last termination was `OOMKilled` and it has a memory limit | the limit ×1.5, rounded up to 64Mi, capped at the ceiling (`WARDEN_FIX_CEILING`, 2Gi) |
+| `revert-image` | a Deployment's pods are failing, exactly one rollout in the last 24h changed one container's image, and the alert started after it | the image the previous ReplicaSet ran |
+
+A proposal shows as **Suggested fix** on the evidence page and as one line
+in the digest. With `WARDEN_FIX_ENABLED=true` Warden finds the workload's
+manifest under `services/<namespace>/` in the GitOps repo, edits that one
+value (keeping quotes and comments) on a new `warden/…` branch, and opens a
+pull request labelled `warden` with the facts, the diff, a link to the
+evidence and how to undo it (revert the PR). A manifest it can't edit
+safely (Kustomize patches, Helm values, flow style, anchors) makes the
+proposal **apply by hand**.
+
+**Who approves:** you, by merging; or a rule you wrote in advance in the
+GitOps repo's `services/warden/fix-rules.yaml`:
+
+```yaml
+enabled: true            # false stops every pre-approval
+rules:
+  - fix: raise-memory
+    namespaces: [linkding, paste]
+    ceiling: 1Gi         # above this, a person merges
+```
+
+A matching PR also gets `warden:pre-approved`. The GitOps repo's workflow
+re-checks the diff on its own (`cmd/warden-fixcheck`: one file under
+`services/`, one value, a rule that matches, a revert only to the same image
+repository) and turns on auto-merge, which still waits for the
+required checks. Warden never merges.
+
+**Safety:** one open PR per fix (a repeat alert comments on it, at most once
+an hour); a PR you close blocks the same fix for 7 days; a pre-approved fix
+merges at most once per workload a day, and if the alert comes back the
+next fix needs a person; at most `WARDEN_FIX_DAILY_CAP` (5) PRs a day; a bad
+rules file pre-approves nothing. Every skip is journalled. Outcomes
+(merged by a person, merged by a rule, closed) are polled every 10 minutes
+and journalled.
 
 ## Grouping
 
@@ -301,6 +353,13 @@ Flags: `-addr` (`:8080`) and `-db` (`data/warden.db`, the journal). The rest is 
 | `WARDEN_AUTH_ISSUER` | — | optional exact `iss` |
 | `WARDEN_USER_HEADER` | `X-Authentik-Username` | **development only**, used when no JWKS is set: the header is trusted as-is. Every console API call requires a user either way, so a missing gateway policy fails closed |
 | `WARDEN_MAP_HOSTS` | — | `label=namespace,…` for front-door hosts whose first label isn't a namespace or app name (`grafana=monitoring`). Used by both the map and front-door investigations |
+| `WARDEN_FIX_ENABLED` | `false` | `true` opens fix pull requests (below). Off, proposals still show on the evidence page; with `WARDEN_ENABLED=false` they are journalled only |
+| `WARDEN_FIX_REPO` | — | `owner/name` of the GitOps repo fix PRs go to (the only repo the GitHub client may reach) |
+| `WARDEN_FIX_TOKEN_FILE` | — | file holding a fine-grained token for that repo only: Contents and Pull requests read/write. Never logged |
+| `WARDEN_FIX_FOLDERS` | `services/` | comma list; a workload's manifest is searched in `<folder><namespace>/` only |
+| `WARDEN_FIX_RULES` | `services/warden/fix-rules.yaml` | the pre-approved rules file, read from `main` |
+| `WARDEN_FIX_DAILY_CAP` | `5` | fix PRs per UTC day; every skip is journalled |
+| `WARDEN_FIX_CEILING` | `2Gi` | highest memory limit `raise-memory` proposes when no rule sets a ceiling |
 
 ## Getting started
 
@@ -344,10 +403,14 @@ every PR.
 ```
 main.go                wiring and env config for the in-cluster binary
 cmd/warden-demo        the demo: real server + pages on internal/demo's fake sources
-boundary_test.go       pins the read-only boundary (verbs, path catalogue, no write paths)
+cmd/warden-fixcheck    re-checks a pre-approved PR in the GitOps repo's workflow
+boundary_test.go       pins the boundary (kube verbs and paths, the GitHub catalogue, no cluster writes)
 internal/alert         alertmanager payload, fingerprint/dedup
 internal/investigate   the collectors; a failing collector is recorded, never fatal
 internal/kube          the ONLY Kubernetes client: GET on a fixed path catalogue
+internal/fix           fix rules, the manifest edit and the diff check (no I/O)
+internal/fixer         opens fix PRs: dedup, caps, pre-approval, outcomes
+internal/gh            the ONLY GitHub client: one repo, nine REST calls
 internal/vm            VictoriaMetrics instant and range queries
 internal/kb            knowledge-base search over git-synced markdown
 internal/kuma          Uptime Kuma public status page (two fixed GETs)
@@ -376,4 +439,5 @@ These are the ADR 0011 phases: 1a evidence (this) → 1b model summary over
 the bundle → 2 replay eval → 3 fixes as PRs → 4 gated live actions →
 5 narrow self-approval. **On hold from 1b (2026-11-24):** no model step for
 now. The operator investigates and approves; Warden gathers and presents
-evidence.
+evidence. Phase 3 (fixes as PRs, from fixed rules rather than a model) came
+with the ADR 0011 amendment of 2026-12-23 (2).
