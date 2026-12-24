@@ -78,12 +78,35 @@ const nodes = `{"items":[
  {"metadata":{"name":"k3s-worker-01"},"spec":{},"status":{"conditions":[{"type":"Ready","status":"True"},{"type":"DiskPressure","status":"True"}]}}
 ]}`
 
+const replicasets = `{"items":[
+ {"metadata":{"name":"petal-b","creationTimestamp":"2026-10-27T14:00:00Z","ownerReferences":[{"kind":"Deployment","name":"petal"}],
+   "annotations":{"deployment.kubernetes.io/revision":"7"}},"spec":{"template":{"spec":{"containers":[{"name":"petal","image":"ghcr.io/x/petal:1.5",
+   "env":[{"name":"PASSWORD","value":"hunter2-deploy"}]}]}}}},
+ {"metadata":{"name":"petal-a","creationTimestamp":"2026-10-24T14:00:00Z","ownerReferences":[{"kind":"Deployment","name":"petal"}],
+   "annotations":{"deployment.kubernetes.io/revision":"6"}},"spec":{"template":{"spec":{"containers":[{"name":"petal","image":"ghcr.io/x/petal:1.4"}]}}}}
+]}`
+
+// A Deployment whose env and last-applied annotation carry a fake secret: it
+// must never reach the bundle or the digest (ADR 0011 amendment 2026-12-23).
+const deployments = `{"items":[
+ {"metadata":{"name":"petal","annotations":{"kubectl.kubernetes.io/last-applied-configuration":"{\"value\":\"hunter2-deploy\"}"}},
+  "spec":{"replicas":1,"template":{"spec":{"containers":[{"name":"petal","image":"ghcr.io/x/petal:1.5","env":[{"name":"PASSWORD","value":"hunter2-deploy"}]}]}}},
+  "status":{"availableReplicas":1}}
+]}`
+
 func harness() (*Investigator, *fakeKube, *fakeKB) {
 	k := &fakeKube{resp: map[string]string{
 		"/api/v1/namespaces/petal/pods":                             pods,
 		"/api/v1/namespaces/petal/events":                           events,
 		"/api/v1/nodes":                                             nodes,
 		"/apis/argoproj.io/v1alpha1/namespaces/argocd/applications": apps,
+		"/apis/apps/v1/namespaces/petal/replicasets":                replicasets,
+		"/apis/apps/v1/namespaces/petal/deployments":                deployments,
+		"/apis/apps/v1/namespaces/petal/statefulsets":               `{"items":[]}`,
+		"/apis/batch/v1/namespaces/petal/jobs":                      `{"items":[]}`,
+		"/api/v1/namespaces/petal/services":                         `{"items":[]}`,
+		"/api/v1/namespaces/petal/endpoints":                        `{"items":[]}`,
+		"/api/v1/namespaces/petal/persistentvolumeclaims":           `{"items":[]}`,
 		"/api/v1/namespaces/petal/pods/petal-1/log":                 "starting dockerd\nconnecting with password=hunter2\nAuthorization: Bearer abc.def.ghi\ntimeout waiting for containerd to start\n",
 	}}
 	f := &fakeKB{}
@@ -104,6 +127,14 @@ func TestBundleFromACrashLoop(t *testing.T) {
 
 	if len(b.Errors) != 0 {
 		t.Fatalf("errors: %v", b.Errors)
+	}
+	if len(b.Changes) == 0 || b.Changes[0].Kind != "rollout" {
+		t.Errorf("changes = %+v, want the rollout first", b.Changes)
+	}
+	js, _ := json.Marshal(b)
+	_, body := b.Digest()
+	if strings.Contains(string(js), "hunter2-deploy") || strings.Contains(body, "hunter2-deploy") {
+		t.Error("an env value reached the bundle or the digest")
 	}
 	if len(b.Pods) != 1 || b.Pods[0].Name != "petal-1" || b.Pods[0].Restarts != 3 {
 		t.Fatalf("pods = %+v (only the troubled one)", b.Pods)

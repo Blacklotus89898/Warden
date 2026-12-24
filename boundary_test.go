@@ -92,7 +92,7 @@ func TestKubeClientRefusesBeforeTheNetwork(t *testing.T) {
 }
 
 func TestCollectorCatalogueIsPinned(t *testing.T) {
-	want := []string{"pods", "logs", "events", "argocd", "nodes", "metric", "kb"}
+	want := []string{"pods", "logs", "events", "argocd", "changes", "nodes", "metric", "kb"}
 	if !reflect.DeepEqual(investigate.Collectors, want) {
 		t.Fatalf("collectors = %v; adding one changes the ADR 0011 boundary", investigate.Collectors)
 	}
