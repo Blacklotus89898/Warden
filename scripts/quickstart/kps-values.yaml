@@ -3,6 +3,23 @@
 fullnameOverride: kube-prometheus-stack
 grafana:
   enabled: false
+# kind doesn't expose these to Prometheus: their "down" alerts would fire
+# after 15m and show up as unrelated investigations.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+defaultRules:
+  rules:
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    etcd: false
+    kubeProxy: false
 prometheus:
   prometheusSpec:
     scrapeInterval: 15s

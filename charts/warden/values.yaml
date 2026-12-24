@@ -10,7 +10,7 @@ image:
   pullPolicy: IfNotPresent
 
 warden:
-  # false = journal only: investigate and record, never push.
+  # false: alerts are journaled as skipped; nothing is investigated or pushed.
   enabled: true
   # Investigation pushes per day before alerts are skipped (journaled).
   dailyCap: 40
@@ -45,6 +45,8 @@ kuma:
   slug: ""
 
 kb:
+  # Mount the folders with extraVolumes + extraVolumeMounts (e.g. a git-sync
+  # sidecar's volume or a ConfigMap of runbooks), then list them here.
   # name=path,… of git-synced docs folders to search for runbooks.
   roots: ""
 
@@ -133,3 +135,6 @@ affinity: {}
 podAnnotations: {}
 # Extra env vars, as a list of {name, value}.
 extraEnv: []
+# More volumes and container mounts, e.g. knowledge-base folders for kb.roots.
+extraVolumes: []
+extraVolumeMounts: []

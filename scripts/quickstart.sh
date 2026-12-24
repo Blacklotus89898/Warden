@@ -15,6 +15,7 @@
 # Env: QUICKSTART_TIMEOUT (seconds, default 600), QUICKSTART_NO_FORWARD=1
 # (skip the final port-forward, for CI).
 set -euo pipefail
+export MSYS_NO_PATHCONV=1 # Git Bash on Windows: keep /api/... paths as written
 
 CLUSTER=warden-quickstart
 CTX=kind-$CLUSTER
