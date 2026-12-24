@@ -293,6 +293,19 @@ async function investigation(id) {
   else ec.append(table(["Last", "Object", "Reason", "Message"], b.events.map((e) => tr([when(e.last), e.object, e.reason + (e.count > 1 ? " ×" + e.count : ""), e.message]))));
   grid.append(ec);
 
+  const more = (n) => el("div", "muted small", "… " + n + " more");
+  const cc = card("What changed (last 24h)");
+  if (!(b.changes || []).length) cc.append(el("div", "empty", b.namespace ? "No changes in the last 24h." : "Not scoped to a namespace."));
+  else cc.append(table(["When", "What"], b.changes.map((c) => tr([when(c.at), c.text]))));
+  if (b.changes_more) cc.append(more(b.changes_more));
+  grid.append(cc);
+
+  const kc2 = card("Checks");
+  if (!(b.findings || []).length) kc2.append(el("div", "empty", b.namespace ? "No rule matched." : "Not scoped to a namespace."));
+  else kc2.append(table(["Rule", "Object", "Finding"], b.findings.map((f) => tr([f.rule, f.object, f.message]))));
+  if (b.findings_more) kc2.append(more(b.findings_more));
+  grid.append(kc2);
+
   const ap = card("ArgoCD");
   if (!(b.apps || []).length) ap.append(el("div", "empty", "No application data."));
   else ap.append(table(["App", "Sync", "Health", "Message"], b.apps.map((x) => tr([x.name, el("span", "pill " + (x.sync === "Synced" ? "green" : "warn"), x.sync),

@@ -107,6 +107,40 @@ func (s *Source) Get(_ context.Context, path string, q url.Values) ([]byte, erro
 	return []byte("ready\n"), nil
 }
 
+var listPath = regexp.MustCompile(`^/(?:api/v1|apis/apps/v1|apis/batch/v1)/namespaces/([a-z0-9-]+)/(services|endpoints|persistentvolumeclaims|deployments|replicasets|statefulsets|jobs)$`)
+
+// workloads: one Deployment per app, available unless it is linkding, whose
+// new ReplicaSet (three hours ago) bumped the image. Other lists are empty.
+func (s *Source) workloads(ns, kind string) []any {
+	items := []any{}
+	for _, a := range appsIn(ns) {
+		owner := []any{map[string]any{"kind": "Deployment", "name": a.Name}}
+		rs := func(rev, image string, age time.Duration) any {
+			return map[string]any{
+				"metadata": map[string]any{"name": a.Name + "-" + rev, "creationTimestamp": s.ago(age), "ownerReferences": owner,
+					"annotations": map[string]any{"deployment.kubernetes.io/revision": rev}},
+				"spec": map[string]any{"template": map[string]any{"spec": map[string]any{
+					"containers": []any{map[string]any{"name": a.Name, "image": "ghcr.io/example/" + a.Name + ":" + image}}}}},
+			}
+		}
+		switch kind {
+		case "deployments":
+			avail := 1
+			if a.Name == "linkding" {
+				avail = 0
+			}
+			items = append(items, map[string]any{"metadata": map[string]any{"name": a.Name},
+				"spec": map[string]any{"replicas": 1}, "status": map[string]any{"availableReplicas": avail}})
+		case "replicasets":
+			items = append(items, rs("3", "1.35.0", 9*24*time.Hour))
+			if a.Name == "linkding" {
+				items = append(items, rs("4", "1.36.0", 3*time.Hour-time.Minute)) // just after the sync
+			}
+		}
+	}
+	return items
+}
+
 var podsPath = regexp.MustCompile(`^/api/v1/namespaces/([a-z0-9-]+)/(pods|events)$`)
 
 func (s *Source) object(path string) (any, error) {
@@ -149,6 +183,9 @@ func (s *Source) object(path string) (any, error) {
 			})
 		}
 		return map[string]any{"items": items}, nil
+	}
+	if m := listPath.FindStringSubmatch(path); m != nil {
+		return map[string]any{"items": s.workloads(m[1], m[2])}, nil
 	}
 	m := podsPath.FindStringSubmatch(path)
 	if m == nil {

@@ -50,7 +50,7 @@ type Investigator struct {
 }
 
 // Collectors is the fixed catalogue of evidence, in order (pinned by a test).
-var Collectors = []string{"pods", "logs", "events", "argocd", "nodes", "metric", "kb"}
+var Collectors = []string{"pods", "logs", "events", "argocd", "changes", "checks", "nodes", "metric", "kb"}
 
 // PodState summarises one pod.
 type PodState struct {
@@ -98,16 +98,22 @@ type Bundle struct {
 	Namespace string      `json:"namespace,omitempty"`
 	// Door is set when the alert is about a front door (its instance is a
 	// probe URL); the namespace was then resolved from it, not labelled.
-	Door    string            `json:"door,omitempty"`
-	Pods    []PodState        `json:"pods,omitempty"`
-	Events  []EventLine       `json:"events,omitempty"`
-	Apps    []AppState        `json:"apps,omitempty"`
-	Nodes   []NodeState       `json:"nodes,omitempty"`
-	Expr    string            `json:"expr,omitempty"`
-	Metric  []vm.Sample       `json:"metric,omitempty"`
-	Runbook string            `json:"runbook,omitempty"`
-	KB      []kb.Hit          `json:"kb,omitempty"`
-	Errors  map[string]string `json:"errors,omitempty"` // collector → error
+	Door   string      `json:"door,omitempty"`
+	Pods   []PodState  `json:"pods,omitempty"`
+	Events []EventLine `json:"events,omitempty"`
+	Apps   []AppState  `json:"apps,omitempty"`
+	// Changes is the "What changed (last 24h)" timeline, newest first.
+	Changes     []ChangeLine `json:"changes,omitempty"`
+	ChangesMore int          `json:"changes_more,omitempty"`
+	// Findings are the fixed-rule checks that matched, in rule order.
+	Findings     []Finding         `json:"findings,omitempty"`
+	FindingsMore int               `json:"findings_more,omitempty"`
+	Nodes        []NodeState       `json:"nodes,omitempty"`
+	Expr         string            `json:"expr,omitempty"`
+	Metric       []vm.Sample       `json:"metric,omitempty"`
+	Runbook      string            `json:"runbook,omitempty"`
+	KB           []kb.Hit          `json:"kb,omitempty"`
+	Errors       map[string]string `json:"errors,omitempty"` // collector → error
 }
 
 func (iv *Investigator) now() time.Time {
@@ -173,7 +179,24 @@ func (iv *Investigator) Run(ctx context.Context, id string, a alert.Alert) *Bund
 		step("logs", func(c context.Context) error { return iv.logs(c, b, pods) })
 		step("events", func(c context.Context) error { return iv.events(c, b) })
 	}
-	step("argocd", func(c context.Context) error { return iv.argocd(c, b, apps) })
+	step("argocd", func(c context.Context) error {
+		if apps == nil {
+			var err error
+			if apps, err = iv.applications(c); err != nil {
+				return err
+			}
+		}
+		return iv.argocd(c, b, apps)
+	})
+	if b.Namespace != "" {
+		var jobs *kube.List[kube.Job]
+		step("changes", func(c context.Context) error {
+			var err error
+			jobs, err = iv.changes(c, b, apps)
+			return err
+		})
+		step("checks", func(c context.Context) error { return iv.checks(c, b, jobs) })
+	}
 	step("nodes", func(c context.Context) error { return iv.nodes(c, b, a) })
 	step("metric", func(c context.Context) error { return iv.metric(c, b, a) })
 	step("kb", func(context.Context) error { iv.kb(b, a); return nil })

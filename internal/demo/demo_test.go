@@ -4,10 +4,13 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/Blacklotus89898/Warden/internal/alert"
 	"github.com/Blacklotus89898/Warden/internal/console"
+	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/services"
 	"github.com/Blacklotus89898/Warden/internal/statusmap"
 )
@@ -72,5 +75,24 @@ func TestWriteKB(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(root, p)); err != nil {
 			t.Error(err)
 		}
+	}
+}
+
+// The demo story's rollout and its unavailable Deployment show in a
+// linkding investigation (What changed + Checks cards).
+func TestDemoInvestigationHasChangesAndFindings(t *testing.T) {
+	now := time.Date(2026, 11, 24, 14, 0, 0, 0, time.UTC)
+	src := New(now)
+	iv := &investigate.Investigator{Kube: src, Metrics: src, Now: func() time.Time { return now }}
+	b := iv.Run(context.Background(), "inv_demo", alert.Alert{Status: "firing", StartsAt: now,
+		Labels: map[string]string{"alertname": "KubePodCrashLooping", "namespace": "linkding"}})
+	if b.Errors["changes"] != "" || b.Errors["checks"] != "" {
+		t.Fatalf("errors %v", b.Errors)
+	}
+	if len(b.Changes) == 0 || !strings.Contains(b.Changes[0].Text, "linkding:1.35.0 → ") {
+		t.Errorf("changes = %+v", b.Changes)
+	}
+	if len(b.Findings) != 1 || b.Findings[0].Rule != "deployment-unavailable" {
+		t.Errorf("findings = %+v", b.Findings)
 	}
 }

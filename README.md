@@ -76,7 +76,7 @@ flowchart LR
   VA[vmalert] --> AM[alertmanager]
   AM -->|homelab-alerts| N1[ntfy: the page]
   AM -->|webhook, continue| W[Warden]
-  W -->|GET, fixed catalogue| K8S[(API server: pods, logs,<br/>events, nodes, ArgoCD apps)]
+  W -->|GET, fixed catalogue| K8S[(API server: pods, logs,<br/>events, nodes, ArgoCD apps,<br/>workload lists)]
   W -->|instant query| VM[(vmsingle)]
   W -->|read| KB[(knowledge base<br/>git-synced docs)]
   W --> J[(journal: append-only SQLite)]
@@ -97,6 +97,8 @@ is recorded without stopping the rest:
 | logs | last 30 lines of troubled containers; the **previous** instance after a restart (that's where the crash is) |
 | events | Warning events in the namespace, last 2h, merged per object+reason |
 | argocd | the Applications deploying into the namespace (cluster-wide alert: every app not Synced/Healthy) |
+| changes | **What changed (last 24h)**, newest first, at most 10: Deployment rollouts with the image change from the previous revision, Argo CD syncs and failed sync operations, Jobs started or failed |
+| checks | five fixed rules on the namespace, at most 10 findings, each naming its rule: `service-no-endpoints`, `pvc-pending` (over 5 min), `deployment-unavailable` (0 available, or a stalled rollout), `statefulset-not-ready`, `job-failed` (last 24h). No rule matched means none of these five fired, not that the namespace is healthy |
 | nodes | the alert's node, plus any node NotReady, cordoned or under pressure |
 | metric | the alert's own expression, evaluated now (narrowed to the alert's `instance` when it has one) |
 | kb | the alert's `runbook_url`, plus the top knowledge-base hits for the alert name, namespace and problem reasons |
@@ -112,7 +114,11 @@ outside the digest cap.
 
 ## The boundary (pinned by `boundary_test.go`)
 
-- **API access:** `internal/kube` only issues `GET` on five path patterns.
+- **API access:** `internal/kube` only issues `GET` on eight path patterns
+  (the latest three, namespace-scoped lists of Services, Endpoints, PVCs,
+  Deployments, ReplicaSets, StatefulSets and Jobs, came with the Homelab ADR
+  0011 amendment of 2026-12-23; their types decode container names and
+  images, never `env`, and keep no annotation but the revision).
   Secrets, configmaps, exec, attach, proxy and port-forward are refused
   before any request leaves the process. Separately, the ServiceAccount's
   ClusterRole (`warden-read`) grants the same set and nothing more.
@@ -188,7 +194,8 @@ behind authentik; Warden takes who you are from authentik's signed JWT.
   filters (source, namespace, not yet diagnosed). A push on the `warden`
   topic opens its investigation here (`WARDEN_PUBLIC_URL`).
 - **One investigation:** the alert, unhealthy pods with their last log
-  lines, warning events, ArgoCD, nodes, the alert's metric now, knowledge-base
+  lines, warning events, what changed in the last 24h, the rule checks,
+  ArgoCD, nodes, the alert's metric now, knowledge-base
   hits, the journal trail, and **your diagnosis**: what happened, why, what
   fixed it. Diagnoses are append-only and become phase 2's eval set.
 - **Investigate now:** run the collectors on a namespace, pod or node with no

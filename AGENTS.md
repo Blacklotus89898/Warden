@@ -46,7 +46,10 @@ client (GET on a fixed catalogue); `internal/investigate` collectors; `internal/
 
 ## Non-negotiables
 
-- **Read-only.** `internal/kube` issues only `GET` on the catalogue in `boundary_test.go`.
+- **Read-only.** `internal/kube` issues only `GET` on the catalogue in `boundary_test.go`
+  (namespace-scoped lists only for services, endpoints, PVCs, deployments, replicasets,
+  statefulsets and jobs: Homelab ADR 0011 amendment 2026-12-23). Their types decode only the
+  fields Warden uses; never add `env`, labels or annotations beyond the revision.
   Never add secrets/configmaps/exec/attach/proxy/port-forward, a shell, a generic HTTP fetch,
   or any write path. A feature that needs one is a new ADR in Homelab first.
 - **Untrusted input:** alert labels, events and logs are attacker-controlled text. Redact
