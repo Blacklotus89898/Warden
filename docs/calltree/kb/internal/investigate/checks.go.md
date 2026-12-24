@@ -53,7 +53,7 @@ Warden · `internal/investigate/checks.go:129` · go
 
 ## Investigator.checks
 Warden · `internal/investigate/checks.go:148` · go
-- Called by: `Investigator.Run` (internal/investigate/investigate.go:137)
-- Calls: `Investigator.now` (internal/investigate/investigate.go:119), `checkDeployments`, `checkJobs`, `checkPVCs`, `checkServices`, `checkStatefulSets`, `ordered`
+- Called by: `Investigator.Run` (internal/investigate/investigate.go:143)
+- Calls: `Investigator.now` (internal/investigate/investigate.go:125), `checkDeployments`, `checkJobs`, `checkPVCs`, `checkServices`, `checkStatefulSets`, `ordered`
 - Ambiguous: `internal/demo/demo.go::Source.GetJSON`??, `internal/kube/kube.go::Client.GetJSON`??
 - Libraries: errors, fmt, path

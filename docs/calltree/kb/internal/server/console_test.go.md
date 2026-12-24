@@ -4,52 +4,58 @@ generated_by: calltree
 # Warden · internal/server/console_test.go
 
 ## consoleServer
-Warden · `internal/server/console_test.go:22` · go
-- Calls: `setupClock` (internal/server/server_test.go:67)
-- Guessed: `Server.Routes`? (internal/server/server.go:369)
-- Tests: `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:189), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:44), `TestDiagnosis` (internal/server/console_test.go:112), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:104), `TestOperatorInvestigation` (internal/server/console_test.go:66), `credServer` (internal/server/creds_test.go:13)
+Warden · `internal/server/console_test.go:25` · go
+- Calls: `setupClock` (internal/server/server_test.go:68)
+- Guessed: `Server.Routes`? (internal/server/server.go:399)
+- Tests: `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:192), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:47), `TestDiagnosis` (internal/server/console_test.go:115), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:244), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:107), `TestOperatorInvestigation` (internal/server/console_test.go:69), `credServer` (internal/server/creds_test.go:13)
 - Libraries: net, testing
 
 ## post
-Warden · `internal/server/console_test.go:32` · go
-- Tests: `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:189), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:44), `TestDiagnosis` (internal/server/console_test.go:112), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:104), `TestOperatorInvestigation` (internal/server/console_test.go:66)
+Warden · `internal/server/console_test.go:35` · go
+- Tests: `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:192), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:47), `TestDiagnosis` (internal/server/console_test.go:115), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:107), `TestOperatorInvestigation` (internal/server/console_test.go:69)
 - Libraries: net, strings
 
 ## TestConsoleWritesNeedCSRFHeaderAndUser
-Warden · `internal/server/console_test.go:44` · go
+Warden · `internal/server/console_test.go:47` · go
 - Calls: `consoleServer`, `post`
 - Libraries: testing
 
 ## TestOperatorInvestigation
-Warden · `internal/server/console_test.go:66` · go
-- Calls: `consoleServer`, `kindCount` (internal/server/server_test.go:109), `post`
-- Guessed: `Journal.ByRef`? (internal/journal/journal.go:116), `clock.add`? (internal/server/server_test.go:55)
+Warden · `internal/server/console_test.go:69` · go
+- Calls: `consoleServer`, `kindCount` (internal/server/server_test.go:110), `post`
+- Guessed: `Journal.ByRef`? (internal/journal/journal.go:116), `clock.add`? (internal/server/server_test.go:56)
 - Libraries: context, encoding, strings, testing
 
 ## TestOperatorInvestigationRespectsOffSwitch
-Warden · `internal/server/console_test.go:104` · go
+Warden · `internal/server/console_test.go:107` · go
 - Calls: `consoleServer`, `post`
 - Libraries: testing
 
 ## TestDiagnosis
-Warden · `internal/server/console_test.go:112` · go
+Warden · `internal/server/console_test.go:115` · go
 - Calls: `consoleServer`, `post`
 - Libraries: encoding, net, strings, testing
 
 ## TestPushLinksToTheConsole
-Warden · `internal/server/console_test.go:163` · go
-- Calls: `setup` (internal/server/server_test.go:74)
-- Guessed: `Server.InvestigationURL`? (internal/server/server.go:334)
+Warden · `internal/server/console_test.go:166` · go
+- Calls: `setup` (internal/server/server_test.go:75)
+- Guessed: `Server.InvestigationURL`? (internal/server/server.go:364)
 - Libraries: testing
 
 ## TestConsoleOffWithoutBuilder
-Warden · `internal/server/console_test.go:174` · go
-- Calls: `setup` (internal/server/server_test.go:74)
-- Guessed: `Server.Routes`? (internal/server/server.go:369)
+Warden · `internal/server/console_test.go:177` · go
+- Calls: `setup` (internal/server/server_test.go:75)
+- Guessed: `Server.Routes`? (internal/server/server.go:399)
 - Libraries: net, testing
 
 ## TestConsoleUserComesFromVerifiedJWT
-Warden · `internal/server/console_test.go:189` · go
+Warden · `internal/server/console_test.go:192` · go
 - Calls: `consoleServer`, `post`
-- Ambiguous: `internal/console/console_test.go::fakeJournal.List`??, `internal/journal/journal.go::Journal.List`??
+- Ambiguous: `internal/console/console_test.go::fakeJournal.List`??, `internal/fixer/fixer_test.go::flakyJournal.List`??, `internal/journal/journal.go::Journal.List`??
 - Libraries: context, crypto, encoding, math, net, strings, testing, time
+
+## TestInvestigationShowsFixOutcome
+Warden · `internal/server/console_test.go:244` · go
+- Calls: `consoleServer`, `get` (internal/server/creds_test.go:20)
+- Ambiguous: `internal/fixer/fixer_test.go::flakyJournal.Append`??, `internal/journal/journal.go::Journal.Append`??
+- Libraries: context, encoding, testing

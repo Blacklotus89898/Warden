@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## Load
 Warden · `internal/creds/creds.go:49` · go
-- Called by: `main` (main.go:40)
+- Called by: `main` (main.go:43)
 - Calls: `Parse`
 - Libraries: os
 
@@ -17,6 +17,6 @@ Warden · `internal/creds/creds.go:58` · go
 
 ## Schedule
 Warden · `internal/creds/creds.go:90` · go
-- Called by: `Server.consoleRoutes` (internal/server/console.go:44), `Server.credMetrics` (internal/server/console.go:424)
+- Called by: `Server.consoleRoutes` (internal/server/console.go:46), `Server.credMetrics` (internal/server/console.go:426)
 - Tests: `TestScheduleOrdersByDueDate` (internal/creds/creds_test.go:9)
 - Libraries: sort, time

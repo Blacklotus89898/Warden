@@ -31,32 +31,32 @@ Warden · `internal/investigate/investigate_test.go:116` · go
 ## TestBundleFromACrashLoop
 Warden · `internal/investigate/investigate_test.go:124` · go
 - Calls: `crashAlert`, `harness`
-- Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
-- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
+- Guessed: `Bundle.Digest`? (internal/investigate/digest.go:17)
+- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??, `internal/server/server_test.go::fixRunner.Run`??
 - Libraries: context, encoding, strings, testing
 
 ## TestCollectorFailureIsRecordedNotFatal
 Warden · `internal/investigate/investigate_test.go:190` · go
 - Calls: `crashAlert`, `harness`
-- Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
-- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
+- Guessed: `Bundle.Digest`? (internal/investigate/digest.go:17)
+- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??, `internal/server/server_test.go::fixRunner.Run`??
 - Libraries: context, strings, testing
 
 ## TestClusterWideAlertSkipsNamespaceCollectors
 Warden · `internal/investigate/investigate_test.go:202` · go
 - Calls: `harness`
-- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
+- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??, `internal/server/server_test.go::fixRunner.Run`??
 - Libraries: context, strings, testing
 
 ## TestFrontDoorAlertResolvesToItsNamespace
 Warden · `internal/investigate/investigate_test.go:219` · go
 - Calls: `harness`
-- Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
-- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
+- Guessed: `Bundle.Digest`? (internal/investigate/digest.go:17)
+- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??, `internal/server/server_test.go::fixRunner.Run`??
 - Libraries: context, strings, testing
 
 ## TestUnknownDoorSaysSo
 Warden · `internal/investigate/investigate_test.go:247` · go
 - Calls: `harness`
-- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
+- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??, `internal/server/server_test.go::fixRunner.Run`??
 - Libraries: context, strings, testing

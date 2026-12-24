@@ -5,6 +5,6 @@ generated_by: calltree
 
 ## WriteKB
 Warden · `internal/demo/kb.go:18` · go
-- Called by: `main` (cmd/warden-demo/main.go:40)
-- Tests: `TestWriteKB` (internal/demo/demo_test.go:69)
+- Called by: `main` (cmd/warden-demo/main.go:41)
+- Tests: `TestWriteKB` (internal/demo/demo_test.go:72)
 - Libraries: io, os, path

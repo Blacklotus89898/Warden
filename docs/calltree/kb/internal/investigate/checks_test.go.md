@@ -40,7 +40,7 @@ Warden · `internal/investigate/checks_test.go:80` · go
 ## TestChecksOneListFailsOthersStillRun
 Warden · `internal/investigate/checks_test.go:90` · go
 - Calls: `crashAlert` (internal/investigate/investigate_test.go:116), `harness` (internal/investigate/investigate_test.go:97)
-- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
+- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??, `internal/server/server_test.go::fixRunner.Run`??
 - Libraries: context, strings, testing
 
 ## TestFindingsOrderAndCap
@@ -51,5 +51,5 @@ Warden · `internal/investigate/checks_test.go:103` · go
 ## TestDeploymentsListedOncePerInvestigation
 Warden · `internal/investigate/checks_test.go:120` · go
 - Calls: `crashAlert` (internal/investigate/investigate_test.go:116), `harness` (internal/investigate/investigate_test.go:97)
-- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
+- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??, `internal/server/server_test.go::fixRunner.Run`??
 - Libraries: context, strings, testing

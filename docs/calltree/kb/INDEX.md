@@ -6,6 +6,7 @@ generated_by: calltree
 Entry points:
 
 - `cmd/warden-demo/main.go::main`
+- `cmd/warden-fixcheck/main.go::main`
 - `main.go::main`
 
-52 files, 341 functions, 1275 calls
+70 files, 492 functions, 1867 calls

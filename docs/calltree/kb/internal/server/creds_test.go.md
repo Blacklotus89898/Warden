@@ -5,13 +5,13 @@ generated_by: calltree
 
 ## credServer
 Warden · `internal/server/creds_test.go:13` · go
-- Calls: `consoleServer` (internal/server/console_test.go:22)
+- Calls: `consoleServer` (internal/server/console_test.go:25)
 - Tests: `TestCredentialsCalendar` (internal/server/creds_test.go:30), `TestCredentialsOffWithoutInventory` (internal/server/creds_test.go:57)
 - Libraries: testing
 
 ## get
 Warden · `internal/server/creds_test.go:20` · go
-- Tests: `TestCredentialsCalendar` (internal/server/creds_test.go:30), `TestCredentialsOffWithoutInventory` (internal/server/creds_test.go:57)
+- Tests: `TestCredentialsCalendar` (internal/server/creds_test.go:30), `TestCredentialsOffWithoutInventory` (internal/server/creds_test.go:57), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:244)
 - Libraries: net
 
 ## TestCredentialsCalendar

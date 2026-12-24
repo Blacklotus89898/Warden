@@ -1,0 +1,56 @@
+flowchart LR
+  subgraph g0["cmd/warden-fixcheck/main.go"]
+    n0["main<br/><small>cmd/warden-fixcheck/main.go:21</small>"]
+    n1["run<br/><small>cmd/warden-fixcheck/main.go:23</small>"]
+  end
+  subgraph g1["internal/fix/check.go"]
+    n2["Check<br/><small>internal/fix/check.go:23</small>"]
+    n4["diff<br/><small>internal/fix/check.go:91</small>"]
+    n5["imageRepo<br/><small>internal/fix/check.go:163</small>"]
+    n6["kindOf<br/><small>internal/fix/check.go:127</small>"]
+    n16["containerAt<br/><small>internal/fix/check.go:147</small>"]
+  end
+  subgraph g2["internal/fix/rules.go"]
+    n3["ParseRules<br/><small>internal/fix/rules.go:31</small>"]
+    n14["Rule.CeilingMi<br/><small>internal/fix/rules.go:65</small>"]
+    n15["Rules.Match<br/><small>internal/fix/rules.go:52</small>"]
+  end
+  subgraph g3["internal/fix/manifest.go"]
+    n7["docNamespace<br/><small>internal/fix/manifest.go:68</small>"]
+    n8["documents<br/><small>internal/fix/manifest.go:16</small>"]
+    n9["scalar<br/><small>internal/fix/manifest.go:48</small>"]
+    n10["splice<br/><small>internal/fix/manifest.go:190</small>"]
+    n17["folderNamespace<br/><small>internal/fix/manifest.go:60</small>"]
+    n18["get<br/><small>internal/fix/manifest.go:36</small>"]
+  end
+  subgraph g4["internal/fix/propose_test.go"]
+    n11["ceil<br/><small>internal/fix/propose_test.go:14</small>"]
+  end
+  subgraph g5["internal/fix/quantity.go"]
+    n12["FormatMi<br/><small>internal/fix/quantity.go:50</small>"]
+    n13["ParseMi<br/><small>internal/fix/quantity.go:22</small>"]
+  end
+  n0 --> n1
+  n1 --> n2
+  n1 --> n3
+  n2 --> n4
+  n2 --> n5
+  n2 --> n6
+  n2 --> n7
+  n2 --> n8
+  n2 --> n9
+  n2 --> n10
+  n2 -.->|registers| n11
+  n2 --> n12
+  n2 --> n13
+  n2 -.->|?| n14
+  n2 --> n15
+  n3 --> n13
+  n4 --> n16
+  n4 --> n4
+  n7 --> n17
+  n7 --> n9
+  n9 --> n18
+  n14 --> n13
+  n16 --> n18
+  classDef faint fill:#eee,stroke:#bbb,color:#777
