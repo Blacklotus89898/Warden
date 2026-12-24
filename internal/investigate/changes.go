@@ -183,7 +183,7 @@ func (iv *Investigator) changes(ctx context.Context, b *Bundle, apps *kube.List[
 	var rs kube.List[kube.ReplicaSet]
 	p := "/apis/apps/v1/namespaces/" + b.Namespace + "/replicasets"
 	if err := iv.Kube.GetJSON(ctx, p, nil, &rs); err != nil {
-		errs = append(errs, fmt.Errorf("%s: %w", p, err))
+		errs = append(errs, fmt.Errorf("replicasets: %w", err))
 	} else {
 		all = append(all, rollouts(rs.Items, since)...)
 	}
@@ -194,7 +194,7 @@ func (iv *Investigator) changes(ctx context.Context, b *Bundle, apps *kube.List[
 	p = "/apis/batch/v1/namespaces/" + b.Namespace + "/jobs"
 	var jl kube.List[kube.Job]
 	if err := iv.Kube.GetJSON(ctx, p, nil, &jl); err != nil {
-		errs = append(errs, fmt.Errorf("%s: %w", p, err))
+		errs = append(errs, fmt.Errorf("jobs: %w", err))
 	} else {
 		jobs = &jl
 		all = append(all, jobChanges(jl.Items, since)...)
