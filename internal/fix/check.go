@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"strings"
 	"strconv"
 
 	"go.yaml.in/yaml/v3"
@@ -58,6 +59,14 @@ func Check(r Rules, path string, base, head []byte) (Proposal, error) {
 	}
 	if kind == RevertImage && p.WorkloadKind != "Deployment" {
 		return Proposal{}, errors.New("revert-image is for Deployments only")
+	}
+	// Warden edits only services/<namespace>/ (never an overlay), and a
+	// revert stays in the same image repository.
+	if !strings.HasPrefix(path, CheckFolder) || strings.Count(path, "/") < 2 {
+		return Proposal{}, fmt.Errorf("path %s is not under %s<namespace>/", path, CheckFolder)
+	}
+	if kind == RevertImage && imageRepo(p.Old) != imageRepo(p.New) {
+		return Proposal{}, fmt.Errorf("image %s is not from the same repository as %s", p.New, p.Old)
 	}
 	rule, ok := r.Match(kind, p.Namespace)
 	if !ok {
@@ -145,4 +154,18 @@ func containerAt(doc *yaml.Node, p []string) *yaml.Node {
 		return nil
 	}
 	return cs.Content[i]
+}
+
+// CheckFolder is the only folder a pre-approved fix may change.
+const CheckFolder = "services/"
+
+// imageRepo is an image reference without its tag or digest.
+func imageRepo(ref string) string {
+	if i := strings.Index(ref, "@"); i >= 0 {
+		ref = ref[:i]
+	}
+	if i := strings.LastIndex(ref, ":"); i > strings.LastIndex(ref, "/") {
+		ref = ref[:i]
+	}
+	return ref
 }

@@ -26,6 +26,9 @@ const (
 	KindCommented = "fix.commented"
 	KindOutcome   = "fix.outcome"
 	KindSkipped   = "fix.skipped"
+	// KindFailed is an attempt that reached GitHub and failed before a PR
+	// existed; it counts toward the daily cap like an opened PR.
+	KindFailed = "fix.failed"
 )
 
 // Labels on Warden's PRs; the Homelab workflow acts on LabelPreApproved.
@@ -139,8 +142,14 @@ func (f *Fixer) load(ctx context.Context) state {
 		}
 	}
 	y, m, d := f.now().Date()
+	today := func(t time.Time) bool { ty, tm, td := t.Date(); return ty == y && tm == m && td == d }
 	for _, o := range s.opened {
-		if oy, om, od := o.At.Date(); oy == y && om == m && od == d {
+		if today(o.At) {
+			s.openToday++
+		}
+	}
+	for _, a := range list[commented](ctx, f.J, KindFailed) { // {at}: the same shape
+		if today(a.At) {
 			s.openToday++
 		}
 	}
@@ -256,10 +265,15 @@ func (f *Fixer) one(ctx context.Context, id string, p fix.Proposal) fix.Proposal
 		return p
 	}
 	n, url, err := f.open(ctx, id, p, branch, file, edited, sha)
-	if err != nil {
+	if err != nil && n == 0 {
+		_, _ = f.J.Append(ctx, KindFailed, id, map[string]any{"at": now, "key": p.Key(), "branch": branch})
 		p.State, p.PreApproved = fix.StateError, false
 		p.Note = strings.TrimPrefix(strings.Join(append(notes, err.Error()), "; "), "; ")
 		return p
+	}
+	if err != nil { // the PR exists but its labels failed: track it, a person decides
+		p.PreApproved = false
+		p.Note = strings.TrimPrefix(strings.Join(append(notes, "labels not set, so not pre-approved: "+err.Error()), "; "), "; ")
 	}
 	p.PR, p.PRURL, p.State = n, url, fix.StateOpen
 	if p.PreApproved {
@@ -275,7 +289,11 @@ func recentRuleMerge(st state, workload string, now time.Time) time.Time {
 		if o.Workload != workload {
 			continue
 		}
-		if oc, ok := st.outcomes[o.PR]; ok && oc.State == fix.StateMergedByRule && now.Sub(oc.At) < PreApprovedGap {
+		// A pre-approved PR counts however it was merged: the gap must not
+		// depend on which identity turned on auto-merge.
+		oc, ok := st.outcomes[o.PR]
+		merged := oc.State == fix.StateMergedByRule || (o.PreApproved && oc.State == fix.StateMergedByPerson)
+		if ok && merged && now.Sub(oc.At) < PreApprovedGap {
 			return oc.At
 		}
 	}

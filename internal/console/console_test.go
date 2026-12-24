@@ -243,3 +243,12 @@ func TestConsoleHasSuggestedFixCard(t *testing.T) {
 		t.Error("PR links must be limited to github.com")
 	}
 }
+
+func TestConsoleFixCardHasOutcomeWords(t *testing.T) {
+	page := string(Page)
+	for _, s := range []string{`"merged-by-person": ["Merged`, `"merged-by-rule": ["Merged by a rule`, `"closed": ["Closed`} {
+		if !strings.Contains(page, s) {
+			t.Errorf("console page lacks %q", s)
+		}
+	}
+}

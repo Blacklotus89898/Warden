@@ -36,6 +36,7 @@ type fakeGH struct {
 	files    map[string]string
 	labels   map[int][]string
 	putErr   error
+	labelErr error
 	nextPR   int
 	prStates map[int]gh.PRState
 	branches []string
@@ -94,6 +95,9 @@ func (f *fakeGH) OpenPR(_ context.Context, head, base, title, body string) (int,
 }
 func (f *fakeGH) AddLabels(_ context.Context, n int, labels ...string) error {
 	f.rec("labels " + strings.Join(labels, ","))
+	if f.labelErr != nil {
+		return f.labelErr
+	}
 	f.labels[n] = append(f.labels[n], labels...)
 	return nil
 }
@@ -350,5 +354,61 @@ func TestPollOutcomes(t *testing.T) {
 	f.Poll(context.Background())
 	if kinds(t, j, KindOutcome) != 0 {
 		t.Error("an open PR has no outcome")
+	}
+}
+
+// Review fix 1: a PR whose labels failed is still tracked, so dedup and the
+// cap hold; it is not pre-approved (the workflow keys on the label).
+func TestLabelFailureStillTracksPR(t *testing.T) {
+	g := newGH("enabled: true\nrules:\n  - fix: raise-memory\n    namespaces: [linkding]\n")
+	g.labelErr = errors.New("github: POST labels: 403 Forbidden")
+	f, j, c := setup(t, g)
+	got := handle(f, mem())
+	if got.State != fix.StateOpen || got.PR != 11 || got.PreApproved || !strings.Contains(got.Note, "label") {
+		t.Errorf("got %+v", got)
+	}
+	if kinds(t, j, KindOpened) != 1 {
+		t.Error("the opened PR must be journalled")
+	}
+	c.t = c.t.Add(2 * time.Hour)
+	if again := handle(f, mem()); again.PR != 11 {
+		t.Errorf("second alert opened another PR: %+v", again)
+	}
+}
+
+// Review fix 1: failed attempts count toward the daily cap, so a broken
+// GitHub can't leave a branch per alert all day.
+func TestFailedAttemptsCountTowardCap(t *testing.T) {
+	g := newGH("")
+	g.putErr = errors.New("github: PUT contents: 500 boom")
+	f, _, c := setup(t, g)
+	f.DailyCap = 2
+	for i := 0; i < 4; i++ {
+		handle(f, mem())
+		c.t = c.t.Add(time.Minute)
+	}
+	branches := 0
+	for _, call := range g.calls {
+		if strings.HasPrefix(call, "branch ") {
+			branches++
+		}
+	}
+	if branches != 2 {
+		t.Errorf("%d branches created, want 2 (cap)", branches)
+	}
+}
+
+// Review fix 3: a pre-approved PR merged by anyone counts for the 24h gap.
+func TestPreApprovedMergedByAnyoneCountsForGap(t *testing.T) {
+	g := newGH("enabled: true\nrules:\n  - fix: raise-memory\n    namespaces: [linkding]\n")
+	f, _, c := setup(t, g)
+	handle(f, mem())
+	setOutcome(t, f, g, c, gh.PRState{State: "closed", Merged: true, MergedBy: "warden-merge-app[bot]", Labels: []string{"warden", "warden:pre-approved"}, ClosedAt: c.t})
+	c.t = c.t.Add(3 * time.Hour)
+	g.files["services/linkding/deployment.yaml"] = strings.Replace(manifest, "256Mi", "384Mi", 1)
+	p := mem()
+	p.Old, p.New = "384Mi", "576Mi"
+	if got := handle(f, p); got.PreApproved || !strings.HasPrefix(got.Note, "needs a person") {
+		t.Errorf("got %+v", got)
 	}
 }

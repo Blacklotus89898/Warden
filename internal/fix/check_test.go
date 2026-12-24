@@ -59,3 +59,25 @@ func TestCheckShortKeyNoPanic(t *testing.T) {
 		t.Error("must be refused")
 	}
 }
+
+// Review fix 2: fixcheck only passes manifests under services/, and a revert
+// only to an image of the same repository.
+func TestCheckRefusesOutsideServices(t *testing.T) {
+	r := Rules{Enabled: true, Rules: []Rule{{Fix: RevertImage, Namespaces: []string{"staging"}}}}
+	base := "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  template:\n    spec:\n      containers:\n        - name: web\n          image: ghcr.io/x/web:1\n"
+	head := strings.Replace(base, "ghcr.io/x/web:1", "ghcr.io/x/web:0", 1)
+	if _, err := Check(r, "environments/staging/web.yaml", []byte(base), []byte(head)); err == nil {
+		t.Error("environments/ must be refused")
+	}
+	if _, err := Check(r, "services/staging/web.yaml", []byte(base), []byte(head)); err != nil {
+		t.Errorf("services/ revert refused: %v", err)
+	}
+	evil := strings.Replace(base, "ghcr.io/x/web:1", "evil.example/miner:latest", 1)
+	if _, err := Check(r, "services/staging/web.yaml", []byte(base), []byte(evil)); err == nil {
+		t.Error("a revert to another repository must be refused")
+	}
+	digest := strings.Replace(base, "ghcr.io/x/web:1", "ghcr.io/x/web@sha256:abc", 1)
+	if _, err := Check(r, "services/staging/web.yaml", []byte(base), []byte(digest)); err != nil {
+		t.Errorf("same repository by digest refused: %v", err)
+	}
+}

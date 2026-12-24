@@ -186,8 +186,9 @@ rules:
 ```
 
 A matching PR also gets `warden:pre-approved`. The GitOps repo's workflow
-re-checks the diff on its own (`cmd/warden-fixcheck`: one file, one value,
-a rule that matches) and turns on auto-merge, which still waits for the
+re-checks the diff on its own (`cmd/warden-fixcheck`: one file under
+`services/`, one value, a rule that matches, a revert only to the same image
+repository) and turns on auto-merge, which still waits for the
 required checks. Warden never merges.
 
 **Safety:** one open PR per fix (a repeat alert comments on it, at most once
