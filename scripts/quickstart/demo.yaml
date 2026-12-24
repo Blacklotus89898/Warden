@@ -1,0 +1,53 @@
+# The quickstart's broken app: "cart" asks for 100 MiB with a 64Mi limit, so
+# it is OOM-killed and restarts. The rule fires on the first kill (the stock
+# KubePodCrashLooping waits ~15 minutes); Warden investigates it and suggests
+# raising the limit.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart
+  namespace: shop
+  labels:
+    app: cart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cart
+  template:
+    metadata:
+      labels:
+        app: cart
+    spec:
+      containers:
+        - name: cart
+          image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+          command: ["python", "-c", "print('cart: loading the catalogue into memory', flush=True); b = bytearray(100 * 1024 * 1024); import time; time.sleep(3600)"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 64Mi
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: quickstart
+  namespace: monitoring
+spec:
+  groups:
+    - name: quickstart
+      rules:
+        - alert: QuickstartContainerOOMKilled
+          expr: max by (namespace, pod, container) (kube_pod_container_status_last_terminated_reason{reason="OOMKilled", namespace="shop"}) == 1
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }}: container {{ $labels.container }} was OOM-killed"

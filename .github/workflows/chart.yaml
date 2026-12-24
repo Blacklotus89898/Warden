@@ -1,14 +1,19 @@
 name: Chart
 
 # The Helm chart and the quickstart. `chart` lints and renders the chart and
-# checks its read-only RBAC (charts/warden/tests/run.sh). Actions are pinned
-# to a commit; Dependabot (monthly) moves them.
+# checks its read-only RBAC (charts/warden/tests/run.sh). `quickstart-e2e`
+# runs scripts/quickstart.sh on kind and checks Warden investigated the demo's
+# OOM kill with a raise-memory fix; not a required check until it has two
+# weeks of green nightlies. Actions are pinned to a commit; Dependabot
+# (monthly) moves them.
 on:
   pull_request:
-    paths: ['charts/**', 'scripts/**', '.github/workflows/chart.yaml', '.github/scripts/**']
+    paths: ['charts/**', 'scripts/**', '.github/workflows/chart.yaml', '.github/scripts/**', '**.go', 'Dockerfile']
   push:
     branches: [main]
     paths: ['charts/**', 'scripts/**', '.github/workflows/chart.yaml', '.github/scripts/**']
+  schedule:
+    - cron: "23 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -35,3 +40,37 @@ jobs:
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Chart checks
         run: bash charts/warden/tests/run.sh
+
+  quickstart-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QUICKSTART_NO_FORWARD: "1"
+      QUICKSTART_TIMEOUT: "600"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.33.0
+          install_only: true
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.3
+      - name: Quickstart up
+        run: bash scripts/quickstart.sh up
+      - name: The investigation has a raise-memory fix
+        run: |
+          id=$(cat "${TMPDIR:-/tmp}/warden-quickstart.id")
+          kubectl --context kind-warden-quickstart get --raw "/api/v1/namespaces/warden/services/warden:8080/proxy/investigations/$id" > inv.json
+          jq -e '[.. | objects | select(.kind? == "raise-memory")] | length > 0' inv.json
+      - name: Quickstart up again (rerun is safe)
+        run: bash scripts/quickstart.sh up
+      - name: On failure, show state
+        if: failure()
+        run: |
+          bash scripts/quickstart.sh status || true
+          kubectl --context kind-warden-quickstart -n warden logs deploy/warden --tail 200 || true
+          kubectl --context kind-warden-quickstart -n monitoring get prometheusrules,pods || true
+      - name: Quickstart down
+        if: always()
+        run: bash scripts/quickstart.sh down

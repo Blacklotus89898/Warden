@@ -1,0 +1,31 @@
+# kube-prometheus-stack for the quickstart: small, fast, and with one
+# Alertmanager webhook receiver: Warden.
+fullnameOverride: kube-prometheus-stack
+grafana:
+  enabled: false
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    # Pick up the demo's PrometheusRule (not labeled for this release).
+    ruleSelectorNilUsesHelmValues: false
+    retention: 6h
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: warden
+      group_by: [alertname, namespace]
+      group_wait: 10s
+      group_interval: 30s
+      repeat_interval: 1h
+      routes:
+        - receiver: "null"
+          matchers: ['alertname =~ "Watchdog|InfoInhibitor"']
+    receivers:
+      - name: "null"
+      - name: warden
+        webhook_configs:
+          - url: http://warden.warden.svc:8080/alerts
+            send_resolved: false
