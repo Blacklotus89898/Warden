@@ -40,6 +40,8 @@ jobs:
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Chart checks
         run: bash charts/warden/tests/run.sh
+      - name: Release publishing (dry run with shims)
+        run: bash .github/scripts/publish-chart_test.sh
 
   quickstart-e2e:
     runs-on: ubuntu-latest

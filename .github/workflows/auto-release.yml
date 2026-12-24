@@ -2,7 +2,8 @@ name: auto-release
 
 # Weekly: tag vX.Y.Z and publish a GitHub release from the commits since the
 # last tag (feat -> minor, breaking -> major, anything else -> patch). Weeks
-# with no new commits are skipped. Run it from the Actions tab to release now
+# with no new commits are skipped. Each release also tags the Warden image
+# vX.Y.Z and pushes the Helm chart (.github/scripts/publish-chart.sh). Run it from the Actions tab to release now
 # or to force a bump. Logic: .github/scripts/auto-release.sh
 on:
   schedule:
@@ -18,6 +19,8 @@ on:
 permissions:
   contents: write
   actions: write
+  # Re-tag the release image and push the Helm chart (publish-chart.sh).
+  packages: write
 
 concurrency: auto-release
 
@@ -33,3 +36,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUMP: ${{ inputs.bump || 'auto' }}
         run: bash .github/scripts/auto-release.sh
+      # A release made with GITHUB_TOKEN triggers no other workflow, so the
+      # image tag and the chart are published here, in the same job.
+      - if: steps.rel.outputs.tag != ''
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - if: steps.rel.outputs.tag != ''
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.3
+      - if: steps.rel.outputs.tag != ''
+        name: Publish the image tag and the chart
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "${{ github.token }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          bash .github/scripts/publish-chart.sh "${{ steps.rel.outputs.tag }}"
