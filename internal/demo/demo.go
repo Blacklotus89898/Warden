@@ -213,7 +213,9 @@ func (s *Source) pod(a App, i int) any {
 	cs := map[string]any{"name": a.Name, "ready": true, "restartCount": 0,
 		"state": map[string]any{"running": map[string]any{"startedAt": created}}}
 	phase := "Running"
+	rs := a.Name + "-3"
 	if a.Name == "linkding" {
+		rs = "linkding-4"
 		created = s.ago(3 * time.Hour)
 		name = "linkding-c41f9e-7xk2p"
 		cs = map[string]any{"name": "linkding", "ready": false, "restartCount": 6,
@@ -224,7 +226,7 @@ func (s *Source) pod(a App, i int) any {
 	}
 	return map[string]any{
 		"metadata": map[string]any{"name": name, "namespace": a.Namespace, "creationTimestamp": created,
-			"labels": map[string]any{"app": a.Name}},
+			"labels": map[string]any{"app": a.Name}, "ownerReferences": []any{map[string]any{"kind": "ReplicaSet", "name": rs}}},
 		"spec": map[string]any{"nodeName": nodeFor(a.Namespace, i), "containers": []any{map[string]any{"name": a.Name,
 			"resources": map[string]any{"limits": map[string]any{"memory": "256Mi"}, "requests": map[string]any{"memory": "128Mi"}}}}},
 		"status": map[string]any{"phase": phase, "containerStatuses": []any{cs},

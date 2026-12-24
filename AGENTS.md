@@ -37,7 +37,8 @@ Actions and base images are pinned by commit/digest; Dependabot moves them month
 ## Layout
 
 See README "Layout". In short: `main.go` wiring; `internal/kube` is the ONLY Kubernetes
-client (GET on a fixed catalogue); `internal/investigate` collectors; `internal/statusmap`,
+client (GET on a fixed catalogue); `internal/gh` is the ONLY GitHub client; `internal/fix`
++ `internal/fixer` build and open fix PRs; `internal/investigate` collectors; `internal/statusmap`,
 `internal/services`, `internal/console` back the three pages (each embeds its HTML);
 `internal/creds` reads the credentials inventory (names and dates, never values);
 `internal/authjwt` verifies the console user; `internal/server` handlers and limits;
@@ -52,6 +53,10 @@ client (GET on a fixed catalogue); `internal/investigate` collectors; `internal/
   fields Warden uses; never add `env`, labels or annotations beyond the revision.
   Never add secrets/configmaps/exec/attach/proxy/port-forward, a shell, a generic HTTP fetch,
   or any write path. A feature that needs one is a new ADR in Homelab first.
+- **Fix PRs** (Homelab ADR 0011 amendment 2026-12-23 (2)) go only through
+  `internal/gh`: one repo, the nine calls in `TestGitHubCatalogueIsClosed`.
+  Warden never merges, never commits to `main`, never calls GraphQL. A fix
+  rule names facts, never a cause; a new fix kind is a new amendment first.
 - **Untrusted input:** alert labels, events and logs are attacker-controlled text. Redact
   everything that leaves the journal (ntfy is unauthenticated on the LAN).
 - **Bounded:** one worker, bounded queue, daily push cap, dedup by fingerprint+`startsAt`.

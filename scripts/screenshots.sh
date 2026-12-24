@@ -40,14 +40,15 @@ for _ in $(seq 60); do curl -sf "http://$DEMO/health" >/dev/null && break; sleep
 inv=$(curl -sf "http://$DEMO/console/api/investigations" |
   python3 -Ic 'import json,sys; print(next(r["id"] for r in json.load(sys.stdin) if r.get("diagnosed")))')
 
+winpath() { if command -v cygpath >/dev/null; then cygpath -w "$1"; else echo "$1"; fi; } # Firefox on Windows
 shot() { # name height path
-  firefox --headless --no-remote --profile "$tmp/profile" \
-    --window-size="1440,$2" --screenshot "$PWD/$OUT/$1.png" "http://127.0.0.1:$PROXY$3" >/dev/null 2>&1
+  firefox --headless --no-remote --profile "$(winpath "$tmp/profile")" \
+    --window-size="1440,$2" --screenshot "$(winpath "$PWD/$OUT/$1.png")" "http://127.0.0.1:$PROXY$3" >/dev/null 2>&1
   echo "$OUT/$1.png"
 }
 mkdir -p "$tmp/profile" "$OUT"
 shot map           900  "/map"
 shot services      963  "/services#range=24h&open=linkding"
 shot console       560  "/console#/"
-shot investigation 1205 "/console#/inv/$inv"
+shot investigation 1650 "/console#/inv/$inv"
 shot namespace     1600 "/console#/ns/linkding"
