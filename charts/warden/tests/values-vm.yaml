@@ -1,0 +1,15 @@
+metrics:
+  url: http://vmsingle-vmstack.monitoring.svc:8428
+vmServiceScrape:
+  enabled: true
+vmRule:
+  enabled: true
+notify:
+  ntfy:
+    url: http://ntfy.monitoring.svc
+kuma:
+  url: http://uptime-kuma.monitoring.svc:3001
+  slug: homelab
+resources:
+  limits:
+    memory: 1Gi

@@ -354,6 +354,7 @@ job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The
 | `WARDEN_AUTH_AUDIENCE` | — | **required with a JWKS URL**: the provider's client ID, which must be in `aud`. Without it the console refuses every sign-in (a token minted for another authentik app would otherwise pass); the rest of Warden runs |
 | `WARDEN_AUTH_ISSUER` | — | optional exact `iss` |
 | `WARDEN_USER_HEADER` | `X-Authentik-Username` | **development only**, used when no JWKS is set: the header is trusted as-is. Every console API call requires a user either way, so a missing gateway policy fails closed |
+| `WARDEN_LOCAL_USER` | empty | Single-user mode: every console request is this user and the user header is ignored. Only behind `kubectl port-forward` (the Helm chart refuses an Ingress with it); refused together with `WARDEN_AUTH_JWKS_URL` |
 | `WARDEN_MAP_HOSTS` | — | `label=namespace,…` for front-door hosts whose first label isn't a namespace or app name (`grafana=monitoring`). Used by both the map and front-door investigations |
 | `WARDEN_FIX_ENABLED` | `false` | `true` opens fix pull requests (below). Off, proposals still show on the evidence page; with `WARDEN_ENABLED=false` they are journalled only |
 | `WARDEN_FIX_REPO` | — | `owner/name` of the GitOps repo fix PRs go to (the only repo the GitHub client may reach) |
@@ -365,7 +366,18 @@ job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The
 
 ## Getting started
 
-You need **Go 1.27** (see `go.mod`). Warden has one dependency (a pure-Go
+**Try it on a cluster in ten minutes:** `scripts/quickstart.sh up` makes a
+kind cluster with kube-prometheus-stack, installs Warden from
+`charts/warden`, breaks a demo app and opens Warden's investigation of it
+([docs/quickstart.md](docs/quickstart.md)). To install on your own cluster:
+
+```bash
+helm install warden oci://ghcr.io/blacklotus89898/charts/warden -n warden --create-namespace
+```
+
+Values, auth modes and the RBAC it grants: [charts/warden/README.md](charts/warden/README.md).
+
+**Work on Warden's code:** you need **Go 1.27** (see `go.mod`). Warden has one dependency (a pure-Go
 SQLite driver) and no cgo.
 
 ```bash
@@ -428,6 +440,8 @@ internal/authjwt       verifies authentik's X-Authentik-Jwt against the provider
 internal/server        HTTP handlers, grouping, rate limits, console guards
 internal/demo          fake sources for cmd/warden-demo (not used by the real binary)
 scripts/screenshots.sh regenerates docs/images from the demo
+scripts/quickstart.sh  kind + kube-prometheus-stack + Warden + a broken demo app (scripts/quickstart/)
+charts/warden          the Helm chart; tests/run.sh lints it and pins its read-only ClusterRole
 contrib/k9s            k9s plugin + warden-k9s client script (not part of the binary)
 ```
 

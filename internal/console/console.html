@@ -257,6 +257,7 @@ async function investigation(id) {
   if (b.namespace || labels.node) ac.append(again);
   if (b.namespace) { const p = el("div", "note"); p.append(document.createTextNode("Open "), nsLink(b.namespace), document.createTextNode(" for what changed, blast radius and traffic.")); ac.append(p); }
   ac.append(errors(Object.entries(b.errors || {}).map(([k, v]) => k + ": " + v)));
+  for (const [k, v] of Object.entries(b.skipped || {})) ac.append(el("div", "muted small", "Skipped " + k + ": " + v));
   grid.append(ac);
 
   const dc = card("Your diagnosis");

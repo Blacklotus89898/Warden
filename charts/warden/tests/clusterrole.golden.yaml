@@ -1,0 +1,21 @@
+# The read-only rules Warden's ClusterRole grants: exactly Homelab
+# services/warden/rbac.yaml as of 2026-12-24 (Homelab ADR 0011 §1).
+# tests/run.sh diffs the chart's rendered ClusterRole against this file, and
+# boundary_test.go checks every kube catalogue path is covered and nothing
+# beyond get/list is granted. Widening it is a new ADR amendment first.
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events, nodes, namespaces, services, endpoints, persistentvolumeclaims]
+    verbs: [get, list]
+  - apiGroups: [events.k8s.io]
+    resources: [events]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets, replicasets]
+    verbs: [get, list]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list]
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [get, list]

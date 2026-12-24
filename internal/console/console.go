@@ -13,6 +13,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -139,7 +140,9 @@ func (c *Console) Timeline(ctx context.Context, ns string, since time.Time) (*Ti
 
 	run(func() { // ArgoCD: deploys and the latest operation
 		var apps kube.List[kube.Application]
-		if err := c.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &apps); err != nil {
+		if err := c.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &apps); errors.Is(err, kube.ErrNotFound) {
+			return // Argo CD not installed: no deploys to show
+		} else if err != nil {
 			fail("argocd", err)
 			return
 		}

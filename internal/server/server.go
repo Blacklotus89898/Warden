@@ -104,6 +104,10 @@ type Server struct {
 	// UserHeader names the header the auth proxy sets to the signed-in user
 	// (authentik: X-Authentik-Username); used only when Auth is nil.
 	UserHeader string
+	// LocalUser (WARDEN_LOCAL_USER): single-user mode. With Auth nil, every
+	// request is this user and UserHeader is ignored. Only safe when Warden is
+	// reached through kubectl port-forward (the chart refuses an Ingress).
+	LocalUser string
 	// Fixer opens fix PRs for an investigation's proposals; nil = proposals
 	// stay in the bundle only.
 	Fixer FixHandler

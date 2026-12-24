@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -179,5 +180,112 @@ func TestGitHubCatalogueIsClosed(t *testing.T) {
 		if gh.Allowed(a[0], a[1], r) {
 			t.Errorf("catalogue must refuse %s %s", a[0], a[1])
 		}
+	}
+}
+
+// grants is what each kube.Catalogue path needs from RBAC: (apiGroup,
+// resource). A new catalogue path fails TestChartRBACCoversCatalogue until it
+// is mapped here and granted in the chart's golden ClusterRole.
+var grants = map[string][][2]string{
+	"pods":        {{"", "pods"}},
+	"pods/log":    {{"", "pods/log"}},
+	"events":      {{"", "events"}},
+	"nodes":       {{"", "nodes"}},
+	"argocd":      {{"argoproj.io", "applications"}},
+	"core-lists":  {{"", "services"}, {"", "endpoints"}, {"", "persistentvolumeclaims"}},
+	"apps-lists":  {{"apps", "deployments"}, {"apps", "replicasets"}, {"apps", "statefulsets"}},
+	"batch-lists": {{"batch", "jobs"}},
+}
+
+// catalogueGrant names the grants row for one catalogue pattern.
+func catalogueGrant(pattern string) string {
+	switch {
+	case strings.HasSuffix(pattern, `/log$`):
+		return "pods/log"
+	case strings.HasSuffix(pattern, `/pods$`):
+		return "pods"
+	case strings.HasSuffix(pattern, `/events$`):
+		return "events"
+	case strings.HasSuffix(pattern, `/nodes$`):
+		return "nodes"
+	case strings.Contains(pattern, `argoproj`):
+		return "argocd"
+	case strings.Contains(pattern, `(services|endpoints|persistentvolumeclaims)`):
+		return "core-lists"
+	case strings.Contains(pattern, `/apis/apps/`):
+		return "apps-lists"
+	case strings.Contains(pattern, `/apis/batch/`):
+		return "batch-lists"
+	}
+	return ""
+}
+
+// goldenRules reads charts/warden/tests/clusterrole.golden.yaml: flow-style
+// apiGroups/resources/verbs lines, one rule per "- apiGroups:" item.
+func goldenRules(t *testing.T) []map[string][]string {
+	t.Helper()
+	b, err := os.ReadFile("charts/warden/tests/clusterrole.golden.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rules []map[string][]string
+	for _, line := range strings.Split(strings.ReplaceAll(string(b), "\r", ""), "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "- ") {
+			rules = append(rules, map[string][]string{})
+			line = strings.TrimPrefix(line, "- ")
+		}
+		k, v, ok := strings.Cut(line, ":")
+		if !ok || len(rules) == 0 || !strings.HasPrefix(strings.TrimSpace(v), "[") {
+			continue
+		}
+		var items []string
+		for _, it := range strings.Split(strings.Trim(strings.TrimSpace(v), "[]"), ",") {
+			items = append(items, strings.Trim(strings.TrimSpace(it), `"`))
+		}
+		rules[len(rules)-1][k] = items
+	}
+	return rules
+}
+
+func TestChartRBACCoversCatalogue(t *testing.T) {
+	rules := goldenRules(t)
+	if len(rules) == 0 {
+		t.Fatal("no rules read from the golden ClusterRole")
+	}
+	granted := map[[2]string]bool{}
+	forbidden := map[string]bool{"secrets": true, "configmaps": true, "pods/exec": true, "pods/attach": true, "pods/portforward": true}
+	for _, r := range rules {
+		for _, v := range r["verbs"] {
+			if v != "get" && v != "list" {
+				t.Errorf("the golden ClusterRole grants %q: read-only means get and list only", v)
+			}
+		}
+		for _, res := range r["resources"] {
+			if forbidden[res] || strings.HasSuffix(res, "/proxy") || res == "*" {
+				t.Errorf("the golden ClusterRole grants %q", res)
+			}
+			for _, g := range r["apiGroups"] {
+				granted[[2]string{g, res}] = true
+			}
+		}
+	}
+	seen := map[string]bool{}
+	for _, re := range kube.Catalogue {
+		row := catalogueGrant(re.String())
+		need, ok := grants[row]
+		if !ok {
+			t.Errorf("catalogue path %s has no grants row: map it and grant it in the chart", re)
+			continue
+		}
+		seen[row] = true
+		for _, g := range need {
+			if !granted[g] {
+				t.Errorf("catalogue path %s needs get/list on %v, which the golden ClusterRole lacks", re, g)
+			}
+		}
+	}
+	if len(seen) != len(grants) {
+		t.Errorf("grants has %d rows but the catalogue uses %d: drop the stale ones", len(grants), len(seen))
 	}
 }

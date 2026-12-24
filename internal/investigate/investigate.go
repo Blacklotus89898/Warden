@@ -7,6 +7,7 @@ package investigate
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"sort"
@@ -116,7 +117,8 @@ type Bundle struct {
 	Metric       []vm.Sample       `json:"metric,omitempty"`
 	Runbook      string            `json:"runbook,omitempty"`
 	KB           []kb.Hit          `json:"kb,omitempty"`
-	Errors       map[string]string `json:"errors,omitempty"` // collector → error
+	Errors       map[string]string `json:"errors,omitempty"`  // collector → error
+	Skipped      map[string]string `json:"skipped,omitempty"` // collector → why it did not apply
 	// Fixes are the fix rules that matched (built from the objects already
 	// read: no collector, no extra request).
 	Fixes []fix.Proposal `json:"fixes,omitempty"`
@@ -147,7 +149,13 @@ func (iv *Investigator) Run(ctx context.Context, id string, a alert.Alert) *Bund
 	step := func(name string, f func(context.Context) error) {
 		cctx, cancel := context.WithTimeout(ctx, collectorTime)
 		defer cancel()
-		if err := f(cctx); err != nil {
+		var ni notInstalled
+		if err := f(cctx); errors.As(err, &ni) {
+			if b.Skipped == nil {
+				b.Skipped = map[string]string{}
+			}
+			b.Skipped[name] = string(ni)
+		} else if err != nil {
 			b.Errors[name] = redact.Truncate(redact.String(err.Error()), 300)
 		}
 	}
@@ -155,11 +163,14 @@ func (iv *Investigator) Run(ctx context.Context, id string, a alert.Alert) *Bund
 	// namespace: resolve it the way the status map does, so the namespace
 	// collectors run against the app behind the door instead of nothing.
 	var apps *kube.List[kube.Application]
+	argoMissing := false
 	if inst := a.Labels["instance"]; b.Namespace == "" && door.IsDoor(inst) {
 		b.Door = door.Name(inst)
 		step("door", func(c context.Context) error {
 			var err error
-			if apps, err = iv.applications(c); err != nil {
+			if apps, err = iv.applications(c); errors.As(err, new(notInstalled)) {
+				argoMissing = true
+			} else if err != nil {
 				return err
 			}
 			appNS := map[string]string{}
@@ -188,9 +199,14 @@ func (iv *Investigator) Run(ctx context.Context, id string, a alert.Alert) *Bund
 	step("argocd", func(c context.Context) error {
 		if apps == nil {
 			var err error
-			if apps, err = iv.applications(c); err != nil {
+			if apps, err = iv.applications(c); errors.As(err, new(notInstalled)) {
+				argoMissing = true
+			} else if err != nil {
 				return err
 			}
+		}
+		if argoMissing {
+			return notInstalled("Argo CD not installed")
 		}
 		return iv.argocd(c, b, apps)
 	})
@@ -397,11 +413,19 @@ func (iv *Investigator) events(ctx context.Context, b *Bundle) error {
 // every app that isn't Synced+Healthy.
 func (iv *Investigator) applications(ctx context.Context) (*kube.List[kube.Application], error) {
 	var list kube.List[kube.Application]
-	if err := iv.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &list); err != nil {
+	if err := iv.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &list); errors.Is(err, kube.ErrNotFound) {
+		return &list, notInstalled("Argo CD not installed")
+	} else if err != nil {
 		return nil, err
 	}
 	return &list, nil
 }
+
+// notInstalled: a collector whose source is absent from the cluster (its
+// CRD 404s). Run records it under Skipped, not Errors.
+type notInstalled string
+
+func (n notInstalled) Error() string { return string(n) }
 
 // argocd: apps is the list the door step already fetched, or nil.
 func (iv *Investigator) argocd(ctx context.Context, b *Bundle, apps *kube.List[kube.Application]) error {

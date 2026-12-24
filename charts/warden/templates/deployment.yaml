@@ -1,0 +1,154 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "warden.fullname" . }}
+  labels: {{- include "warden.labels" . | nindent 4 }}
+spec:
+  # One replica: the journal is SQLite on one volume.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- include "warden.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "warden.selectorLabels" . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "warden.fullname" . }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: warden
+          image: {{ include "warden.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["-db", "/data/warden.db", "-addr", ":8080"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: GOMEMLIMIT
+              value: {{ include "warden.gomemlimit" . | quote }}
+            - name: WARDEN_ENABLED
+              value: {{ .Values.warden.enabled | quote }}
+            - name: WARDEN_DAILY_CAP
+              value: {{ .Values.warden.dailyCap | quote }}
+            - name: WARDEN_VM_URL
+              value: {{ .Values.metrics.url | quote }}
+            - name: WARDEN_KUMA_URL
+              value: {{ .Values.kuma.url | quote }}
+            {{- with .Values.kuma.slug }}
+            - name: WARDEN_KUMA_SLUG
+              value: {{ . | quote }}
+            {{- end }}
+            {{- if eq .Values.auth.mode "local" }}
+            - name: WARDEN_LOCAL_USER
+              value: {{ .Values.auth.localUser | quote }}
+            {{- else if eq .Values.auth.mode "header" }}
+            - name: WARDEN_USER_HEADER
+              value: {{ .Values.auth.userHeader | quote }}
+            {{- else if eq .Values.auth.mode "oidc" }}
+            - name: WARDEN_AUTH_JWKS_URL
+              value: {{ .Values.auth.jwksUrl | quote }}
+            - name: WARDEN_AUTH_ISSUER
+              value: {{ .Values.auth.issuer | quote }}
+            - name: WARDEN_AUTH_AUDIENCE
+              value: {{ .Values.auth.audience | quote }}
+            {{- end }}
+            {{- with .Values.notify.ntfy.url }}
+            - name: WARDEN_NTFY_URL
+              value: {{ . | quote }}
+            - name: WARDEN_NTFY_TOPIC
+              value: {{ $.Values.notify.ntfy.topic | quote }}
+            {{- end }}
+            {{- range $name, $v := dict "WARDEN_KB_ROOTS" .Values.kb.roots "WARDEN_MAP_HOSTS" .Values.mapHosts "WARDEN_PUBLIC_URL" .Values.publicUrl "WARDEN_GRAFANA_URL" .Values.grafanaUrl "WARDEN_SUMMARY_AT" .Values.summary.at "WARDEN_SUMMARY_TZ" .Values.summary.tz }}
+            {{- if $v }}
+            - name: {{ $name }}
+              value: {{ $v | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.credentials.json }}
+            - name: WARDEN_CREDENTIALS_FILE
+              value: /etc/warden/credentials.json
+            {{- end }}
+            {{- if .Values.fix.enabled }}
+            - name: WARDEN_FIX_ENABLED
+              value: "true"
+            - name: WARDEN_FIX_REPO
+              value: {{ .Values.fix.repo | quote }}
+            - name: WARDEN_FIX_TOKEN_FILE
+              value: /var/run/warden-github/token
+            - name: WARDEN_FIX_FOLDERS
+              value: {{ .Values.fix.folders | quote }}
+            - name: WARDEN_FIX_RULES
+              value: {{ .Values.fix.rulesPath | quote }}
+            - name: WARDEN_FIX_DAILY_CAP
+              value: {{ .Values.fix.dailyCap | quote }}
+            {{- end }}
+            # The raise-memory ceiling applies to every suggestion, PRs or not.
+            - name: WARDEN_FIX_CEILING
+              value: {{ .Values.fix.ceiling | quote }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.credentials.json }}
+            - name: credentials
+              mountPath: /etc/warden
+              readOnly: true
+            {{- end }}
+            {{- if .Values.fix.enabled }}
+            - name: github
+              mountPath: /var/run/warden-github
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "warden.fullname" .)) }}
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.credentials.json }}
+        - name: credentials
+          configMap:
+            name: {{ include "warden.fullname" . }}-credentials
+        {{- end }}
+        {{- if .Values.fix.enabled }}
+        - name: github
+          secret:
+            secretName: {{ include "warden.githubSecret" . }}
+            defaultMode: 0440
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity: {{- toYaml . | nindent 8 }}
+      {{- end }}

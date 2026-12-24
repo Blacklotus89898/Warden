@@ -1,4 +1,4 @@
-warden
+/warden
 warden.exe
 *.db
 *.db-*

@@ -1,0 +1,18 @@
+{{- if not .Values.persistence.existingClaim }}
+# The journal: append-only SQLite (alerts, skips, evidence bundles).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "warden.fullname" . }}-data
+  labels: {{- include "warden.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with .Values.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.size }}
+{{- end }}

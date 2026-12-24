@@ -10,6 +10,7 @@ package statusmap
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"fmt"
 	"net/url"
 	"slices"
@@ -225,7 +226,7 @@ func (b *Builder) Build(ctx context.Context) (*Map, error) {
 	nsApps := map[string][]App{}
 	var apps kube.List[kube.Application]
 	appsErr := b.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &apps)
-	if appsErr != nil {
+	if appsErr != nil && !errors.Is(appsErr, kube.ErrNotFound) { // 404: Argo CD not installed
 		m.Errors = append(m.Errors, "argocd applications: "+appsErr.Error())
 	}
 	appNS := map[string]string{} // app name → destination namespace

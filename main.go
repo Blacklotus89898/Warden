@@ -110,13 +110,17 @@ func main() {
 	// The console's user comes from authentik's signed JWT, verified against
 	// the provider's public JWKS. Without it the username header is trusted,
 	// which any client can forge: development only.
-	var auth *authjwt.Verifier
-	if u := os.Getenv("WARDEN_AUTH_JWKS_URL"); u != "" {
-		auth = &authjwt.Verifier{JWKSURL: u, Issuer: os.Getenv("WARDEN_AUTH_ISSUER"), Audience: os.Getenv("WARDEN_AUTH_AUDIENCE")}
-		if auth.Audience == "" {
-			logger.Error("WARDEN_AUTH_AUDIENCE is not set: the console refuses every sign-in until it is (the rest of Warden runs)")
-		}
-	} else {
+	auth, localUser, err := authFromEnv(os.Getenv)
+	if err != nil {
+		logger.Error(err.Error())
+		os.Exit(1)
+	}
+	switch {
+	case auth != nil && auth.Audience == "":
+		logger.Error("WARDEN_AUTH_AUDIENCE is not set: the console refuses every sign-in until it is (the rest of Warden runs)")
+	case localUser != "":
+		logger.Warn("local single-user mode: reach Warden only through port-forward", "user", localUser)
+	case auth == nil:
 		logger.Warn("WARDEN_AUTH_JWKS_URL is not set: the console trusts the user header as-is (development only)")
 	}
 	// Daily summary push: WARDEN_SUMMARY_AT=HH:MM in WARDEN_SUMMARY_TZ (IANA,
@@ -150,6 +154,7 @@ func main() {
 		Summary:    summary,
 		Auth:       auth,
 		UserHeader: envOr("WARDEN_USER_HEADER", "X-Authentik-Username"),
+		LocalUser:  localUser,
 		Notify:     notify.Ntfy{URL: os.Getenv("WARDEN_NTFY_URL"), Topic: envOr("WARDEN_NTFY_TOPIC", "warden")},
 	}
 	if p := os.Getenv("WARDEN_CREDENTIALS_FILE"); p != "" {
@@ -160,6 +165,7 @@ func main() {
 	_, _ = j.Append(ctx, "service.started", "", map[string]any{
 		"version": version, "enabled": enabled, "daily_cap": daily, "kb_roots": roots,
 		"notify": os.Getenv("WARDEN_NTFY_URL") != "", "fix_prs": srv.Fixer != nil,
+		"local_user": localUser != "",
 	})
 
 	mux := http.NewServeMux()
@@ -212,4 +218,18 @@ func fixerFromEnv(logger *slog.Logger, j *journal.Journal, enabled bool, ceiling
 		J:  j, Send: enabled, On: true, DailyCap: capN, Base: "main", Folders: folders,
 		RulesPath: envOr("WARDEN_FIX_RULES", "services/warden/fix-rules.yaml"), Link: link,
 	}
+}
+
+// authFromEnv picks how the console knows its user: authentik's signed JWT
+// (WARDEN_AUTH_JWKS_URL), or single-user mode (WARDEN_LOCAL_USER), never both.
+// Neither: the user header is trusted as-is (development only).
+func authFromEnv(getenv func(string) string) (*authjwt.Verifier, string, error) {
+	jwks, local := getenv("WARDEN_AUTH_JWKS_URL"), strings.TrimSpace(getenv("WARDEN_LOCAL_USER"))
+	if jwks != "" && local != "" {
+		return nil, "", errors.New("WARDEN_LOCAL_USER and WARDEN_AUTH_JWKS_URL are both set: pick one")
+	}
+	if jwks != "" {
+		return &authjwt.Verifier{JWKSURL: jwks, Issuer: getenv("WARDEN_AUTH_ISSUER"), Audience: getenv("WARDEN_AUTH_AUDIENCE")}, "", nil
+	}
+	return nil, local, nil
 }

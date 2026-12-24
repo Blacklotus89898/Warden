@@ -1,0 +1,14 @@
+apiVersion: v2
+name: warden
+description: Read-only incident investigator for Kubernetes. Turns each Alertmanager alert into an evidence bundle (pods, logs, events, changes, metrics) and suggests fixes as pull requests a person approves.
+type: application
+# The release job (.github/scripts/publish-chart.sh) sets both on each
+# release; in git they stay at the last released version.
+version: 0.2.1
+appVersion: v0.2.1
+home: https://github.com/Blacklotus89898/Warden
+sources:
+  - https://github.com/Blacklotus89898/Warden
+keywords: [incident, sre, alertmanager, prometheus, investigation]
+annotations:
+  licenses: MIT

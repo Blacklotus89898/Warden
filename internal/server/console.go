@@ -220,6 +220,9 @@ func (s *Server) user(r *http.Request) string {
 		}
 		return trimUser(c.Username)
 	}
+	if s.LocalUser != "" {
+		return trimUser(s.LocalUser)
+	}
 	if s.UserHeader == "" {
 		return ""
 	}
@@ -227,7 +230,9 @@ func (s *Server) user(r *http.Request) string {
 }
 
 // signInRequired: is a signed-in user needed for console API calls?
-func (s *Server) signInRequired() bool { return s.Auth != nil || s.UserHeader != "" }
+func (s *Server) signInRequired() bool {
+	return s.Auth != nil || s.UserHeader != "" || s.LocalUser != ""
+}
 
 func trimUser(u string) string {
 	u = strings.TrimSpace(u)

@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "warden.fullname" . }}-read
+  labels: {{- include "warden.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "warden.fullname" . }}-read
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "warden.fullname" . }}
+    namespace: {{ .Release.Namespace }}

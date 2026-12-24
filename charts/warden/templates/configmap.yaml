@@ -1,0 +1,10 @@
+{{- if .Values.credentials.json }}
+# The credentials inventory: names and due dates, never values.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "warden.fullname" . }}-credentials
+  labels: {{- include "warden.labels" . | nindent 4 }}
+data:
+  credentials.json: {{ .Values.credentials.json | quote }}
+{{- end }}
