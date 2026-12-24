@@ -8,4 +8,4 @@ Entry points:
 - `cmd/warden-demo/main.go::main`
 - `main.go::main`
 
-46 files, 282 functions, 1079 calls
+51 files, 330 functions, 1233 calls

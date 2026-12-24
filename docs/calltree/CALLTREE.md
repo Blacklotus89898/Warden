@@ -4,12 +4,12 @@ Edges: solid = resolved, `?` = guessed by name, `??` = ambiguous, grey = unresol
 
 | Entry point | Functions | Cut off |
 |---|---:|---:|
-| [`cmd/warden-demo/main.go::main`](#cmdwarden-demomaingomain) | 80 | 51 |
-| [`main.go::main`](#maingomain) | 80 | 51 |
+| [`cmd/warden-demo/main.go::main`](#cmdwarden-demomaingomain) | 80 | 54 |
+| [`main.go::main`](#maingomain) | 80 | 54 |
 
 ## `cmd/warden-demo/main.go::main`
 
-80 functions, 156 calls, 51 cut off by limits
+80 functions, 156 calls, 54 cut off by limits
 
 ```mermaid
 flowchart LR
@@ -19,11 +19,11 @@ flowchart LR
     n2["seed<br/><small>cmd/warden-demo/main.go:96</small>"]
   end
   subgraph g1["internal/demo/demo.go"]
-    n3["Credentials<br/><small>internal/demo/demo.go:519</small>"]
+    n3["Credentials<br/><small>internal/demo/demo.go:556</small>"]
     n4["New<br/><small>internal/demo/demo.go:66</small>"]
     n57["Source.GetJSON<br/><small>internal/demo/demo.go:83</small>"]
-    n58["Source.Query<br/><small>internal/demo/demo.go:335</small>"]
-    n65["Source.QueryRange<br/><small>internal/demo/demo.go:414</small>"]
+    n58["Source.Query<br/><small>internal/demo/demo.go:372</small>"]
+    n65["Source.QueryRange<br/><small>internal/demo/demo.go:451</small>"]
   end
   subgraph g2["internal/demo/kb.go"]
     n5["WriteKB<br/><small>internal/demo/kb.go:18</small>"]
@@ -113,10 +113,10 @@ flowchart LR
     n46["Bundle.Digest<br/><small>internal/investigate/digest.go:16</small>"]
   end
   subgraph g14["internal/investigate/investigate.go"]
-    n47["Investigator.Run<br/><small>internal/investigate/investigate.go:131</small>"]
+    n47["Investigator.Run<br/><small>internal/investigate/investigate.go:137</small>"]
   end
   subgraph g15["internal/kube/kube.go"]
-    n59["Client.GetJSON<br/><small>internal/kube/kube.go:120</small>"]
+    n59["Client.GetJSON<br/><small>internal/kube/kube.go:124</small>"]
   end
   subgraph g16["internal/vm/vm.go"]
     n60["Client.Query<br/><small>internal/vm/vm.go:31</small>"]
@@ -293,9 +293,9 @@ flowchart LR
   n42 -.- t0
   t1["+8 more"]:::faint
   n44 -.- t1
-  t2["+3 more"]:::faint
+  t2["+4 more"]:::faint
   n46 -.- t2
-  t3["+11 more"]:::faint
+  t3["+13 more"]:::faint
   n47 -.- t3
   t4["+2 more"]:::faint
   n48 -.- t4
@@ -328,7 +328,7 @@ flowchart LR
 
 ## `main.go::main`
 
-80 functions, 157 calls, 51 cut off by limits
+80 functions, 157 calls, 54 cut off by limits
 
 ```mermaid
 flowchart LR
@@ -352,8 +352,8 @@ flowchart LR
     n37["Journal.CountSince<br/><small>internal/journal/journal.go:121</small>"]
   end
   subgraph g3["internal/kube/kube.go"]
-    n4["InCluster<br/><small>internal/kube/kube.go:58</small>"]
-    n59["Client.GetJSON<br/><small>internal/kube/kube.go:120</small>"]
+    n4["InCluster<br/><small>internal/kube/kube.go:62</small>"]
+    n59["Client.GetJSON<br/><small>internal/kube/kube.go:124</small>"]
   end
   subgraph g4["internal/server/server.go"]
     n5["Server.Routes<br/><small>internal/server/server.go:369</small>"]
@@ -428,12 +428,12 @@ flowchart LR
     n46["Bundle.Digest<br/><small>internal/investigate/digest.go:16</small>"]
   end
   subgraph g13["internal/investigate/investigate.go"]
-    n47["Investigator.Run<br/><small>internal/investigate/investigate.go:131</small>"]
+    n47["Investigator.Run<br/><small>internal/investigate/investigate.go:137</small>"]
   end
   subgraph g14["internal/demo/demo.go"]
     n57["Source.GetJSON<br/><small>internal/demo/demo.go:83</small>"]
-    n58["Source.Query<br/><small>internal/demo/demo.go:335</small>"]
-    n65["Source.QueryRange<br/><small>internal/demo/demo.go:414</small>"]
+    n58["Source.Query<br/><small>internal/demo/demo.go:372</small>"]
+    n65["Source.QueryRange<br/><small>internal/demo/demo.go:451</small>"]
   end
   subgraph g15["internal/vm/vm.go"]
     n60["Client.Query<br/><small>internal/vm/vm.go:31</small>"]
@@ -611,9 +611,9 @@ flowchart LR
   n42 -.- t0
   t1["+8 more"]:::faint
   n44 -.- t1
-  t2["+3 more"]:::faint
+  t2["+4 more"]:::faint
   n46 -.- t2
-  t3["+11 more"]:::faint
+  t3["+13 more"]:::faint
   n47 -.- t3
   t4["+2 more"]:::faint
   n48 -.- t4

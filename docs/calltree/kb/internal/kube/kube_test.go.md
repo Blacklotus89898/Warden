@@ -4,26 +4,31 @@ generated_by: calltree
 # Warden · internal/kube/kube_test.go
 
 ## TestAllowed
-Warden · `internal/kube/kube_test.go:13` · go
-- Calls: `Allowed` (internal/kube/kube.go:39)
+Warden · `internal/kube/kube_test.go:14` · go
+- Calls: `Allowed` (internal/kube/kube.go:43)
 - Libraries: testing
 
 ## TestGetRefusesOutsideTheCatalogueWithoutARequest
-Warden · `internal/kube/kube_test.go:35` · go
-- Calls: `Client.Get` (internal/kube/kube.go:85)
+Warden · `internal/kube/kube_test.go:36` · go
+- Calls: `Client.Get` (internal/kube/kube.go:89)
 - Libraries: context, errors, net, testing
 
 ## TestGetSendsAGetWithTheTokenAndQuery
-Warden · `internal/kube/kube_test.go:49` · go
-- Calls: `Client.GetJSON` (internal/kube/kube.go:120)
+Warden · `internal/kube/kube_test.go:50` · go
+- Calls: `Client.GetJSON` (internal/kube/kube.go:124)
 - Libraries: context, net, testing
 
 ## TestGetReportsHTTPErrorsBriefly
-Warden · `internal/kube/kube_test.go:71` · go
-- Calls: `Client.Get` (internal/kube/kube.go:85)
+Warden · `internal/kube/kube_test.go:72` · go
+- Calls: `Client.Get` (internal/kube/kube.go:89)
 - Libraries: context, net, strings, testing
 
 ## TestGetJSONDecodeError
-Warden · `internal/kube/kube_test.go:87` · go
-- Calls: `Client.GetJSON` (internal/kube/kube.go:120)
+Warden · `internal/kube/kube_test.go:88` · go
+- Calls: `Client.GetJSON` (internal/kube/kube.go:124)
 - Libraries: context, net, testing
+
+## TestDeploymentDecodesNoEnv
+Warden · `internal/kube/kube_test.go:102` · go
+- Calls: `Revision.Revision` (internal/kube/kube.go:258)
+- Libraries: encoding, strings, testing

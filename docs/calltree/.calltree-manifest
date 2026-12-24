@@ -16,7 +16,12 @@ kb/internal/demo/demo_test.go.md
 kb/internal/demo/kb.go.md
 kb/internal/door/door.go.md
 kb/internal/door/door_test.go.md
+kb/internal/investigate/changes.go.md
+kb/internal/investigate/changes_test.go.md
+kb/internal/investigate/checks.go.md
+kb/internal/investigate/checks_test.go.md
 kb/internal/investigate/digest.go.md
+kb/internal/investigate/digest_checks_test.go.md
 kb/internal/investigate/investigate.go.md
 kb/internal/investigate/investigate_test.go.md
 kb/internal/journal/journal.go.md

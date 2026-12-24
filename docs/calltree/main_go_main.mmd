@@ -19,8 +19,8 @@ flowchart LR
     n37["Journal.CountSince<br/><small>internal/journal/journal.go:121</small>"]
   end
   subgraph g3["internal/kube/kube.go"]
-    n4["InCluster<br/><small>internal/kube/kube.go:58</small>"]
-    n59["Client.GetJSON<br/><small>internal/kube/kube.go:120</small>"]
+    n4["InCluster<br/><small>internal/kube/kube.go:62</small>"]
+    n59["Client.GetJSON<br/><small>internal/kube/kube.go:124</small>"]
   end
   subgraph g4["internal/server/server.go"]
     n5["Server.Routes<br/><small>internal/server/server.go:369</small>"]
@@ -95,12 +95,12 @@ flowchart LR
     n46["Bundle.Digest<br/><small>internal/investigate/digest.go:16</small>"]
   end
   subgraph g13["internal/investigate/investigate.go"]
-    n47["Investigator.Run<br/><small>internal/investigate/investigate.go:131</small>"]
+    n47["Investigator.Run<br/><small>internal/investigate/investigate.go:137</small>"]
   end
   subgraph g14["internal/demo/demo.go"]
     n57["Source.GetJSON<br/><small>internal/demo/demo.go:83</small>"]
-    n58["Source.Query<br/><small>internal/demo/demo.go:335</small>"]
-    n65["Source.QueryRange<br/><small>internal/demo/demo.go:414</small>"]
+    n58["Source.Query<br/><small>internal/demo/demo.go:372</small>"]
+    n65["Source.QueryRange<br/><small>internal/demo/demo.go:451</small>"]
   end
   subgraph g15["internal/vm/vm.go"]
     n60["Client.Query<br/><small>internal/vm/vm.go:31</small>"]
@@ -278,9 +278,9 @@ flowchart LR
   n42 -.- t0
   t1["+8 more"]:::faint
   n44 -.- t1
-  t2["+3 more"]:::faint
+  t2["+4 more"]:::faint
   n46 -.- t2
-  t3["+11 more"]:::faint
+  t3["+13 more"]:::faint
   n47 -.- t3
   t4["+2 more"]:::faint
   n48 -.- t4

@@ -41,7 +41,7 @@ Warden · `internal/server/server.go:187` · go
 Warden · `internal/server/server.go:222` · go
 - Called by: `Server.Start` (internal/server/server.go:142)
 - Calls: `Alert.Name` (internal/alert/alert.go:44), `Alert.Namespace` (internal/alert/alert.go:47), `Journal.Append` (internal/journal/journal.go:74), `Server.digestActions`, `Server.hold`, `Server.now`, `Server.send`, `groupKey`
-- Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16), `Investigator.Run`? (internal/investigate/investigate.go:131)
+- Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16), `Investigator.Run`? (internal/investigate/investigate.go:137)
 - Libraries: log
 
 ## groupKey

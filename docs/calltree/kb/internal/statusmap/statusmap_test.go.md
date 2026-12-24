@@ -57,7 +57,7 @@ Warden · `internal/statusmap/statusmap_test.go:170` · go
 
 ## TestOnlyCatalogueReads
 Warden · `internal/statusmap/statusmap_test.go:203` · go
-- Calls: `Allowed` (internal/kube/kube.go:39), `build`
+- Calls: `Allowed` (internal/kube/kube.go:43), `build`
 - Libraries: testing
 
 ## TestAttach

@@ -20,43 +20,43 @@ Warden · `internal/investigate/investigate_test.go:43` · go
 Warden · `internal/investigate/investigate_test.go:49` · go
 
 ## harness
-Warden · `internal/investigate/investigate_test.go:81` · go
-- Tests: `TestBundleFromACrashLoop` (internal/investigate/investigate_test.go:101), `TestClusterWideAlertSkipsNamespaceCollectors` (internal/investigate/investigate_test.go:171), `TestCollectorFailureIsRecordedNotFatal` (internal/investigate/investigate_test.go:159), `TestFrontDoorAlertResolvesToItsNamespace` (internal/investigate/investigate_test.go:188), `TestUnknownDoorSaysSo` (internal/investigate/investigate_test.go:216)
+Warden · `internal/investigate/investigate_test.go:97` · go
+- Tests: `TestBundleFromACrashLoop` (internal/investigate/investigate_test.go:124), `TestChecksOneListFailsOthersStillRun` (internal/investigate/checks_test.go:90), `TestClusterWideAlertSkipsNamespaceCollectors` (internal/investigate/investigate_test.go:202), `TestCollectorFailureIsRecordedNotFatal` (internal/investigate/investigate_test.go:190), `TestFrontDoorAlertResolvesToItsNamespace` (internal/investigate/investigate_test.go:219), `TestUnknownDoorSaysSo` (internal/investigate/investigate_test.go:247)
 
 ## crashAlert
-Warden · `internal/investigate/investigate_test.go:93` · go
-- Tests: `TestBundleFromACrashLoop` (internal/investigate/investigate_test.go:101), `TestCollectorFailureIsRecordedNotFatal` (internal/investigate/investigate_test.go:159)
+Warden · `internal/investigate/investigate_test.go:116` · go
+- Tests: `TestBundleFromACrashLoop` (internal/investigate/investigate_test.go:124), `TestChecksOneListFailsOthersStillRun` (internal/investigate/checks_test.go:90), `TestCollectorFailureIsRecordedNotFatal` (internal/investigate/investigate_test.go:190)
 - Libraries: net
 
 ## TestBundleFromACrashLoop
-Warden · `internal/investigate/investigate_test.go:101` · go
+Warden · `internal/investigate/investigate_test.go:124` · go
 - Calls: `crashAlert`, `harness`
 - Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
-- Libraries: context, strings, testing
+- Libraries: context, encoding, strings, testing
 
 ## TestCollectorFailureIsRecordedNotFatal
-Warden · `internal/investigate/investigate_test.go:159` · go
+Warden · `internal/investigate/investigate_test.go:190` · go
 - Calls: `crashAlert`, `harness`
 - Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
 - Libraries: context, strings, testing
 
 ## TestClusterWideAlertSkipsNamespaceCollectors
-Warden · `internal/investigate/investigate_test.go:171` · go
+Warden · `internal/investigate/investigate_test.go:202` · go
 - Calls: `harness`
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
 - Libraries: context, strings, testing
 
 ## TestFrontDoorAlertResolvesToItsNamespace
-Warden · `internal/investigate/investigate_test.go:188` · go
+Warden · `internal/investigate/investigate_test.go:219` · go
 - Calls: `harness`
 - Guessed: `Bundle.Digest`? (internal/investigate/digest.go:16)
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
 - Libraries: context, strings, testing
 
 ## TestUnknownDoorSaysSo
-Warden · `internal/investigate/investigate_test.go:216` · go
+Warden · `internal/investigate/investigate_test.go:247` · go
 - Calls: `harness`
 - Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
 - Libraries: context, strings, testing

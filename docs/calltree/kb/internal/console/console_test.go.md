@@ -49,3 +49,7 @@ Warden · `internal/console/console_test.go:164` · go
 Warden · `internal/console/console_test.go:187` · go
 - Calls: `Console.Blast` (internal/console/console.go:423)
 - Libraries: context, testing
+
+## TestConsoleHasChangeAndCheckCards
+Warden · `internal/console/console_test.go:220` · go
+- Libraries: strings, testing
