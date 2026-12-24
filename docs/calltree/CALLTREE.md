@@ -113,7 +113,7 @@ flowchart LR
     n46["Map.Attach<br/><small>internal/statusmap/statusmap.go:484</small>"]
   end
   subgraph g14["internal/services/services.go"]
-    n47["Builder.Build<br/><small>internal/services/services.go:161</small>"]
+    n47["Builder.Build<br/><small>internal/services/services.go:164</small>"]
   end
   subgraph g15["internal/demo/github.go"]
     n48["GitHub.PR<br/><small>internal/demo/github.go:78</small>"]
@@ -510,7 +510,7 @@ flowchart LR
     n53["Map.Attach<br/><small>internal/statusmap/statusmap.go:484</small>"]
   end
   subgraph g15["internal/services/services.go"]
-    n54["Builder.Build<br/><small>internal/services/services.go:161</small>"]
+    n54["Builder.Build<br/><small>internal/services/services.go:164</small>"]
   end
   subgraph g16["internal/demo/github.go"]
     n55["GitHub.PR<br/><small>internal/demo/github.go:78</small>"]

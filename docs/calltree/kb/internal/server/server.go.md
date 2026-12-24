@@ -102,7 +102,7 @@ Warden · `internal/server/server.go:559` · go
 ## Server.servicesJSON
 Warden · `internal/server/server.go:594` · go
 - Called by: `Server.Routes` (internal/server/server.go:403), `Server.consoleRoutes` (internal/server/console.go:46)
-- Calls: `Builder.Build` (internal/services/services.go:161)
+- Calls: `Builder.Build` (internal/services/services.go:164)
 - Libraries: context, encoding, sync, time
 
 ## Server.historyJSON

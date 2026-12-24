@@ -16,22 +16,22 @@ Warden · `internal/services/services_test.go:50` · go
 
 ## s
 Warden · `internal/services/services_test.go:61` · go
-- Called by: `Builder.Build` (registers) (internal/services/services.go:161)
+- Called by: `Builder.Build` (registers) (internal/services/services.go:164)
 - Tests: `TestBuild` (internal/services/services_test.go:88)
 
 ## TestMonitorNamespace
 Warden · `internal/services/services_test.go:65` · go
-- Calls: `NewResolver` (internal/door/door.go:33), `monitorNamespace` (internal/services/services.go:143)
+- Calls: `NewResolver` (internal/door/door.go:33), `monitorNamespace` (internal/services/services.go:145)
 - Libraries: testing
 
 ## TestBuild
 Warden · `internal/services/services_test.go:88` · go
-- Calls: `Builder.Build` (internal/services/services.go:161), `keys`, `s`
+- Calls: `Builder.Build` (internal/services/services.go:164), `keys`, `s`
 - Libraries: context, strings, testing, time
 
 ## TestBuildWithoutKuma
 Warden · `internal/services/services_test.go:148` · go
-- Calls: `Builder.Build` (internal/services/services.go:161)
+- Calls: `Builder.Build` (internal/services/services.go:164)
 - Libraries: context, errors, strings, testing
 
 ## TestQueriesCoverTheFourSignals
