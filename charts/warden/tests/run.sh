@@ -50,6 +50,25 @@ grep -q 'fix.repo' <<<"$err" || fail "guard message (fix): $err"
 err=$(render --set auth.mode=bogus 2>&1 >/dev/null) && fail "schema: auth.mode=bogus rendered"
 err=$(render --set imagee.tag=x 2>&1 >/dev/null) && fail "schema: unknown key imagee rendered"
 
+# Final-review fixes.
+err=$(render --set resources.limits.memory=1.5Gi 2>&1 >/dev/null) && fail "guard: decimal memory limit rendered (GOMEMLIMIT would be wrong)"
+grep -q 'whole number' <<<"$err" || fail "guard message (memory): $err"
+[ "$(env_of "$def" WARDEN_FIX_CEILING)" = 2Gi ] || fail "defaults: WARDEN_FIX_CEILING exported with fix off"
+for k in WARDEN_FIX_REPO WARDEN_FIX_FOLDERS WARDEN_FIX_RULES WARDEN_FIX_DAILY_CAP WARDEN_FIX_CEILING; do
+  [ -n "$(env_of "$fixr" $k)" ] || fail "fix: $k set"
+done
+mnt=$(yq 'select(.kind == "Deployment") | .spec.template.spec.containers[0].volumeMounts[] | select(.name == "github") | .mountPath' <<<"$fixr")
+[ "$mnt/token" = "$(env_of "$fixr" WARDEN_FIX_TOKEN_FILE)" ] || fail "fix: token file is inside the Secret mount ($mnt)"
+tok=$(render --set fix.enabled=true --set fix.repo=a/b --set fix.token=x)
+[ "$(yq 'select(.kind == "Secret") | .metadata.name' <<<"$tok")" = warden-github ] || fail "fix.token: Secret warden-github rendered"
+lab=$(render --set serviceMonitor.enabled=true --set prometheusRule.enabled=true --set serviceMonitor.labels.release=kps --set prometheusRule.labels.release=kps)
+[ "$(yq 'select(.kind == "ServiceMonitor") | .metadata.labels.release' <<<"$lab")" = kps ] || fail "serviceMonitor.labels applied"
+[ "$(yq 'select(.kind == "PrometheusRule") | .metadata.labels.release' <<<"$lab")" = kps ] || fail "prometheusRule.labels applied"
+err=$(render --set prometheusRule.enabled=true 2>&1 >/dev/null) && fail "guard: PrometheusRule without ServiceMonitor rendered (WardenDown would always fire)"
+grep -q 'serviceMonitor.enabled' <<<"$err" || fail "guard message (rule without scrape): $err"
+err=$(render --set vmRule.enabled=true 2>&1 >/dev/null) && fail "guard: VMRule without VMServiceScrape rendered"
+grep -q 'vmServiceScrape.enabled' <<<"$err" || fail "guard message (vmrule): $err"
+
 diff <(yq -o=json '.rules' $tests/clusterrole.golden.yaml) \
      <(yq -o=json 'select(.kind == "ClusterRole") | .rules' <<<"$def") || fail "ClusterRole differs from the golden read-only rules"
 

@@ -10,17 +10,23 @@ fails=0
 fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
 
 mkdir -p "$work/bin" "$work/repo"
-# docker buildx imagetools inspect <ref>: succeeds only for $HAS_IMAGE.
+# docker buildx imagetools inspect <ref>: succeeds only for $HAS_IMAGE;
+# otherwise "not found", or $INSPECT_ERR (a registry error) when set.
 cat >"$work/bin/docker" <<'SH'
 #!/usr/bin/env bash
 if [ "$1 $2 $3" = "buildx imagetools inspect" ]; then
   [ -n "${HAS_IMAGE:-}" ] && [ "$4" = "ghcr.io/blacklotus89898/warden:$HAS_IMAGE" ] && exit 0
+  echo "ERROR: ${INSPECT_ERR:-$4: not found}" >&2
   exit 1
 fi
 echo "unexpected docker $*" >&2; exit 3
 SH
-# gh run list …: no build in progress.
-printf '#!/usr/bin/env bash\necho "[]"\n' >"$work/bin/gh"
+# gh run list …: prints $GH_RUNS (default: no runs); exits 1 with GH_FAIL=1.
+cat >"$work/bin/gh" <<'SH'
+#!/usr/bin/env bash
+[ -n "${GH_FAIL:-}" ] && { echo "gh: HTTP 502" >&2; exit 1; }
+echo "${GH_RUNS:-[]}"
+SH
 chmod +x "$work/bin/docker" "$work/bin/gh"
 
 cd "$work/repo"
@@ -37,6 +43,18 @@ if out=$(PATH="$work/bin:$PATH" HAS_IMAGE= bash "$script" v9.9.9 --dry-run 2>&1)
   fail "no image anywhere must fail"
 fi
 grep -q "no warden image for v9.9.9 or its 50 ancestors" <<<"$out" || fail "wrong message: $out"
+
+# Fail loudly instead of tagging an older image as this release.
+run() { PATH="$work/bin:$PATH" HAS_IMAGE=$oldest PUBLISH_WAIT_TRIES=2 PUBLISH_WAIT_SECONDS=0 "$@" bash "$script" v9.9.9 --dry-run 2>&1; }
+if out=$(GH_FAIL=1 run env); then fail "gh error must fail: $out"; fi
+grep -q "can't list the image builds" <<<"$out" || fail "gh error message: $out"
+if out=$(run env GH_RUNS='[{"status":"completed","conclusion":"failure"}]'); then fail "failed build of the tagged commit must fail: $out"; fi
+grep -q "image build of .* failed" <<<"$out" || fail "failed build message: $out"
+if out=$(run env GH_RUNS='[{"status":"in_progress","conclusion":""}]'); then fail "build still running after the wait must fail: $out"; fi
+grep -q "still running" <<<"$out" || fail "timeout message: $out"
+if out=$(run env INSPECT_ERR="unauthorized: authentication required"); then fail "registry error must fail: $out"; fi
+grep -q "unauthorized" <<<"$out" || fail "registry error message: $out"
+out=$(run env GH_RUNS='[{"status":"completed","conclusion":"skipped"}]') || fail "a skipped build falls back to the ancestor: $out"
 
 if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed"; exit 1; fi
 echo "publish-chart: all checks passed"

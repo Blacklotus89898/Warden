@@ -91,9 +91,10 @@ spec:
               value: {{ .Values.fix.rulesPath | quote }}
             - name: WARDEN_FIX_DAILY_CAP
               value: {{ .Values.fix.dailyCap | quote }}
+            {{- end }}
+            # The raise-memory ceiling applies to every suggestion, PRs or not.
             - name: WARDEN_FIX_CEILING
               value: {{ .Values.fix.ceiling | quote }}
-            {{- end }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

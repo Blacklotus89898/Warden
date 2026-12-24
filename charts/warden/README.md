@@ -53,14 +53,14 @@ investigations skip the Argo CD step and say so.
 | `fix.folders` | `services/` | folders Warden may edit, comma-separated |
 | `fix.rulesPath` | `.github/warden/fix-rules.yaml` | pre-approved rules, read from `fix.repo` |
 | `fix.dailyCap` | `5` | fix PRs per day |
-| `fix.ceiling` | `2Gi` | raise-memory never proposes above this |
+| `fix.ceiling` | `2Gi` | raise-memory never suggests above this (PRs on or off) |
 | `fix.existingSecret` | `""` | Secret with a `token` key (preferred) |
 | `fix.token` | `""` | or the token itself; the chart then creates the Secret |
 | `credentials.json` | `""` | credentials inventory JSON (names and dates, never values) |
 | `persistence.size` | `1Gi` | journal volume |
 | `persistence.storageClass` | `""` | default class when empty |
 | `persistence.existingClaim` | `""` | use this PVC instead |
-| `resources` | requests 50m / 128Mi, limit 256Mi | `GOMEMLIMIT` is set to 85% of the memory limit |
+| `resources` | requests 50m / 128Mi, limit 256Mi | `GOMEMLIMIT` is set to 85% of the memory limit, which must be a whole number of Mi or Gi |
 | `service.port` | `8080` | |
 | `ingress.enabled` | `false` | refused with `auth.mode=local` |
 | `ingress.className` | `""` | |
@@ -69,8 +69,9 @@ investigations skip the Argo CD step and say so.
 | `ingress.tls` | `[]` | |
 | `serviceMonitor.enabled` | `false` | Prometheus Operator scrape of `/metrics` |
 | `vmServiceScrape.enabled` | `false` | VictoriaMetrics operator scrape |
-| `prometheusRule.enabled` | `false` | Warden's own alerts: WardenDown, WardenNotifyFailing, WardenSkippingAlerts |
-| `vmRule.enabled` | `false` | the same alerts as a VMRule |
+| `prometheusRule.enabled` | `false` | Warden's own alerts: WardenDown, WardenNotifyFailing, WardenSkippingAlerts; needs `serviceMonitor.enabled` |
+| `vmRule.enabled` | `false` | the same alerts as a VMRule; needs `vmServiceScrape.enabled` |
+| `serviceMonitor.labels`, `vmServiceScrape.labels`, `prometheusRule.labels`, `vmRule.labels` | `{}` | extra labels; a stock kube-prometheus-stack selects only `release: <its release name>` |
 | `networkPolicy.enabled` | `false` | only `allowedNamespaces` reach the pod |
 | `networkPolicy.allowedNamespaces` | `[monitoring]` | Alertmanager's namespace, plus your ingress controller's |
 | `nodeSelector`, `tolerations`, `affinity` | empty | scheduling |

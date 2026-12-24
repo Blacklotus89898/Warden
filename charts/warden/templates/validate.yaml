@@ -9,6 +9,12 @@
 {{- fail "fix.enabled=true needs a GitHub token: fix.existingSecret (a Secret with key token) or fix.token" }}
 {{- end }}
 {{- end }}
+{{- if and .Values.prometheusRule.enabled (not .Values.serviceMonitor.enabled) }}
+{{- fail "prometheusRule.enabled needs serviceMonitor.enabled: WardenDown fires whenever Warden is not scraped" }}
+{{- end }}
+{{- if and .Values.vmRule.enabled (not .Values.vmServiceScrape.enabled) }}
+{{- fail "vmRule.enabled needs vmServiceScrape.enabled: WardenDown fires whenever Warden is not scraped" }}
+{{- end }}
 {{- if and (eq .Values.auth.mode "oidc") (not .Values.auth.jwksUrl) }}
 {{- fail "auth.mode=oidc needs auth.jwksUrl (and auth.audience)" }}
 {{- end }}

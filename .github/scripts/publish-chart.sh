@@ -9,6 +9,12 @@
 # is still running it waits for it (up to 15 minutes). Then it re-tags that
 # image :<tag>, sets the chart's version/appVersion in this checkout (no
 # commit) and pushes the chart to oci://ghcr.io/blacklotus89898/charts.
+# If it fails after the release was created, fix the cause and rerun it by
+# hand: publish-chart.sh vX.Y.Z (with GH_TOKEN and registry logins).
+#
+# Owner, once: the first push creates the charts/warden package PRIVATE on
+# GHCR. Flip it to public (package settings) or `helm install` from the OCI
+# URL fails for everyone else. The release job warns while it is private.
 # Expects GH_TOKEN for gh and a docker login to ghcr.io. --dry-run prints the
 # commands instead of running them.
 set -euo pipefail
@@ -22,20 +28,42 @@ ver=${tag#v}
 
 run() { if [ "$dry" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 
-# Wait for the tagged commit's image build, if one is running.
+# The tagged commit's own image build (build-image.yaml runs only when code
+# changed, so there may be none). Wait while one runs; refuse if it failed or
+# outlasts the wait, or if gh can't tell: falling back to an ancestor is right
+# only when this commit built nothing.
 sha=$(git rev-parse --verify -q "$tag^{commit}" || git rev-parse HEAD)
-for _ in $(seq 1 30); do
-  running=$(gh run list -w build-image.yaml -c "$sha" --json status -q '[.[] | select(.status != "completed")] | length' 2>/dev/null || echo 0)
-  case "$running" in 0 | "" | "[]") break ;; esac
+tries=${PUBLISH_WAIT_TRIES:-30}
+pause=${PUBLISH_WAIT_SECONDS:-30}
+for i in $(seq 1 "$tries"); do
+  if ! runs=$(gh run list -w build-image.yaml -c "$sha" --json status,conclusion); then
+    echo "can't list the image builds of $sha: not publishing $tag" >&2
+    exit 1
+  fi
+  if [ "$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")" = 0 ]; then break; fi
+  if [ "$i" = "$tries" ]; then
+    echo "the image build of $sha is still running after the wait: rerun publish-chart.sh $tag when it is done" >&2
+    exit 1
+  fi
   echo "waiting for the image build of $sha…"
-  sleep 30
+  sleep "$pause"
 done
+if [ "$(jq '[.[] | select(.conclusion != "success" and .conclusion != "skipped")] | length' <<<"$runs")" != 0 ]; then
+  echo "the image build of $sha failed: fix it, then run publish-chart.sh $tag" >&2
+  exit 1
+fi
 
+# The nearest image at or before the tag. "Not found" means keep walking;
+# any other registry error stops the release.
 image=""
 for c in $(git rev-list --max-count=50 "$sha"); do
-  if docker buildx imagetools inspect "$repo:$c" >/dev/null 2>&1; then
+  if err=$(docker buildx imagetools inspect "$repo:$c" 2>&1 >/dev/null); then
     image="$repo:$c"
     break
+  fi
+  if ! grep -qiE 'not found|manifest unknown' <<<"$err"; then
+    echo "registry error inspecting $repo:$c: $err" >&2
+    exit 1
   fi
 done
 if [ -z "$image" ]; then
@@ -49,3 +77,8 @@ run yq -i ".version = \"$ver\" | .appVersion = \"$tag\"" charts/warden/Chart.yam
 run helm package charts/warden
 run helm push "warden-$ver.tgz" "$charts"
 echo "published chart warden $ver (image $repo:$tag)"
+
+# Warn (not fail) while the chart package is private: anonymous pulls fail.
+if [ "$dry" = 0 ] && ! curl -fsS -o /dev/null "https://ghcr.io/token?scope=repository:blacklotus89898/charts/warden:pull"; then
+  echo "::warning::ghcr.io/blacklotus89898/charts/warden is not public: helm install from the OCI URL fails for others. Make the package public in its GHCR settings."
+fi

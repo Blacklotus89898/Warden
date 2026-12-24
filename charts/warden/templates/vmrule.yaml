@@ -3,7 +3,11 @@ apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
   name: {{ include "warden.fullname" . }}
-  labels: {{- include "warden.labels" . | nindent 4 }}
+  labels:
+    {{- include "warden.labels" . | nindent 4 }}
+    {{- with .Values.vmRule.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
 spec:
   groups:
     - name: warden

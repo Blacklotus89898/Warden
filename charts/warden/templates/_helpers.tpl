@@ -30,6 +30,9 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- define "warden.gomemlimit" -}}
 {{- $l := toString .Values.resources.limits.memory -}}
 {{- $mi := 0 -}}
+{{- if not (regexMatch "^[0-9]+(Mi|Gi)$" $l) -}}
+{{- fail (printf "resources.limits.memory must be a whole number of Mi or Gi (for GOMEMLIMIT), e.g. 1536Mi, not %q" $l) -}}
+{{- end -}}
 {{- if hasSuffix "Gi" $l -}}{{- $mi = mul (trimSuffix "Gi" $l | int) 1024 -}}
 {{- else if hasSuffix "Mi" $l -}}{{- $mi = trimSuffix "Mi" $l | int -}}
 {{- else -}}{{- fail "resources.limits.memory must be in Mi or Gi (for GOMEMLIMIT)" -}}

@@ -104,15 +104,22 @@ ingress:
   tls: []
 
 # Scrape Warden's /metrics: Prometheus Operator or VictoriaMetrics operator.
+# A stock kube-prometheus-stack only selects objects labeled with its release:
+# set serviceMonitor.labels.release and prometheusRule.labels.release to it.
+# The rules need the scrape (WardenDown fires when Warden is not scraped).
 serviceMonitor:
   enabled: false
+  labels: {}
 vmServiceScrape:
   enabled: false
+  labels: {}
 # Warden's own alerts (down, push failing, skipping alerts).
 prometheusRule:
   enabled: false
+  labels: {}
 vmRule:
   enabled: false
+  labels: {}
 
 networkPolicy:
   # Admit the Warden port only from these namespaces (Alertmanager's, and an
