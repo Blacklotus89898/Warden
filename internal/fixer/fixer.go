@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/Blacklotus89898/Warden/internal/fix"
@@ -59,10 +60,16 @@ type GitHub interface {
 	PR(ctx context.Context, n int) (gh.PRState, error)
 }
 
+// Journal is the fixer's only state store (*journal.Journal).
+type Journal interface {
+	Append(ctx context.Context, kind, ref string, payload any) (*journal.Event, error)
+	List(ctx context.Context, kind string, limit int) ([]journal.Event, error)
+}
+
 // Fixer opens fix PRs.
 type Fixer struct {
 	GH        GitHub
-	J         *journal.Journal
+	J         Journal
 	Send      bool // WARDEN_ENABLED: false = journal only
 	On        bool // WARDEN_FIX_ENABLED
 	DailyCap  int  // PRs per UTC day (default 5)
@@ -71,6 +78,8 @@ type Fixer struct {
 	RulesPath string
 	Now       func() time.Time
 	Link      func(id string) string // the investigation's page
+
+	halted atomic.Bool // a PR the journal could not record: no more PRs
 }
 
 type opened struct {
@@ -113,9 +122,10 @@ func (f *Fixer) now() time.Time {
 	return time.Now().UTC()
 }
 
-func list[T any](ctx context.Context, j *journal.Journal, kind string) []T {
+func list[T any](ctx context.Context, j Journal, kind string, errp *error) []T {
 	ev, err := j.List(ctx, kind, 500)
 	if err != nil {
+		*errp = err
 		return nil
 	}
 	out := make([]T, 0, len(ev))
@@ -128,15 +138,18 @@ func list[T any](ctx context.Context, j *journal.Journal, kind string) []T {
 	return out
 }
 
-func (f *Fixer) load(ctx context.Context) state {
+// load reads the fixer's state from the journal. An error means the state is
+// unknown: callers make no GitHub writes on it.
+func (f *Fixer) load(ctx context.Context) (state, error) {
+	var err error
 	s := state{outcomes: map[int]outcome{}, comments: map[int]time.Time{}}
-	s.opened = list[opened](ctx, f.J, KindOpened)
-	for _, o := range list[outcome](ctx, f.J, KindOutcome) {
+	s.opened = list[opened](ctx, f.J, KindOpened, &err)
+	for _, o := range list[outcome](ctx, f.J, KindOutcome, &err) {
 		if _, ok := s.outcomes[o.PR]; !ok {
 			s.outcomes[o.PR] = o
 		}
 	}
-	for _, c := range list[commented](ctx, f.J, KindCommented) {
+	for _, c := range list[commented](ctx, f.J, KindCommented, &err) {
 		if c.At.After(s.comments[c.PR]) {
 			s.comments[c.PR] = c.At
 		}
@@ -148,12 +161,12 @@ func (f *Fixer) load(ctx context.Context) state {
 			s.openToday++
 		}
 	}
-	for _, a := range list[commented](ctx, f.J, KindFailed) { // {at}: the same shape
+	for _, a := range list[commented](ctx, f.J, KindFailed, &err) { // {at}: the same shape
 		if today(a.At) {
 			s.openToday++
 		}
 	}
-	return s
+	return s, err
 }
 
 var (
@@ -184,7 +197,15 @@ func (f *Fixer) one(ctx context.Context, id string, p fix.Proposal) fix.Proposal
 		return p
 	}
 	now := f.now()
-	st := f.load(ctx)
+	if f.halted.Load() {
+		p.State, p.Note = fix.StateError, "fix PRs stopped: the journal could not record a PR; fix the journal and restart Warden"
+		return p
+	}
+	st, err := f.load(ctx)
+	if err != nil {
+		p.State, p.Note = fix.StateError, "journal not readable, no PR opened: "+err.Error()
+		return p
+	}
 	workload := p.Namespace + "/" + p.Workload
 	// An open PR for the same fix: point it at this alert instead of a second PR.
 	for _, o := range st.opened {
@@ -246,6 +267,9 @@ func (f *Fixer) one(ctx context.Context, id string, p fix.Proposal) fix.Proposal
 		if back := recentRuleMerge(st, workload, now); !back.IsZero() {
 			p.PreApproved = false
 			notes = append(notes, "needs a person: a pre-approved fix for this workload merged at "+back.Format("2006-01-02 15:04 MST")+" and the alert is back")
+		} else if pr := openPreApproved(st, workload); pr > 0 {
+			p.PreApproved = false
+			notes = append(notes, fmt.Sprintf("needs a person: pre-approved PR #%d for this workload is still open", pr))
 		} else if p.Kind == fix.RaiseMemory {
 			if n, err := fix.ParseMi(p.New); err != nil || n > rule.CeilingMi(fix.DefaultCeilingMi) {
 				p.PreApproved = false
@@ -266,7 +290,9 @@ func (f *Fixer) one(ctx context.Context, id string, p fix.Proposal) fix.Proposal
 	}
 	n, url, err := f.open(ctx, id, p, branch, file, edited, sha)
 	if err != nil && n == 0 {
-		_, _ = f.J.Append(ctx, KindFailed, id, map[string]any{"at": now, "key": p.Key(), "branch": branch})
+		if _, jerr := f.J.Append(ctx, KindFailed, id, map[string]any{"at": now, "key": p.Key(), "branch": branch}); jerr != nil {
+			f.halted.Store(true) // the cap can no longer count this attempt
+		}
 		p.State, p.PreApproved = fix.StateError, false
 		p.Note = strings.TrimPrefix(strings.Join(append(notes, err.Error()), "; "), "; ")
 		return p
@@ -279,9 +305,25 @@ func (f *Fixer) one(ctx context.Context, id string, p fix.Proposal) fix.Proposal
 	if p.PreApproved {
 		p.State = fix.StatePreApproved
 	}
-	_, _ = f.J.Append(ctx, KindOpened, id, opened{At: now, Key: p.Key(), Workload: workload, PR: n, URL: url, Branch: branch,
-		PreApproved: p.PreApproved, Kind: p.Kind, Container: p.Container, Old: p.Old, New: p.New})
+	if _, jerr := f.J.Append(ctx, KindOpened, id, opened{At: now, Key: p.Key(), Workload: workload, PR: n, URL: url, Branch: branch,
+		PreApproved: p.PreApproved, Kind: p.Kind, Container: p.Container, Old: p.Old, New: p.New}); jerr != nil {
+		// Dedup and the cap live in the journal: without this record they
+		// would not see the PR, so open no more until a restart.
+		f.halted.Store(true)
+		p.Note = strings.TrimPrefix(p.Note+"; the journal could not record this PR, fix PRs stopped: "+jerr.Error(), "; ")
+	}
 	return p
+}
+
+// openPreApproved is an open pre-approved PR for the workload: one at a time,
+// so two kinds can't both merge by rule within the 24h gap.
+func openPreApproved(st state, workload string) int {
+	for _, o := range st.opened {
+		if _, done := st.outcomes[o.PR]; !done && o.PreApproved && o.Workload == workload {
+			return o.PR
+		}
+	}
+	return 0
 }
 
 func recentRuleMerge(st state, workload string, now time.Time) time.Time {
@@ -399,7 +441,10 @@ func (f *Fixer) Poll(ctx context.Context) {
 	if f.GH == nil || !f.Send || !f.On {
 		return
 	}
-	st := f.load(ctx)
+	st, err := f.load(ctx)
+	if err != nil {
+		return
+	}
 	for _, o := range st.opened {
 		if _, done := st.outcomes[o.PR]; done {
 			continue

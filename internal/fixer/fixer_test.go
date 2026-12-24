@@ -412,3 +412,81 @@ func TestPreApprovedMergedByAnyoneCountsForGap(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 }
+
+// flakyJournal fails Append for one kind, or every List.
+type flakyJournal struct {
+	*journal.Journal
+	failAppend string
+	failList   bool
+}
+
+func (f *flakyJournal) Append(ctx context.Context, kind, ref string, payload any) (*journal.Event, error) {
+	if kind == f.failAppend {
+		return nil, errors.New("disk full")
+	}
+	return f.Journal.Append(ctx, kind, ref, payload)
+}
+
+func (f *flakyJournal) List(ctx context.Context, kind string, limit int) ([]journal.Event, error) {
+	if f.failList {
+		return nil, errors.New("disk I/O error")
+	}
+	return f.Journal.List(ctx, kind, limit)
+}
+
+func writes(g *fakeGH) int {
+	n := 0
+	for _, c := range g.calls {
+		if strings.HasPrefix(c, "branch ") || strings.HasPrefix(c, "put ") || strings.HasPrefix(c, "pr ") || c == "comment" {
+			n++
+		}
+	}
+	return n
+}
+
+// Codex P1: a journal that can't be read means no GitHub writes.
+func TestUnreadableJournalFailsClosed(t *testing.T) {
+	g := newGH("")
+	f, j, _ := setup(t, g)
+	f.J = &flakyJournal{Journal: j, failList: true}
+	if p := handle(f, mem()); p.State != fix.StateError || writes(g) != 0 {
+		t.Errorf("got %+v, %d writes", p, writes(g))
+	}
+}
+
+// Codex P1: a PR the journal could not record stops further PRs.
+func TestUnrecordedPRHaltsFixer(t *testing.T) {
+	g := newGH("")
+	f, j, c := setup(t, g)
+	f.J = &flakyJournal{Journal: j, failAppend: KindOpened}
+	if p := handle(f, mem()); p.PR != 11 || !strings.Contains(p.Note, "journal") {
+		t.Errorf("first: %+v", p)
+	}
+	c.t = c.t.Add(2 * time.Hour)
+	before := writes(g)
+	if p := handle(f, mem()); p.State != fix.StateError || writes(g) != before {
+		t.Errorf("after the lost record: %+v, %d new writes", p, writes(g)-before)
+	}
+}
+
+// Codex P2: one pre-approved PR per workload at a time, whatever the kind.
+func TestOnePreApprovedPerWorkload(t *testing.T) {
+	g := newGH("enabled: true\nrules:\n  - fix: raise-memory\n    namespaces: [linkding]\n  - fix: revert-image\n    namespaces: [linkding]\n")
+	g.files["services/linkding/deployment.yaml"] = manifest
+	f, _, _ := setup(t, g)
+	rev := fix.Proposal{Kind: fix.RevertImage, Namespace: "linkding", WorkloadKind: "Deployment", Workload: "linkding", Container: "app",
+		Old: imageIn(manifest), New: "ghcr.io/sissbruecker/linkding:1.0.0", Facts: []string{"f"}}
+	got := f.Handle(context.Background(), "inv_1", []fix.Proposal{mem(), rev})
+	if !got[0].PreApproved || got[1].PreApproved || !strings.Contains(got[1].Note, "needs a person") {
+		t.Errorf("got %+v", got)
+	}
+}
+
+func imageIn(m string) string {
+	for _, l := range strings.Split(m, "\n") {
+		if s := strings.TrimSpace(l); strings.HasPrefix(s, "image: ") {
+			return strings.TrimPrefix(s, "image: ")
+		}
+	}
+	return ""
+}
