@@ -30,5 +30,5 @@ Warden · `internal/kube/kube_test.go:88` · go
 
 ## TestDeploymentDecodesNoEnv
 Warden · `internal/kube/kube_test.go:102` · go
-- Calls: `Revision.Revision` (internal/kube/kube.go:258)
+- Calls: `Revision.Revision` (internal/kube/kube.go:269)
 - Libraries: encoding, strings, testing

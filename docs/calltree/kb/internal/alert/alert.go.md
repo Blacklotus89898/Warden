@@ -12,7 +12,7 @@ Warden · `internal/alert/alert.go:35` · go
 
 ## Alert.Name
 Warden · `internal/alert/alert.go:44` · go
-- Called by: `Alert.Key` (internal/alert/alert.go:35), `Bundle.Digest`? (internal/investigate/digest.go:16), `Investigator.kb` (internal/investigate/investigate.go:454), `Server.Routes`? (internal/server/server.go:369), `Server.hold` (internal/server/server.go:255), `Server.investigate` (internal/server/server.go:222), `Server.investigationRows` (internal/server/console.go:270), `Server.mapJSON` (internal/server/server.go:525), `Server.skip` (internal/server/server.go:180), `groupKey` (internal/server/server.go:246)
+- Called by: `Alert.Key` (internal/alert/alert.go:35), `Bundle.Digest`? (internal/investigate/digest.go:16), `Investigator.kb` (internal/investigate/investigate.go:481), `Server.Routes`? (internal/server/server.go:369), `Server.hold` (internal/server/server.go:255), `Server.investigate` (internal/server/server.go:222), `Server.investigationRows` (internal/server/console.go:270), `Server.mapJSON` (internal/server/server.go:525), `Server.skip` (internal/server/server.go:180), `groupKey` (internal/server/server.go:246)
 - Tests: `fakeRunner.Run` (internal/server/server_test.go:22)
 
 ## Alert.Namespace
@@ -22,12 +22,12 @@ Warden · `internal/alert/alert.go:47` · go
 
 ## Alert.Node
 Warden · `internal/alert/alert.go:55` · go
-- Called by: `Investigator.nodes` (internal/investigate/investigate.go:402)
+- Called by: `Investigator.nodes` (internal/investigate/investigate.go:429)
 - Tests: `TestDoorInstanceIsNotANode` (internal/alert/alert_test.go:33), `TestKeyAndLabels` (internal/alert/alert_test.go:23)
 - Libraries: strings
 
 ## Alert.Expr
 Warden · `internal/alert/alert.go:72` · go
-- Called by: `Investigator.metric` (internal/investigate/investigate.go:427)
+- Called by: `Investigator.metric` (internal/investigate/investigate.go:454)
 - Ambiguous: `internal/demo/demo.go::Source.Get`??, `internal/demo/demo.go::Source.Query`??, `internal/kube/kube.go::Client.Get`??, `internal/vm/vm.go::Client.Query`??
 - Libraries: encoding, net

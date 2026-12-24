@@ -5,12 +5,12 @@ generated_by: calltree
 
 ## String
 Warden · `internal/redact/redact.go:22` · go
-- Called by: `Bundle.Digest` (internal/investigate/digest.go:16), `Client.Fetch` (internal/kuma/kuma.go:69), `Investigator.Run` (internal/investigate/investigate.go:137), `Investigator.argocd` (internal/investigate/investigate.go:371), `Investigator.events` (internal/investigate/investigate.go:325), `Lines` (internal/redact/redact.go:48), `Server.BuildSummary` (internal/server/summary.go:98), `Server.handleDiagnosis` (internal/server/console.go:377), `Server.hold` (internal/server/server.go:255), `clean` (internal/console/console.go:112), `finding` (internal/investigate/checks.go:31), `labelString` (internal/investigate/digest.go:147), `line` (internal/investigate/changes.go:28), `syncs` (internal/investigate/changes.go:117)
+- Called by: `Bundle.Digest` (internal/investigate/digest.go:16), `Client.Fetch` (internal/kuma/kuma.go:69), `Investigator.Run` (internal/investigate/investigate.go:137), `Investigator.argocd` (internal/investigate/investigate.go:398), `Investigator.events` (internal/investigate/investigate.go:352), `Lines` (internal/redact/redact.go:48), `Server.BuildSummary` (internal/server/summary.go:98), `Server.handleDiagnosis` (internal/server/console.go:377), `Server.hold` (internal/server/server.go:255), `clean` (internal/console/console.go:112), `finding` (internal/investigate/checks.go:31), `labelString` (internal/investigate/digest.go:147), `line` (internal/investigate/changes.go:28), `syncs` (internal/investigate/changes.go:117)
 - Tests: `TestSecretsAreRedacted` (internal/redact/redact_test.go:8)
 
 ## Truncate
 Warden · `internal/redact/redact.go:34` · go
-- Called by: `Bundle.Digest` (internal/investigate/digest.go:16), `Client.Fetch` (internal/kuma/kuma.go:69), `Investigator.Run` (internal/investigate/investigate.go:137), `Investigator.argocd` (internal/investigate/investigate.go:371), `Investigator.events` (internal/investigate/investigate.go:325), `Lines` (internal/redact/redact.go:48), `Server.BuildSummary` (internal/server/summary.go:98), `Server.hold` (internal/server/server.go:255), `clean` (internal/console/console.go:112), `finding` (internal/investigate/checks.go:31), `labelString` (internal/investigate/digest.go:147), `line` (internal/investigate/changes.go:28), `syncs` (internal/investigate/changes.go:117)
+- Called by: `Bundle.Digest` (internal/investigate/digest.go:16), `Client.Fetch` (internal/kuma/kuma.go:69), `Investigator.Run` (internal/investigate/investigate.go:137), `Investigator.argocd` (internal/investigate/investigate.go:398), `Investigator.events` (internal/investigate/investigate.go:352), `Lines` (internal/redact/redact.go:48), `Server.BuildSummary` (internal/server/summary.go:98), `Server.hold` (internal/server/server.go:255), `clean` (internal/console/console.go:112), `finding` (internal/investigate/checks.go:31), `labelString` (internal/investigate/digest.go:147), `line` (internal/investigate/changes.go:28), `syncs` (internal/investigate/changes.go:117)
 - Calls: `utf8Start`
 - Tests: `TestTruncateAndLines` (internal/redact/redact_test.go:29)
 - Libraries: strings
@@ -21,7 +21,7 @@ Warden · `internal/redact/redact.go:45` · go
 
 ## Lines
 Warden · `internal/redact/redact.go:48` · go
-- Called by: `Investigator.logs` (internal/investigate/investigate.go:283)
+- Called by: `Investigator.logs` (internal/investigate/investigate.go:310)
 - Calls: `String`, `Truncate`
 - Tests: `TestTruncateAndLines` (internal/redact/redact_test.go:29)
 - Libraries: strings

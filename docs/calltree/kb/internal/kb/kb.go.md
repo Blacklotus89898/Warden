@@ -21,7 +21,7 @@ Warden · `internal/kb/kb.go:64` · go
 
 ## Index.Search
 Warden · `internal/kb/kb.go:111` · go
-- Called by: `Investigator.kb`? (internal/investigate/investigate.go:454)
+- Called by: `Investigator.kb`? (internal/investigate/investigate.go:481)
 - Calls: `Index.load`, `tokens`
 - Guessed: `doc.titleMatch`?
 - Tests: `TestSearchRanksTheMatchingRunbook` (internal/kb/kb_test.go:9)

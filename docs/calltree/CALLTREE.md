@@ -19,11 +19,11 @@ flowchart LR
     n2["seed<br/><small>cmd/warden-demo/main.go:96</small>"]
   end
   subgraph g1["internal/demo/demo.go"]
-    n3["Credentials<br/><small>internal/demo/demo.go:556</small>"]
+    n3["Credentials<br/><small>internal/demo/demo.go:557</small>"]
     n4["New<br/><small>internal/demo/demo.go:66</small>"]
     n57["Source.GetJSON<br/><small>internal/demo/demo.go:83</small>"]
-    n58["Source.Query<br/><small>internal/demo/demo.go:372</small>"]
-    n65["Source.QueryRange<br/><small>internal/demo/demo.go:451</small>"]
+    n58["Source.Query<br/><small>internal/demo/demo.go:373</small>"]
+    n65["Source.QueryRange<br/><small>internal/demo/demo.go:452</small>"]
   end
   subgraph g2["internal/demo/kb.go"]
     n5["WriteKB<br/><small>internal/demo/kb.go:18</small>"]
@@ -432,8 +432,8 @@ flowchart LR
   end
   subgraph g14["internal/demo/demo.go"]
     n57["Source.GetJSON<br/><small>internal/demo/demo.go:83</small>"]
-    n58["Source.Query<br/><small>internal/demo/demo.go:372</small>"]
-    n65["Source.QueryRange<br/><small>internal/demo/demo.go:451</small>"]
+    n58["Source.Query<br/><small>internal/demo/demo.go:373</small>"]
+    n65["Source.QueryRange<br/><small>internal/demo/demo.go:452</small>"]
   end
   subgraph g15["internal/vm/vm.go"]
     n60["Client.Query<br/><small>internal/vm/vm.go:31</small>"]
