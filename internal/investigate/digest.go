@@ -42,6 +42,22 @@ func (b *Bundle) Digest() (title, body string) {
 			}
 		}
 	}
+	if len(b.Findings) > 0 {
+		line("\nChecks:")
+		for i, f := range b.Findings {
+			if i == 2 {
+				break
+			}
+			line("• %s %s: %s", f.Rule, f.Object, redact.Truncate(f.Message, 160))
+		}
+		if n := len(b.Findings) + b.FindingsMore - 2; n > 0 {
+			line("   … %d more", n)
+		}
+	}
+	if len(b.Changes) > 0 {
+		c := b.Changes[0]
+		line("\nLast change: %s %s", c.At.UTC().Format("15:04"), redact.Truncate(c.Text, 160))
+	}
 	if len(b.Events) > 0 {
 		line("\nWarning events (2h):")
 		for i, e := range b.Events {

@@ -216,3 +216,17 @@ func TestBlast(t *testing.T) {
 		t.Errorf("metrics failing must keep the node view: %+v %v", b, err)
 	}
 }
+
+func TestConsoleHasChangeAndCheckCards(t *testing.T) {
+	page := string(Page)
+	for _, s := range []string{"What changed (last 24h)", "No changes in the last 24h.", `card("Checks")`, "No rule matched."} {
+		if !strings.Contains(page, s) {
+			t.Errorf("console page lacks %q", s)
+		}
+	}
+	for _, s := range []string{"innerHTML", "outerHTML", "insertAdjacentHTML"} {
+		if strings.Contains(page, s) {
+			t.Errorf("console page uses %s: API text must go in as text nodes", s)
+		}
+	}
+}
