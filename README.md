@@ -155,6 +155,9 @@ outside the digest cap.
   a pod calling Warden's Service can claim to be someone. One fixed `GET` to
   the JWKS URL, cached.
 
+What each boundary protects, the known gaps and how to report a break:
+[threat model](docs/security/threat-model.md) and [SECURITY.md](SECURITY.md).
+
 ## Fix proposals
 
 Two fixed rules, applied to what the collectors already read (no extra
