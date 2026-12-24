@@ -57,8 +57,9 @@ diagnosed it yet. Behind authentik. [Details](#console).
 
 ![One investigation: the alert, your diagnosis, the crash-looping pod with its last log lines, warning events and ArgoCD state](docs/images/investigation.png)
 
-One investigation holds the evidence bundle (the pod and its previous
-container's last log lines, warning events, ArgoCD, the alert's rule
+One investigation holds the evidence bundle (the pod, how its last
+container died, with the memory limit for an OOM kill or "no memory
+limit" when the node itself ran out, that container's last log lines, warning events, ArgoCD, the alert's rule
 evaluated now, matching runbooks) and your diagnosis: what happened, why,
 and what fixed it. Diagnoses are append-only, and they become
 the eval set for later phases.

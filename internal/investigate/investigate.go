@@ -269,13 +269,40 @@ func podState(p kube.Pod) PodState {
 			st.Problems = append(st.Problems, fmt.Sprintf("%s: terminated %s (%d)", c.Name, t.Reason, t.ExitCode))
 		}
 		if t := c.LastState.Terminated; t != nil && c.RestartCount > 0 {
-			st.Problems = append(st.Problems, fmt.Sprintf("%s last: %s (exit %d, %s)", c.Name, t.Reason, t.ExitCode, t.FinishedAt.UTC().Format("01-02 15:04Z")))
+			st.Problems = append(st.Problems, fmt.Sprintf("%s last: %s (exit %d, %s%s)", c.Name, t.Reason, t.ExitCode,
+				t.FinishedAt.UTC().Format("01-02 15:04Z"), oomNote(p, c.Name, t.Reason)))
 		}
 	}
 	if len(p.Status.ContainerStatuses) == 0 {
 		st.Ready = p.Status.Phase == "Succeeded"
 	}
 	return st
+}
+
+// oomNote: for an OOM kill, the memory the container was allowed: its own limit,
+// else the pod-level one. With neither, the kernel killed it because the whole
+// node was short, which needs another fix.
+func oomNote(p kube.Pod, container, reason string) string {
+	if reason != "OOMKilled" {
+		return ""
+	}
+	for _, c := range p.Spec.Containers {
+		if c.Name != container {
+			continue
+		}
+		lim, req := c.Resources.Limits["memory"], c.Resources.Requests["memory"]
+		switch {
+		case lim == "" && p.Spec.Resources.Limits["memory"] != "":
+			return ", pod limit " + p.Spec.Resources.Limits["memory"]
+		case lim == "":
+			return ", no memory limit: the node ran out of memory"
+		case req != "":
+			return ", limit " + lim + ", request " + req
+		default:
+			return ", limit " + lim
+		}
+	}
+	return ""
 }
 
 // logs: last lines of the troubled containers — the previous instance when a

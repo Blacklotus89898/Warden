@@ -157,6 +157,17 @@ type Pod struct {
 	} `json:"metadata"`
 	Spec struct {
 		NodeName string `json:"nodeName"`
+		// Resources is the optional pod-level budget shared by all containers.
+		Resources struct {
+			Limits map[string]string `json:"limits"`
+		} `json:"resources"`
+		Containers []struct {
+			Name      string `json:"name"`
+			Resources struct {
+				Limits   map[string]string `json:"limits"`
+				Requests map[string]string `json:"requests"`
+			} `json:"resources"`
+		} `json:"containers"`
 	} `json:"spec"`
 	Status struct {
 		Phase      string `json:"phase"`
