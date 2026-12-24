@@ -46,6 +46,8 @@ kb/internal/investigate/investigate_test.go.md
 kb/internal/investigate/oom_test.go.md
 kb/internal/journal/journal.go.md
 kb/internal/journal/journal_test.go.md
+kb/internal/journal/snapshot.go.md
+kb/internal/journal/snapshot_test.go.md
 kb/internal/kb/kb.go.md
 kb/internal/kb/kb_test.go.md
 kb/internal/kube/kube.go.md
