@@ -1,0 +1,28 @@
+Warden {{ .Chart.AppVersion }} is installed in namespace {{ .Release.Namespace }}.
+
+Open it:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "warden.fullname" . }} 8080:{{ .Values.service.port }}
+  then http://localhost:8080/console  (status map: /map, services: /services)
+{{- if eq .Values.auth.mode "local" }}
+
+Local single-user mode: everyone who reaches Warden is "{{ .Values.auth.localUser }}".
+Reach it only through port-forward. For a shared install, set auth.mode=oidc.
+{{- else if eq .Values.auth.mode "header" }}
+
+Header mode: Warden trusts the {{ .Values.auth.userHeader }} header as-is. Only safe
+behind an auth proxy that strips it from clients and sets it itself.
+{{- end }}
+
+Send alerts to Warden: add this receiver to Alertmanager and route to it
+(with continue: true to keep your existing receivers):
+
+  receivers:
+    - name: warden
+      webhook_configs:
+        - url: http://{{ include "warden.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}/alerts
+          send_resolved: false
+
+Warden reads metrics from {{ .Values.metrics.url }}.
+{{- if not .Values.fix.enabled }}
+Fix proposals show on each investigation; set fix.* to open them as pull requests.
+{{- end }}

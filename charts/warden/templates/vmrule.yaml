@@ -1,0 +1,11 @@
+{{- if .Values.vmRule.enabled }}
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: {{ include "warden.fullname" . }}
+  labels: {{- include "warden.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: warden
+      rules: {{- include "warden.alertRules" . | nindent 8 }}
+{{- end }}

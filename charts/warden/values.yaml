@@ -1,0 +1,128 @@
+# Warden Helm chart values. Each setting maps to one WARDEN_* env var; the
+# README's Configuration table says what each does.
+
+image:
+  repository: ghcr.io/blacklotus89898/warden
+  # Empty: the chart's appVersion (the matching release).
+  tag: ""
+  # sha256:… pins the image by digest; wins over tag.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+warden:
+  # false = journal only: investigate and record, never push.
+  enabled: true
+  # Investigation pushes per day before alerts are skipped (journaled).
+  dailyCap: 40
+
+metrics:
+  # Prometheus HTTP API (Prometheus or VictoriaMetrics). The default fits
+  # kube-prometheus-stack installed as "kube-prometheus-stack" in monitoring.
+  url: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
+
+auth:
+  # local: one fixed user, reached only through kubectl port-forward (the
+  #   chart refuses an Ingress with it).
+  # header: trust auth.userHeader, set by an auth proxy that strips it from
+  #   clients first.
+  # oidc: verify a signed JWT against auth.jwksUrl (authentik's X-Authentik-Jwt).
+  mode: local
+  localUser: admin
+  userHeader: X-Authentik-Username
+  jwksUrl: ""
+  issuer: ""
+  audience: ""
+
+notify:
+  ntfy:
+    # Empty = no pushes; investigations are still journaled.
+    url: ""
+    topic: warden
+
+kuma:
+  # Uptime Kuma base URL for the services page, or off.
+  url: "off"
+  slug: ""
+
+kb:
+  # name=path,… of git-synced docs folders to search for runbooks.
+  roots: ""
+
+# host=namespace,… for front doors the cluster DNS can't resolve.
+mapHosts: ""
+# Where pushes link to (https://warden.example.com). Empty = no links.
+publicUrl: ""
+# Dashboard a push's Grafana button opens. Empty = no button.
+grafanaUrl: ""
+
+summary:
+  # HH:MM for a daily summary push; empty = off.
+  at: ""
+  tz: ""
+
+fix:
+  # Open fix proposals as pull requests (a person merges them).
+  enabled: false
+  # owner/name of the one repo that holds the manifests.
+  repo: ""
+  folders: services/
+  # Path IN fix.repo of the pre-approval rules file. Warden reads it from the
+  # repo, so a rule is reviewed and merged like any change. Missing file =
+  # every fix waits for a person.
+  rulesPath: .github/warden/fix-rules.yaml
+  dailyCap: 5
+  ceiling: 2Gi
+  # A Secret with key "token" (fine-grained: Contents + Pull requests RW on
+  # fix.repo). Or set fix.token and the chart creates one.
+  existingSecret: ""
+  token: ""
+
+credentials:
+  # The credentials inventory as JSON (names and dates, never values).
+  json: ""
+
+persistence:
+  size: 1Gi
+  storageClass: ""
+  existingClaim: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+service:
+  port: 8080
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  annotations: {}
+  tls: []
+
+# Scrape Warden's /metrics: Prometheus Operator or VictoriaMetrics operator.
+serviceMonitor:
+  enabled: false
+vmServiceScrape:
+  enabled: false
+# Warden's own alerts (down, push failing, skipping alerts).
+prometheusRule:
+  enabled: false
+vmRule:
+  enabled: false
+
+networkPolicy:
+  # Admit the Warden port only from these namespaces (Alertmanager's, and an
+  # ingress controller's if you use one).
+  enabled: false
+  allowedNamespaces: [monitoring]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}
+# Extra env vars, as a list of {name, value}.
+extraEnv: []

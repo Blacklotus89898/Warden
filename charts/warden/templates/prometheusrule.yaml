@@ -1,0 +1,11 @@
+{{- if .Values.prometheusRule.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "warden.fullname" . }}
+  labels: {{- include "warden.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: warden
+      rules: {{- include "warden.alertRules" . | nindent 8 }}
+{{- end }}

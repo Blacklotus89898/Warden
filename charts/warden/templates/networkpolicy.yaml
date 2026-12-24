@@ -1,0 +1,22 @@
+{{- if .Values.networkPolicy.enabled }}
+# Only the listed namespaces (Alertmanager's, an ingress controller's) reach
+# Warden's port. kubectl port-forward still works: it goes through the kubelet.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "warden.fullname" . }}
+  labels: {{- include "warden.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "warden.selectorLabels" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range .Values.networkPolicy.allowedNamespaces }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+        {{- end }}
+      ports:
+        - port: http
+{{- end }}

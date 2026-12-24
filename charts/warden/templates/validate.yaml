@@ -1,0 +1,14 @@
+{{- if and (eq .Values.auth.mode "local") .Values.ingress.enabled }}
+{{- fail "auth.mode=local is port-forward only: every request is one user. Set auth.mode=oidc (or header, behind an auth proxy) to enable the Ingress." }}
+{{- end }}
+{{- if .Values.fix.enabled }}
+{{- if not .Values.fix.repo }}
+{{- fail "fix.enabled=true needs fix.repo (owner/name of the repo that holds the manifests)" }}
+{{- end }}
+{{- if not (or .Values.fix.existingSecret .Values.fix.token) }}
+{{- fail "fix.enabled=true needs a GitHub token: fix.existingSecret (a Secret with key token) or fix.token" }}
+{{- end }}
+{{- end }}
+{{- if and (eq .Values.auth.mode "oidc") (not .Values.auth.jwksUrl) }}
+{{- fail "auth.mode=oidc needs auth.jwksUrl (and auth.audience)" }}
+{{- end }}

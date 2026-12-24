@@ -1,0 +1,15 @@
+auth:
+  mode: oidc
+  jwksUrl: https://auth.example.com/application/o/warden/jwks/
+  issuer: https://auth.example.com/application/o/warden/
+  audience: warden
+ingress:
+  enabled: true
+  className: nginx
+  host: warden.example.com
+  tls:
+    - hosts: [warden.example.com]
+      secretName: warden-tls
+networkPolicy:
+  enabled: true
+  allowedNamespaces: [monitoring, ingress-nginx]

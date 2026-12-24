@@ -1,0 +1,10 @@
+fix:
+  enabled: true
+  repo: example/infra
+  existingSecret: my-gh
+serviceMonitor:
+  enabled: true
+prometheusRule:
+  enabled: true
+credentials:
+  json: '[{"name":"github-token","stored":"Secret my-gh","expires":"2027-06-01"}]'
