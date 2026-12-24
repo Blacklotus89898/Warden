@@ -4,7 +4,7 @@
 
 ## Intent
 
-When an alert fires, the evidence page should answer the first two questions an on-call person asks, without opening kubectl: **what changed recently** in this namespace, and **what is plainly broken** in it. Free tools each cover part of this. Argo CD shows sync history, `kubectl rollout history` shows rollouts, and k8sgpt runs rule checks. Warden collects these into the one page that is ready when the alert arrives. This is the core of the startup pitch: read-only incident evidence, collected automatically. The person still does the diagnosis ([[human-is-investigator]]): Warden shows facts and fixed-rule findings, and never guesses at a cause.
+When an alert fires, the evidence page should answer the first two questions an on-call person asks, without opening kubectl: **what changed recently** in this namespace, and **what is plainly broken** in it. Free tools each cover part of this. Argo CD shows sync history, `kubectl rollout history` shows rollouts, and k8sgpt runs rule checks. Warden collects these into the one page that is ready when the alert arrives. This is the core of the startup pitch: read-only incident evidence, collected automatically. The person still does the diagnosis (no model diagnosis or approval, as the README says): Warden shows facts and fixed-rule findings, and never guesses at a cause.
 
 ## Approaches
 
