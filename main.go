@@ -22,6 +22,9 @@ import (
 	"github.com/Blacklotus89898/Warden/internal/authjwt"
 	"github.com/Blacklotus89898/Warden/internal/console"
 	"github.com/Blacklotus89898/Warden/internal/creds"
+	"github.com/Blacklotus89898/Warden/internal/fix"
+	"github.com/Blacklotus89898/Warden/internal/fixer"
+	"github.com/Blacklotus89898/Warden/internal/gh"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/journal"
 	"github.com/Blacklotus89898/Warden/internal/kb"
@@ -113,6 +116,11 @@ func main() {
 		logger.Error("daily summary off", "err", err)
 	}
 	summary.Disk = metrics
+	ceiling, err := fix.ParseMi(envOr("WARDEN_FIX_CEILING", "2Gi"))
+	if err != nil {
+		logger.Error("WARDEN_FIX_CEILING not understood: using 2Gi", "err", err)
+		ceiling = fix.DefaultCeilingMi
+	}
 	srv := &server.Server{
 		J: j, Enabled: enabled, DailyCap: daily, Log: logger, Version: version,
 		Runner: &investigate.Investigator{
@@ -120,6 +128,7 @@ func main() {
 			Metrics: metrics,
 			KB:      &kb.Index{Roots: roots},
 			Hosts:   hosts,
+			Ceiling: ceiling,
 		},
 		Map:      &statusmap.Builder{Kube: kc, Metrics: metrics, Hosts: hosts},
 		Services: &services.Builder{Kube: kc, Metrics: metrics, Kuma: kumaClient, Hosts: hosts, MonitorNS: monNS},
@@ -136,10 +145,11 @@ func main() {
 	if p := os.Getenv("WARDEN_CREDENTIALS_FILE"); p != "" {
 		srv.Creds = func() ([]creds.Item, error) { return creds.Load(p) } // re-read: ConfigMap edits show without a restart
 	}
+	srv.Fixer = fixerFromEnv(logger, j, enabled, ceiling, srv.InvestigationURL)
 	srv.Start(ctx)
 	_, _ = j.Append(ctx, "service.started", "", map[string]any{
 		"version": version, "enabled": enabled, "daily_cap": daily, "kb_roots": roots,
-		"notify": os.Getenv("WARDEN_NTFY_URL") != "",
+		"notify": os.Getenv("WARDEN_NTFY_URL") != "", "fix_prs": srv.Fixer != nil,
 	})
 
 	mux := http.NewServeMux()
@@ -165,4 +175,31 @@ func envOr(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// fixerFromEnv builds the fix-PR opener (Homelab ADR 0011 amendment
+// 2026-12-23 (2)). nil (fixes stay in the bundle) unless WARDEN_FIX_ENABLED
+// is true and the repo and token file are set.
+func fixerFromEnv(logger *slog.Logger, j *journal.Journal, enabled bool, ceiling int64, link func(string) string) server.FixHandler {
+	if os.Getenv("WARDEN_FIX_ENABLED") != "true" {
+		return nil
+	}
+	repo, tokenFile := os.Getenv("WARDEN_FIX_REPO"), os.Getenv("WARDEN_FIX_TOKEN_FILE")
+	tok, err := os.ReadFile(tokenFile) // #nosec G304 -- operator-set path to the mounted Secret
+	if repo == "" || tokenFile == "" || err != nil || len(strings.TrimSpace(string(tok))) == 0 {
+		logger.Error("fix PRs off: WARDEN_FIX_REPO and a readable WARDEN_FIX_TOKEN_FILE are required")
+		return nil
+	}
+	capN, _ := strconv.Atoi(envOr("WARDEN_FIX_DAILY_CAP", "5"))
+	var folders []string
+	for _, f := range strings.Split(envOr("WARDEN_FIX_FOLDERS", "services/"), ",") {
+		if f = strings.TrimSpace(f); f != "" {
+			folders = append(folders, f)
+		}
+	}
+	return &fixer.Fixer{
+		GH: &gh.Client{Repo: repo, Token: strings.TrimSpace(string(tok))},
+		J:  j, Send: enabled, On: true, DailyCap: capN, Base: "main", Folders: folders,
+		RulesPath: envOr("WARDEN_FIX_RULES", "services/warden/fix-rules.yaml"), Link: link,
+	}
 }

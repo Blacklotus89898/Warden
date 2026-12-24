@@ -109,17 +109,17 @@ type Bundle struct {
 	Changes     []ChangeLine `json:"changes,omitempty"`
 	ChangesMore int          `json:"changes_more,omitempty"`
 	// Findings are the fixed-rule checks that matched, in rule order.
-	Findings     []Finding         `json:"findings,omitempty"`
-	FindingsMore int               `json:"findings_more,omitempty"`
-	Nodes        []NodeState       `json:"nodes,omitempty"`
-	Expr         string            `json:"expr,omitempty"`
-	Metric       []vm.Sample       `json:"metric,omitempty"`
-	Runbook      string            `json:"runbook,omitempty"`
-	KB           []kb.Hit          `json:"kb,omitempty"`
+	Findings     []Finding   `json:"findings,omitempty"`
+	FindingsMore int         `json:"findings_more,omitempty"`
+	Nodes        []NodeState `json:"nodes,omitempty"`
+	Expr         string      `json:"expr,omitempty"`
+	Metric       []vm.Sample `json:"metric,omitempty"`
+	Runbook      string      `json:"runbook,omitempty"`
+	KB           []kb.Hit    `json:"kb,omitempty"`
 	// Fixes are the fix rules that matched (built from the objects already
 	// read: no collector, no extra request).
-	Fixes []fix.Proposal `json:"fixes,omitempty"`
-	Errors       map[string]string `json:"errors,omitempty"` // collector → error
+	Fixes  []fix.Proposal    `json:"fixes,omitempty"`
+	Errors map[string]string `json:"errors,omitempty"` // collector → error
 }
 
 func (iv *Investigator) now() time.Time {

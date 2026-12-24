@@ -23,6 +23,7 @@ import (
 	"github.com/Blacklotus89898/Warden/internal/authjwt"
 	"github.com/Blacklotus89898/Warden/internal/console"
 	"github.com/Blacklotus89898/Warden/internal/creds"
+	"github.com/Blacklotus89898/Warden/internal/fix"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/journal"
 	"github.com/Blacklotus89898/Warden/internal/notify"
@@ -64,6 +65,15 @@ type Runner interface {
 	Run(ctx context.Context, id string, a alert.Alert) *investigate.Bundle
 }
 
+// FixHandler turns proposals into pull requests (fixer.Fixer implements it).
+type FixHandler interface {
+	Handle(ctx context.Context, id string, ps []fix.Proposal) []fix.Proposal
+	Poll(ctx context.Context)
+}
+
+// FixPollEvery is how often the outcomes of open fix PRs are checked.
+const FixPollEvery = 10 * time.Minute
+
 // Server wires intake, the worker and the read API.
 type Server struct {
 	J        *journal.Journal
@@ -94,6 +104,9 @@ type Server struct {
 	// UserHeader names the header the auth proxy sets to the signed-in user
 	// (authentik: X-Authentik-Username); used only when Auth is nil.
 	UserHeader string
+	// Fixer opens fix PRs for an investigation's proposals; nil = proposals
+	// stay in the bundle only.
+	Fixer FixHandler
 
 	queue chan job
 
@@ -144,6 +157,20 @@ func (s *Server) Start(ctx context.Context) {
 	s.groups = map[string]sent{}
 	if s.Summary.enabled() {
 		go s.summaryLoop(ctx)
+	}
+	if s.Fixer != nil {
+		go func() {
+			t := time.NewTicker(FixPollEvery)
+			defer t.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-t.C:
+					s.Fixer.Poll(ctx)
+				}
+			}
+		}()
 	}
 	go func() {
 		for {
@@ -221,6 +248,9 @@ func (s *Server) Accept(ctx context.Context, p alert.Payload) int {
 
 func (s *Server) investigate(ctx context.Context, jb job) {
 	b := s.Runner.Run(ctx, jb.id, jb.a)
+	if s.Fixer != nil && len(b.Fixes) > 0 {
+		b.Fixes = s.Fixer.Handle(ctx, jb.id, b.Fixes)
+	}
 	if _, err := s.J.Append(ctx, KindInvestigated, jb.id, b); err != nil && s.Log != nil {
 		s.Log.Error("journal bundle", "id", jb.id, "err", err)
 	}

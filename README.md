@@ -301,6 +301,13 @@ Flags: `-addr` (`:8080`) and `-db` (`data/warden.db`, the journal). The rest is 
 | `WARDEN_AUTH_ISSUER` | — | optional exact `iss` |
 | `WARDEN_USER_HEADER` | `X-Authentik-Username` | **development only**, used when no JWKS is set: the header is trusted as-is. Every console API call requires a user either way, so a missing gateway policy fails closed |
 | `WARDEN_MAP_HOSTS` | — | `label=namespace,…` for front-door hosts whose first label isn't a namespace or app name (`grafana=monitoring`). Used by both the map and front-door investigations |
+| `WARDEN_FIX_ENABLED` | `false` | `true` opens fix pull requests (below). Off, proposals still show on the evidence page; with `WARDEN_ENABLED=false` they are journalled only |
+| `WARDEN_FIX_REPO` | — | `owner/name` of the GitOps repo fix PRs go to (the only repo the GitHub client may reach) |
+| `WARDEN_FIX_TOKEN_FILE` | — | file holding a fine-grained token for that repo only: Contents and Pull requests read/write. Never logged |
+| `WARDEN_FIX_FOLDERS` | `services/` | comma list; a workload's manifest is searched in `<folder><namespace>/` only |
+| `WARDEN_FIX_RULES` | `services/warden/fix-rules.yaml` | the pre-approved rules file, read from `main` |
+| `WARDEN_FIX_DAILY_CAP` | `5` | fix PRs per UTC day; every skip is journalled |
+| `WARDEN_FIX_CEILING` | `2Gi` | highest memory limit `raise-memory` proposes when no rule sets a ceiling |
 
 ## Getting started
 
