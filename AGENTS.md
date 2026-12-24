@@ -22,6 +22,8 @@ go vet ./...
 go build ./...
 go test ./...                # includes boundary_test.go: never weaken it to make a change pass
 go run ./cmd/warden-demo     # every page on fake data at http://localhost:8080 (no cluster)
+bash charts/warden/tests/run.sh   # Helm chart: lint, kubeconform, guards, golden ClusterRole
+scripts/quickstart.sh up     # kind end-to-end (docker, kind, kubectl, helm); `down` removes it
 ```
 
 The real binary (`go build .`) only runs in-cluster. Use the demo to see a UI change. When a
@@ -43,7 +45,11 @@ client (GET on a fixed catalogue); `internal/gh` is the ONLY GitHub client; `int
 `internal/creds` reads the credentials inventory (names and dates, never values);
 `internal/authjwt` verifies the console user; `internal/server` handlers and limits;
 `internal/demo` + `cmd/warden-demo` are fake sources for local work, never used in production;
-`scripts/screenshots.sh` regenerates the README images from the demo.
+`scripts/screenshots.sh` regenerates the README images from the demo;
+`charts/warden` is the Helm chart (its ClusterRole is pinned by
+`tests/clusterrole.golden.yaml` and `TestChartRBACCoversCatalogue`: a new kube
+path needs a golden row, never a broader verb); `scripts/quickstart.sh` is the
+kind quickstart.
 
 ## Non-negotiables
 

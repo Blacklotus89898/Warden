@@ -366,7 +366,18 @@ job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The
 
 ## Getting started
 
-You need **Go 1.27** (see `go.mod`). Warden has one dependency (a pure-Go
+**Try it on a cluster in ten minutes:** `scripts/quickstart.sh up` makes a
+kind cluster with kube-prometheus-stack, installs Warden from
+`charts/warden`, breaks a demo app and opens Warden's investigation of it
+([docs/quickstart.md](docs/quickstart.md)). To install on your own cluster:
+
+```bash
+helm install warden oci://ghcr.io/blacklotus89898/charts/warden -n warden --create-namespace
+```
+
+Values, auth modes and the RBAC it grants: [charts/warden/README.md](charts/warden/README.md).
+
+**Work on Warden's code:** you need **Go 1.27** (see `go.mod`). Warden has one dependency (a pure-Go
 SQLite driver) and no cgo.
 
 ```bash
@@ -429,6 +440,8 @@ internal/authjwt       verifies authentik's X-Authentik-Jwt against the provider
 internal/server        HTTP handlers, grouping, rate limits, console guards
 internal/demo          fake sources for cmd/warden-demo (not used by the real binary)
 scripts/screenshots.sh regenerates docs/images from the demo
+scripts/quickstart.sh  kind + kube-prometheus-stack + Warden + a broken demo app (scripts/quickstart/)
+charts/warden          the Helm chart; tests/run.sh lints it and pins its read-only ClusterRole
 contrib/k9s            k9s plugin + warden-k9s client script (not part of the binary)
 ```
 
