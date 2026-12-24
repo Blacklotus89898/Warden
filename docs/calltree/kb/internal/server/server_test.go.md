@@ -20,6 +20,7 @@ Warden · `internal/server/server_test.go:43` · go
 
 ## clock.now
 Warden · `internal/server/server_test.go:54` · go
+- Tests: `setupClock` (registers) (internal/server/server_test.go:67)
 - Libraries: sync
 
 ## clock.add
@@ -35,6 +36,7 @@ Warden · `internal/server/server_test.go:57` · go
 ## setupClock
 Warden · `internal/server/server_test.go:67` · go
 - Calls: `setupWith`
+- Registers: `clock.now`
 - Tests: `TestDailyCap` (internal/server/server_test.go:157), `TestEachFiringIsInvestigatedOnce` (internal/server/server_test.go:117), `TestSameNamespaceIsGrouped` (internal/server/server_test.go:177), `TestStormIsOneNotice` (internal/server/server_test.go:192), `consoleServer` (internal/server/console_test.go:22)
 - Libraries: testing, time
 

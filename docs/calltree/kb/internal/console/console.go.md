@@ -34,6 +34,7 @@ Warden · `internal/console/console.go:117` · go
 Warden · `internal/console/console.go:235` · go
 - Called by: `Console.Timeline` (internal/console/console.go:117)
 - Calls: `clean`, `levelFor`
+- Registers: `ts` (internal/console/console_test.go:61)
 - Guessed: `Journal.List`? (internal/journal/journal.go:101)
 - Libraries: encoding, time
 

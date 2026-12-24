@@ -16,6 +16,7 @@ Warden · `internal/services/services_test.go:50` · go
 
 ## s
 Warden · `internal/services/services_test.go:61` · go
+- Called by: `Builder.Build` (registers) (internal/services/services.go:160)
 - Tests: `TestBuild` (internal/services/services_test.go:88)
 
 ## TestMonitorNamespace

@@ -21,6 +21,7 @@ Warden · `internal/console/console_test.go:57` · go
 
 ## ts
 Warden · `internal/console/console_test.go:61` · go
+- Called by: `Console.journalEntries` (registers) (internal/console/console.go:235)
 - Tests: `TestTimeline` (internal/console/console_test.go:86)
 - Libraries: time
 
