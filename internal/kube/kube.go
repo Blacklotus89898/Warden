@@ -243,6 +243,7 @@ type Application struct {
 		History []struct {
 			ID         int       `json:"id"`
 			Revision   string    `json:"revision"`
+			Revisions  []string  `json:"revisions"` // multi-source apps
 			DeployedAt time.Time `json:"deployedAt"`
 		} `json:"history"`
 	} `json:"status"`
@@ -297,6 +298,9 @@ type Condition struct {
 	Reason             string    `json:"reason"`
 	Message            string    `json:"message"`
 	LastTransitionTime time.Time `json:"lastTransitionTime"`
+	// LastUpdateTime moves when a Deployment's rollout progresses, also when
+	// a rollback reuses an old ReplicaSet.
+	LastUpdateTime time.Time `json:"lastUpdateTime"`
 }
 
 // ReplicaSet is the fields the change timeline needs.

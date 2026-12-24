@@ -39,7 +39,7 @@ const day = 24 * time.Hour
 func TestRolloutShowsImageChange(t *testing.T) {
 	rs := decode[kube.ReplicaSet](t, rsJSON("petal-b", "petal", "7", "ghcr.io/x/petal:1.5", time.Hour)+","+
 		rsJSON("petal-a", "petal", "6", "ghcr.io/x/petal:1.4", 3*day))
-	got := rollouts(rs, now.Add(-day))
+	got := rollouts(rs, nil, now.Add(-day))
 	want := "Deployment petal rolled out revision 7: petal ghcr.io/x/petal:1.4 → ghcr.io/x/petal:1.5"
 	if len(got) != 1 || got[0].Text != want || !got[0].At.Equal(now.Add(-time.Hour)) || got[0].Kind != "rollout" {
 		t.Fatalf("got %+v", got)
@@ -49,14 +49,14 @@ func TestRolloutShowsImageChange(t *testing.T) {
 func TestRolloutSkipsBareAndUnannotated(t *testing.T) {
 	rs := decode[kube.ReplicaSet](t, rsJSON("bare", "", "3", "a:1", time.Hour)+","+
 		rsJSON("noann", "petal", "", "a:1", time.Hour))
-	if got := rollouts(rs, now.Add(-day)); len(got) != 0 {
+	if got := rollouts(rs, nil, now.Add(-day)); len(got) != 0 {
 		t.Fatalf("got %+v", got)
 	}
 }
 
 func TestRolloutFirstRevision(t *testing.T) {
 	rs := decode[kube.ReplicaSet](t, rsJSON("petal-a", "petal", "1", "ghcr.io/x/petal:1.0", time.Hour))
-	got := rollouts(rs, now.Add(-day))
+	got := rollouts(rs, nil, now.Add(-day))
 	if len(got) != 1 || got[0].Text != "Deployment petal rolled out revision 1 (first revision listed): petal ghcr.io/x/petal:1.0" {
 		t.Fatalf("got %+v", got)
 	}
@@ -65,7 +65,7 @@ func TestRolloutFirstRevision(t *testing.T) {
 func TestRolloutNoImageChange(t *testing.T) {
 	rs := decode[kube.ReplicaSet](t, rsJSON("petal-b", "petal", "7", "a:1", time.Hour)+","+
 		rsJSON("petal-a", "petal", "6", "a:1", 2*day))
-	got := rollouts(rs, now.Add(-day))
+	got := rollouts(rs, nil, now.Add(-day))
 	if len(got) != 1 || got[0].Text != "Deployment petal rolled out revision 7 (no image change)" {
 		t.Fatalf("got %+v", got)
 	}
@@ -126,7 +126,7 @@ func TestNewestFirstCaps(t *testing.T) {
 		}
 		parts = append(parts, rsJSON(fmt.Sprintf("d%02d-x", i), fmt.Sprintf("d%02d", i), "1", "a:1", age-time.Minute))
 	}
-	got, more := newestFirst(rollouts(decode[kube.ReplicaSet](t, strings.Join(parts, ",")), now.Add(-day)), 10)
+	got, more := newestFirst(rollouts(decode[kube.ReplicaSet](t, strings.Join(parts, ",")), nil, now.Add(-day)), 10)
 	if len(got) != 10 || more != 2 || !strings.HasPrefix(got[0].Text, "Deployment d00 ") {
 		t.Fatalf("len %d more %d first %+v", len(got), more, got[0])
 	}
@@ -134,5 +134,49 @@ func TestNewestFirstCaps(t *testing.T) {
 		if got[i].At.After(got[i-1].At) {
 			t.Fatal("not newest first")
 		}
+	}
+}
+
+func progressed(rs string, age time.Duration) string {
+	return `{"metadata":{"name":"petal"},"spec":{"replicas":1},"status":{"availableReplicas":1,"conditions":[
+	 {"type":"Progressing","status":"True","reason":"NewReplicaSetAvailable",
+	  "message":"ReplicaSet \"` + rs + `\" has successfully progressed.","lastUpdateTime":"` + ts(age) + `"}]}}`
+}
+
+// A rollback (kubectl rollout undo, or git back to an earlier image) reuses
+// the old ReplicaSet: its revision goes up but its creation time is old.
+func TestRolloutRollbackReusesReplicaSet(t *testing.T) {
+	rs := decode[kube.ReplicaSet](t, rsJSON("petal-a", "petal", "5", "ghcr.io/x/petal:1.4", 3*day)+","+
+		rsJSON("petal-b", "petal", "4", "ghcr.io/x/petal:1.5", 2*day))
+	got := rollouts(rs, decode[kube.Deployment](t, progressed("petal-a", time.Hour)), now.Add(-day))
+	want := "Deployment petal rolled out revision 5 (reused ReplicaSet petal-a): petal ghcr.io/x/petal:1.5 → ghcr.io/x/petal:1.4"
+	if len(got) != 1 || got[0].Text != want || !got[0].At.Equal(now.Add(-time.Hour)) {
+		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestRolloutRollbackNeedsRecentProgressOnThatReplicaSet(t *testing.T) {
+	rs := decode[kube.ReplicaSet](t, rsJSON("petal-a", "petal", "5", "a:1.4", 3*day)+","+rsJSON("petal-b", "petal", "4", "a:1.5", 2*day))
+	for name, dep := range map[string]string{
+		"old progress":   progressed("petal-a", 2*day),
+		"other replicas": progressed("petal-b", time.Hour),
+	} {
+		if got := rollouts(rs, decode[kube.Deployment](t, dep), now.Add(-day)); len(got) != 0 {
+			t.Errorf("%s: got %+v", name, got)
+		}
+	}
+	// A new ReplicaSet in the window is the ordinary rollout line, once.
+	fresh := decode[kube.ReplicaSet](t, rsJSON("petal-c", "petal", "6", "a:1.6", time.Hour)+","+rsJSON("petal-a", "petal", "5", "a:1.4", 3*day))
+	if got := rollouts(fresh, decode[kube.Deployment](t, progressed("petal-c", 30*time.Minute)), now.Add(-day)); len(got) != 1 {
+		t.Errorf("fresh rollout: got %+v", got)
+	}
+}
+
+func TestSyncsMultiSource(t *testing.T) {
+	a := decode[kube.Application](t, appJSON("petal", "petal",
+		`{"revisions":["abcdef123456","0123456789ab"],"deployedAt":"`+ts(time.Hour)+`"}`, ""))
+	got := syncs(a, "petal", now.Add(-day))
+	if len(got) != 1 || got[0].Text != "Argo CD synced petal to abcdef1, 0123456" {
+		t.Fatalf("got %+v", got)
 	}
 }

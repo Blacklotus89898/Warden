@@ -116,3 +116,17 @@ func TestFindingsOrderAndCap(t *testing.T) {
 		t.Fatalf("order %v", o)
 	}
 }
+
+func TestDeploymentsListedOncePerInvestigation(t *testing.T) {
+	iv, k, _ := harness()
+	iv.Run(context.Background(), "inv_once", crashAlert())
+	n := 0
+	for _, p := range k.got {
+		if strings.HasPrefix(p, "/apis/apps/v1/namespaces/petal/deployments?") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("deployments listed %d times, want once (changes shares it with checks)", n)
+	}
+}
