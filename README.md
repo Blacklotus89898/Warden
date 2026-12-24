@@ -354,6 +354,7 @@ job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The
 | `WARDEN_AUTH_AUDIENCE` | — | **required with a JWKS URL**: the provider's client ID, which must be in `aud`. Without it the console refuses every sign-in (a token minted for another authentik app would otherwise pass); the rest of Warden runs |
 | `WARDEN_AUTH_ISSUER` | — | optional exact `iss` |
 | `WARDEN_USER_HEADER` | `X-Authentik-Username` | **development only**, used when no JWKS is set: the header is trusted as-is. Every console API call requires a user either way, so a missing gateway policy fails closed |
+| `WARDEN_LOCAL_USER` | empty | Single-user mode: every console request is this user and the user header is ignored. Only behind `kubectl port-forward` (the Helm chart refuses an Ingress with it); refused together with `WARDEN_AUTH_JWKS_URL` |
 | `WARDEN_MAP_HOSTS` | — | `label=namespace,…` for front-door hosts whose first label isn't a namespace or app name (`grafana=monitoring`). Used by both the map and front-door investigations |
 | `WARDEN_FIX_ENABLED` | `false` | `true` opens fix pull requests (below). Off, proposals still show on the evidence page; with `WARDEN_ENABLED=false` they are journalled only |
 | `WARDEN_FIX_REPO` | — | `owner/name` of the GitOps repo fix PRs go to (the only repo the GitHub client may reach) |
