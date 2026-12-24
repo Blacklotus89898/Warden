@@ -31,10 +31,10 @@ func run(args []string, out io.Writer) int {
 		return 2
 	}
 	if *rulesFile == "" || *path == "" || *baseFile == "" || *headFile == "" {
-		fmt.Fprintln(out, "usage: warden-fixcheck -rules <file> -path <repo path> -base <file> -head <file>")
+		_, _ = fmt.Fprintln(out, "usage: warden-fixcheck -rules <file> -path <repo path> -base <file> -head <file>")
 		return 2
 	}
-	refuse := func(err error) int { fmt.Fprintf(out, "refused: %v\n", err); return 1 }
+	refuse := func(err error) int { _, _ = fmt.Fprintf(out, "refused: %v\n", err); return 1 }
 	read := func(name string) ([]byte, error) { return os.ReadFile(name) } // #nosec G304 -- paths from the workflow
 	rb, err := read(*rulesFile)
 	if err != nil {
@@ -59,6 +59,6 @@ func run(args []string, out io.Writer) int {
 	if err != nil {
 		return refuse(err)
 	}
-	fmt.Fprintf(out, "ok: %s %s/%s %s → %s\n", p.Kind, p.Namespace, p.Workload, p.Old, p.New)
+	_, _ = fmt.Fprintf(out, "ok: %s %s/%s %s → %s\n", p.Kind, p.Namespace, p.Workload, p.Old, p.New)
 	return 0
 }

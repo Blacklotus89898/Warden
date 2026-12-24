@@ -185,7 +185,7 @@ func fixerFromEnv(logger *slog.Logger, j *journal.Journal, enabled bool, ceiling
 		return nil
 	}
 	repo, tokenFile := os.Getenv("WARDEN_FIX_REPO"), os.Getenv("WARDEN_FIX_TOKEN_FILE")
-	tok, err := os.ReadFile(tokenFile) // #nosec G304 -- operator-set path to the mounted Secret
+	tok, err := os.ReadFile(tokenFile) // #nosec G304 G703 -- operator-set path to the mounted Secret
 	if repo == "" || tokenFile == "" || err != nil || len(strings.TrimSpace(string(tok))) == 0 {
 		logger.Error("fix PRs off: WARDEN_FIX_REPO and a readable WARDEN_FIX_TOKEN_FILE are required")
 		return nil
