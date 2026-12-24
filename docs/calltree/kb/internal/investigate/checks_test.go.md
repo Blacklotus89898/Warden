@@ -47,3 +47,9 @@ Warden · `internal/investigate/checks_test.go:90` · go
 Warden · `internal/investigate/checks_test.go:103` · go
 - Calls: `objects`, `ordered` (internal/investigate/checks.go:129)
 - Libraries: fmt, testing
+
+## TestDeploymentsListedOncePerInvestigation
+Warden · `internal/investigate/checks_test.go:120` · go
+- Calls: `crashAlert` (internal/investigate/investigate_test.go:116), `harness` (internal/investigate/investigate_test.go:97)
+- Ambiguous: `internal/investigate/investigate.go::Investigator.Run`??, `internal/server/server_test.go::fakeRunner.Run`??
+- Libraries: context, strings, testing

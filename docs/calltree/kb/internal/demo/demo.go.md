@@ -20,7 +20,7 @@ Warden · `internal/demo/demo.go:70` · go
 
 ## Source.GetJSON
 Warden · `internal/demo/demo.go:83` · go
-- Called by: `Builder.Build`?? (internal/services/services.go:160), `Builder.Build`?? (internal/statusmap/statusmap.go:177), `Console.Blast`?? (internal/console/console.go:423), `Console.Timeline`?? (internal/console/console.go:117), `Investigator.applications`?? (internal/investigate/investigate.go:389), `Investigator.changes`?? (internal/investigate/changes.go:179), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:352), `Investigator.nodes`?? (internal/investigate/investigate.go:429), `Investigator.pods`?? (internal/investigate/investigate.go:212)
+- Called by: `Builder.Build`?? (internal/services/services.go:160), `Builder.Build`?? (internal/statusmap/statusmap.go:177), `Console.Blast`?? (internal/console/console.go:423), `Console.Timeline`?? (internal/console/console.go:117), `Investigator.applications`?? (internal/investigate/investigate.go:389), `Investigator.changes`?? (internal/investigate/changes.go:251), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:352), `Investigator.nodes`?? (internal/investigate/investigate.go:429), `Investigator.pods`?? (internal/investigate/investigate.go:212)
 - Calls: `Source.object`
 - Libraries: encoding
 

@@ -42,7 +42,7 @@ Warden · `internal/investigate/checks.go:105` · go
 ## checkJobs
 Warden · `internal/investigate/checks.go:117` · go
 - Called by: `Investigator.checks` (internal/investigate/checks.go:148)
-- Calls: `failed` (internal/investigate/changes.go:154), `finding`
+- Calls: `failed` (internal/investigate/changes.go:220), `finding`
 - Tests: `TestJobFailed` (internal/investigate/checks_test.go:80)
 
 ## ordered

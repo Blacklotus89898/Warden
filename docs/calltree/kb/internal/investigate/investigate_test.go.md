@@ -21,11 +21,11 @@ Warden · `internal/investigate/investigate_test.go:49` · go
 
 ## harness
 Warden · `internal/investigate/investigate_test.go:97` · go
-- Tests: `TestBundleFromACrashLoop` (internal/investigate/investigate_test.go:124), `TestChecksOneListFailsOthersStillRun` (internal/investigate/checks_test.go:90), `TestClusterWideAlertSkipsNamespaceCollectors` (internal/investigate/investigate_test.go:202), `TestCollectorFailureIsRecordedNotFatal` (internal/investigate/investigate_test.go:190), `TestFrontDoorAlertResolvesToItsNamespace` (internal/investigate/investigate_test.go:219), `TestUnknownDoorSaysSo` (internal/investigate/investigate_test.go:247)
+- Tests: `TestBundleFromACrashLoop` (internal/investigate/investigate_test.go:124), `TestChecksOneListFailsOthersStillRun` (internal/investigate/checks_test.go:90), `TestClusterWideAlertSkipsNamespaceCollectors` (internal/investigate/investigate_test.go:202), `TestCollectorFailureIsRecordedNotFatal` (internal/investigate/investigate_test.go:190), `TestDeploymentsListedOncePerInvestigation` (internal/investigate/checks_test.go:120), `TestFrontDoorAlertResolvesToItsNamespace` (internal/investigate/investigate_test.go:219), `TestUnknownDoorSaysSo` (internal/investigate/investigate_test.go:247)
 
 ## crashAlert
 Warden · `internal/investigate/investigate_test.go:116` · go
-- Tests: `TestBundleFromACrashLoop` (internal/investigate/investigate_test.go:124), `TestChecksOneListFailsOthersStillRun` (internal/investigate/checks_test.go:90), `TestCollectorFailureIsRecordedNotFatal` (internal/investigate/investigate_test.go:190)
+- Tests: `TestBundleFromACrashLoop` (internal/investigate/investigate_test.go:124), `TestChecksOneListFailsOthersStillRun` (internal/investigate/checks_test.go:90), `TestCollectorFailureIsRecordedNotFatal` (internal/investigate/investigate_test.go:190), `TestDeploymentsListedOncePerInvestigation` (internal/investigate/checks_test.go:120)
 - Libraries: net
 
 ## TestBundleFromACrashLoop
