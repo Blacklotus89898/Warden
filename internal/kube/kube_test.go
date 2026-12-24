@@ -2,6 +2,7 @@ package kube
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -93,5 +94,30 @@ func TestGetJSONDecodeError(t *testing.T) {
 	var out List[Node]
 	if err := c.GetJSON(context.Background(), "/api/v1/nodes", nil, &out); err == nil {
 		t.Error("a body that is not JSON must be an error")
+	}
+}
+
+// Pod templates carry env values, and last-applied annotations carry a copy:
+// Warden's types must never decode them (ADR 0011 amendment 2026-12-23).
+func TestDeploymentDecodesNoEnv(t *testing.T) {
+	raw := `{"metadata":{"name":"petal","creationTimestamp":"2026-10-27T14:00:00Z",
+	  "annotations":{"deployment.kubernetes.io/revision":"7",
+	    "kubectl.kubernetes.io/last-applied-configuration":"{\"env\":[{\"name\":\"PASSWORD\",\"value\":\"hunter2-deploy\"}]}"}},
+	 "spec":{"replicas":2,"template":{"spec":{"containers":[{"name":"petal","image":"ghcr.io/x/petal:1.5",
+	   "env":[{"name":"PASSWORD","value":"hunter2-deploy"}]}]}}},
+	 "status":{"availableReplicas":0}}`
+	for _, v := range []any{&Deployment{}, &ReplicaSet{}, &StatefulSet{}} {
+		if err := json.Unmarshal([]byte(raw), v); err != nil {
+			t.Fatal(err)
+		}
+		out, _ := json.Marshal(v)
+		if strings.Contains(string(out), "hunter2-deploy") {
+			t.Errorf("%T kept an env value: %s", v, out)
+		}
+	}
+	var rs ReplicaSet
+	_ = json.Unmarshal([]byte(raw), &rs)
+	if rs.Metadata.Annotations.Revision() != "7" || rs.Spec.Template.Spec.Containers[0].Image != "ghcr.io/x/petal:1.5" {
+		t.Errorf("lost the fields Warden needs: %+v", rs)
 	}
 }

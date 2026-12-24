@@ -30,6 +30,10 @@ var Catalogue = []*regexp.Regexp{
 	regexp.MustCompile(`^/api/v1/namespaces/` + name + `/events$`),
 	regexp.MustCompile(`^/api/v1/nodes$`),
 	regexp.MustCompile(`^/apis/argoproj\.io/v1alpha1/namespaces/argocd/applications$`),
+	// ADR 0011 amendment 2026-12-23: change timeline and rule checks.
+	regexp.MustCompile(`^/api/v1/namespaces/` + name + `/(services|endpoints|persistentvolumeclaims)$`),
+	regexp.MustCompile(`^/apis/apps/v1/namespaces/` + name + `/(deployments|replicasets|statefulsets)$`),
+	regexp.MustCompile(`^/apis/batch/v1/namespaces/` + name + `/jobs$`),
 }
 
 // ErrNotInCatalogue refuses any path outside Catalogue.
@@ -245,6 +249,127 @@ type Application struct {
 }
 
 // List wraps the items of a list response.
+// Revision keeps only the deployment.kubernetes.io/revision annotation and
+// drops every other one while decoding: last-applied annotations carry a copy
+// of the pod template's env values (ADR 0011 amendment 2026-12-23).
+type Revision string
+
+// Revision returns the kept revision ("" when absent).
+func (r Revision) Revision() string { return string(r) }
+
+// UnmarshalJSON reads an annotations object and keeps the revision only.
+func (r *Revision) UnmarshalJSON(b []byte) error {
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(b, &m); err != nil {
+		return err
+	}
+	*r = ""
+	if v, ok := m["deployment.kubernetes.io/revision"]; ok {
+		var s string
+		if err := json.Unmarshal(v, &s); err == nil {
+			*r = Revision(s)
+		}
+	}
+	return nil
+}
+
+// Meta is the object metadata Warden uses. No labels, no other annotations.
+type Meta struct {
+	Name              string    `json:"name"`
+	CreationTimestamp time.Time `json:"creationTimestamp"`
+	Annotations       Revision  `json:"annotations"`
+	OwnerReferences   []struct {
+		Kind string `json:"kind"`
+		Name string `json:"name"`
+	} `json:"ownerReferences"`
+}
+
+// Container is a pod-template container: name and image only, never env.
+type Container struct {
+	Name  string `json:"name"`
+	Image string `json:"image"`
+}
+
+// Condition is a status condition.
+type Condition struct {
+	Type               string    `json:"type"`
+	Status             string    `json:"status"`
+	Reason             string    `json:"reason"`
+	Message            string    `json:"message"`
+	LastTransitionTime time.Time `json:"lastTransitionTime"`
+}
+
+// ReplicaSet is the fields the change timeline needs.
+type ReplicaSet struct {
+	Metadata Meta `json:"metadata"`
+	Spec     struct {
+		Template struct {
+			Spec struct {
+				Containers []Container `json:"containers"`
+			} `json:"spec"`
+		} `json:"template"`
+	} `json:"spec"`
+}
+
+// Deployment is the fields the checks need.
+type Deployment struct {
+	Metadata Meta `json:"metadata"`
+	Spec     struct {
+		Replicas *int32 `json:"replicas"`
+	} `json:"spec"`
+	Status struct {
+		AvailableReplicas int32       `json:"availableReplicas"`
+		Conditions        []Condition `json:"conditions"`
+	} `json:"status"`
+}
+
+// StatefulSet is the fields the checks need.
+type StatefulSet struct {
+	Metadata Meta `json:"metadata"`
+	Spec     struct {
+		Replicas *int32 `json:"replicas"`
+	} `json:"spec"`
+	Status struct {
+		ReadyReplicas int32 `json:"readyReplicas"`
+	} `json:"status"`
+}
+
+// Service is the fields the endpoints check needs.
+type Service struct {
+	Metadata Meta `json:"metadata"`
+	Spec     struct {
+		Selector map[string]string `json:"selector"`
+		Type     string            `json:"type"`
+	} `json:"spec"`
+}
+
+// Endpoints is the ready addresses of a Service.
+type Endpoints struct {
+	Metadata Meta `json:"metadata"`
+	Subsets  []struct {
+		Addresses []struct {
+			IP string `json:"ip"`
+		} `json:"addresses"`
+	} `json:"subsets"`
+}
+
+// PVC is a PersistentVolumeClaim's phase.
+type PVC struct {
+	Metadata Meta `json:"metadata"`
+	Status   struct {
+		Phase string `json:"phase"`
+	} `json:"status"`
+}
+
+// Job is the fields the timeline and checks need.
+type Job struct {
+	Metadata Meta `json:"metadata"`
+	Status   struct {
+		StartTime  *time.Time  `json:"startTime"`
+		Conditions []Condition `json:"conditions"`
+	} `json:"status"`
+}
+
 type List[T any] struct {
 	Items []T `json:"items"`
 }

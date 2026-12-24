@@ -24,6 +24,14 @@ func TestKubeCatalogueIsReadOnlyAndClosed(t *testing.T) {
 		"/api/v1/namespaces/tulip/events",
 		"/api/v1/nodes",
 		"/apis/argoproj.io/v1alpha1/namespaces/argocd/applications",
+		// ADR 0011 amendment 2026-12-23: change timeline and rule checks.
+		"/api/v1/namespaces/petal/services",
+		"/api/v1/namespaces/petal/endpoints",
+		"/api/v1/namespaces/petal/persistentvolumeclaims",
+		"/apis/apps/v1/namespaces/petal/deployments",
+		"/apis/apps/v1/namespaces/petal/replicasets",
+		"/apis/apps/v1/namespaces/petal/statefulsets",
+		"/apis/batch/v1/namespaces/petal/jobs",
 	}
 	for _, p := range allowed {
 		if !kube.Allowed(p) {
@@ -45,6 +53,14 @@ func TestKubeCatalogueIsReadOnlyAndClosed(t *testing.T) {
 		"/apis/bitnami.com/v1alpha1/sealedsecrets",
 		"/api/v1/namespaces/../secrets",
 		"/api/v1/namespaces/petal/pods/../secrets/x/log",
+		"/apis/apps/v1/namespaces/petal/deployments/x",
+		"/apis/apps/v1/namespaces/petal/deployments/x/scale",
+		"/api/v1/namespaces/petal/services/x/proxy",
+		"/apis/apps/v1/namespaces/petal/replicasets/x/status",
+		"/apis/apps/v1/deployments",
+		"/api/v1/persistentvolumes",
+		"/apis/batch/v1/namespaces/petal/cronjobs",
+		"/api/v1/namespaces/petal/endpoints/x",
 	}
 	for _, p := range refused {
 		if kube.Allowed(p) {
