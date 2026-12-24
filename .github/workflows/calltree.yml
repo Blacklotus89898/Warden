@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Blacklotus89898/CallTree@6585b1212c98c4cb9782e31d17709660c594615c # v1.3.0
+      - uses: Blacklotus89898/CallTree@f495bbec99d74ef9b64cacd3f3c2b0debf185176 # v1.4.0
         with:
           commit: ${{ github.event_name == 'push' }}
           kb: "true"
