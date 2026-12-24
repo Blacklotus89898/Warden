@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Blacklotus89898/Warden/internal/gh"
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/kube"
 	"github.com/Blacklotus89898/Warden/internal/kuma"
@@ -129,6 +130,54 @@ func TestKumaReadsOnlyThePublicStatusPage(t *testing.T) {
 	for _, p := range evil.Paths() {
 		if p == "/metrics" || !strings.HasPrefix(p, "/api/status-page/") || strings.Contains(p, "/../") {
 			t.Errorf("slug escaped: %s", p)
+		}
+	}
+}
+
+// Homelab ADR 0011 amendment 2026-12-23 (2): fix proposals. The GitHub client
+// reaches one repo through REST only: read the tree, files and a branch,
+// create a branch, commit one file, open a PR, label, comment, read a PR.
+// Never merge, GraphQL, settings, deletes or another repo.
+func TestGitHubCatalogueIsClosed(t *testing.T) {
+	const r = "Blacklotus89898/Homelab"
+	allowed := [][2]string{
+		{"GET", "/repos/" + r + "/git/trees/main"},
+		{"GET", "/repos/" + r + "/contents/services/linkding/deployment.yaml"},
+		{"GET", "/repos/" + r + "/git/ref/heads/main"},
+		{"POST", "/repos/" + r + "/git/refs"},
+		{"PUT", "/repos/" + r + "/contents/services/linkding/deployment.yaml"},
+		{"POST", "/repos/" + r + "/pulls"},
+		{"POST", "/repos/" + r + "/issues/12/labels"},
+		{"POST", "/repos/" + r + "/issues/12/comments"},
+		{"GET", "/repos/" + r + "/pulls/12"},
+	}
+	for _, a := range allowed {
+		if !gh.Allowed(a[0], a[1], r) {
+			t.Errorf("catalogue must allow %s %s", a[0], a[1])
+		}
+	}
+	refused := [][2]string{
+		{"PUT", "/repos/" + r + "/pulls/12/merge"},
+		{"POST", "/graphql"},
+		{"PATCH", "/repos/" + r},
+		{"DELETE", "/repos/" + r + "/git/refs/heads/main"},
+		{"PATCH", "/repos/" + r + "/git/refs/heads/main"},
+		{"DELETE", "/repos/" + r + "/contents/services/linkding/deployment.yaml"},
+		{"PUT", "/repos/" + r + "/branches/main/protection"},
+		{"PATCH", "/repos/" + r + "/pulls/12"},
+		{"POST", "/repos/" + r + "/pulls/12/reviews"},
+		{"PUT", "/repos/" + r + "/collaborators/someone"},
+		{"POST", "/repos/" + r + "/actions/workflows/x/dispatches"},
+		{"GET", "/repos/Blacklotus89898/Warden/contents/README.md"},
+		{"POST", "/repos/Blacklotus89898/Warden/pulls"},
+		{"GET", "/user"},
+		{"GET", "/repos/" + r + "/contents/../../user"},
+		{"GET", "/repos/" + r + "/contents/a%2F..%2Fb"},
+		{"GET", "/repos/" + r + "/pulls/12x"},
+	}
+	for _, a := range refused {
+		if gh.Allowed(a[0], a[1], r) {
+			t.Errorf("catalogue must refuse %s %s", a[0], a[1])
 		}
 	}
 }
