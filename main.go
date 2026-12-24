@@ -43,8 +43,18 @@ var version = "dev"
 func main() {
 	addr := flag.String("addr", ":8080", "listen address")
 	dbPath := flag.String("db", "data/warden.db", "journal database path")
+	snapshot := flag.String("snapshot", "", "write a checked copy of -db to this new file and exit (nightly backup; opens -db read-only)")
 	flag.Parse()
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	if *snapshot != "" {
+		n, err := journal.SnapshotFile(context.Background(), *dbPath, *snapshot)
+		if err != nil {
+			logger.Error("snapshot", "err", err)
+			os.Exit(1)
+		}
+		logger.Info("snapshot written", "from", *dbPath, "to", *snapshot, "events", n)
+		return
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
