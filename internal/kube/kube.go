@@ -154,6 +154,11 @@ type Pod struct {
 		Namespace         string            `json:"namespace"`
 		Labels            map[string]string `json:"labels"`
 		CreationTimestamp time.Time         `json:"creationTimestamp"`
+		// OwnerReferences finds the Deployment or StatefulSet a fix targets.
+		OwnerReferences []struct {
+			Kind string `json:"kind"`
+			Name string `json:"name"`
+		} `json:"ownerReferences"`
 	} `json:"metadata"`
 	Spec struct {
 		NodeName string `json:"nodeName"`
