@@ -225,7 +225,8 @@ func (s *Source) pod(a App, i int) any {
 	return map[string]any{
 		"metadata": map[string]any{"name": name, "namespace": a.Namespace, "creationTimestamp": created,
 			"labels": map[string]any{"app": a.Name}},
-		"spec": map[string]any{"nodeName": nodeFor(a.Namespace, i)},
+		"spec": map[string]any{"nodeName": nodeFor(a.Namespace, i), "containers": []any{map[string]any{"name": a.Name,
+			"resources": map[string]any{"limits": map[string]any{"memory": "256Mi"}, "requests": map[string]any{"memory": "128Mi"}}}}},
 		"status": map[string]any{"phase": phase, "containerStatuses": []any{cs},
 			"conditions": []any{map[string]any{"type": "Ready", "status": ready(a.Name != "linkding")}}},
 	}
