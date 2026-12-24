@@ -6,7 +6,7 @@ generated_by: calltree
 ## consoleServer
 Warden · `internal/server/console_test.go:25` · go
 - Calls: `setupClock` (internal/server/server_test.go:68)
-- Guessed: `Server.Routes`? (internal/server/server.go:399)
+- Guessed: `Server.Routes`? (internal/server/server.go:403)
 - Tests: `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:192), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:47), `TestDiagnosis` (internal/server/console_test.go:115), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:244), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:107), `TestOperatorInvestigation` (internal/server/console_test.go:69), `credServer` (internal/server/creds_test.go:13)
 - Libraries: net, testing
 
@@ -39,13 +39,13 @@ Warden · `internal/server/console_test.go:115` · go
 ## TestPushLinksToTheConsole
 Warden · `internal/server/console_test.go:166` · go
 - Calls: `setup` (internal/server/server_test.go:75)
-- Guessed: `Server.InvestigationURL`? (internal/server/server.go:364)
+- Guessed: `Server.InvestigationURL`? (internal/server/server.go:368)
 - Libraries: testing
 
 ## TestConsoleOffWithoutBuilder
 Warden · `internal/server/console_test.go:177` · go
 - Calls: `setup` (internal/server/server_test.go:75)
-- Guessed: `Server.Routes`? (internal/server/server.go:399)
+- Guessed: `Server.Routes`? (internal/server/server.go:403)
 - Libraries: net, testing
 
 ## TestConsoleUserComesFromVerifiedJWT

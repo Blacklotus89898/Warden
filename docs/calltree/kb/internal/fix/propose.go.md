@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## Propose
 Warden · `internal/fix/propose.go:29` · go
-- Called by: `Investigator.fixes` (internal/investigate/investigate.go:506)
+- Called by: `Investigator.fixes` (internal/investigate/investigate.go:530)
 - Calls: `failReason`, `podFailing`, `raiseMemory`, `revertImage`
 - Ambiguous: `internal/alert/alert.go::Alert.Key`??, `internal/fix/fix.go::Proposal.Key`??
 - Tests: `TestProposeRaiseMemorySkips` (internal/fix/propose_test.go:62), `TestProposeRaiseMemoryStatefulSet` (internal/fix/propose_test.go:55), `TestProposeRaiseMemory` (internal/fix/propose_test.go:41), `TestProposeRevertImageSkips` (internal/fix/propose_test.go:115), `TestProposeRevertImage` (internal/fix/propose_test.go:92)
@@ -31,7 +31,7 @@ Warden · `internal/fix/propose.go:136` · go
 - Called by: `Propose` (internal/fix/propose.go:29)
 - Calls: `changed`
 - Registers: `diff` (internal/fix/check.go:91)
-- Guessed: `Revision.Revision`? (internal/kube/kube.go:275)
+- Guessed: `Revision.Revision`? (internal/kube/kube.go:281)
 - Libraries: fmt, strconv, time
 
 ## changed

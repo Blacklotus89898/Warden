@@ -10,6 +10,7 @@ kb/internal/alert/alert.go.md
 kb/internal/alert/alert_test.go.md
 kb/internal/authjwt/authjwt.go.md
 kb/internal/authjwt/authjwt_test.go.md
+kb/internal/console/argo_absent_test.go.md
 kb/internal/console/console.go.md
 kb/internal/console/console_test.go.md
 kb/internal/creds/creds.go.md
@@ -35,6 +36,7 @@ kb/internal/fixer/fixer.go.md
 kb/internal/fixer/fixer_test.go.md
 kb/internal/gh/gh.go.md
 kb/internal/gh/gh_test.go.md
+kb/internal/investigate/argo_absent_test.go.md
 kb/internal/investigate/changes.go.md
 kb/internal/investigate/changes_test.go.md
 kb/internal/investigate/checks.go.md
@@ -52,6 +54,7 @@ kb/internal/kb/kb.go.md
 kb/internal/kb/kb_test.go.md
 kb/internal/kube/kube.go.md
 kb/internal/kube/kube_test.go.md
+kb/internal/kube/notfound_test.go.md
 kb/internal/kuma/kuma.go.md
 kb/internal/kuma/kuma_test.go.md
 kb/internal/notify/notify.go.md
@@ -61,17 +64,21 @@ kb/internal/redact/redact_test.go.md
 kb/internal/server/console.go.md
 kb/internal/server/console_test.go.md
 kb/internal/server/creds_test.go.md
+kb/internal/server/localuser_test.go.md
 kb/internal/server/server.go.md
 kb/internal/server/server_test.go.md
 kb/internal/server/summary.go.md
 kb/internal/server/summary_test.go.md
+kb/internal/services/argo_absent_test.go.md
 kb/internal/services/history.go.md
 kb/internal/services/history_test.go.md
 kb/internal/services/services.go.md
 kb/internal/services/services_test.go.md
+kb/internal/statusmap/argo_absent_test.go.md
 kb/internal/statusmap/statusmap.go.md
 kb/internal/statusmap/statusmap_test.go.md
 kb/internal/vm/vm.go.md
 kb/internal/vm/vm_test.go.md
 kb/main.go.md
+kb/main_test.go.md
 kb/INDEX.md

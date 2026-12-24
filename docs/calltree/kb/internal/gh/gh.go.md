@@ -6,7 +6,7 @@ generated_by: calltree
 ## Allowed
 Warden · `internal/gh/gh.go:51` · go
 - Called by: `Client.do` (internal/gh/gh.go:68)
-- Tests: `TestGitHubCatalogueIsClosed` (boundary_test.go:141)
+- Tests: `TestGitHubCatalogueIsClosed` (boundary_test.go:142)
 - Libraries: strings
 
 ## Client.do

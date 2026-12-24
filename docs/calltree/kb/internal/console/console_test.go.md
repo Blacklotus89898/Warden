@@ -5,6 +5,7 @@ generated_by: calltree
 
 ## fakeKube.GetJSON
 Warden · `internal/console/console_test.go:21` · go
+- Tests: `argoMissingKube.GetJSON` (internal/console/argo_absent_test.go:16)
 - Libraries: encoding, errors
 
 ## fakeVM.Query
@@ -21,33 +22,33 @@ Warden · `internal/console/console_test.go:57` · go
 
 ## ts
 Warden · `internal/console/console_test.go:61` · go
-- Called by: `Console.journalEntries` (registers) (internal/console/console.go:235)
+- Called by: `Console.journalEntries` (registers) (internal/console/console.go:238)
 - Tests: `TestTimeline` (internal/console/console_test.go:86)
 - Libraries: time
 
 ## TestValidNamespace
 Warden · `internal/console/console_test.go:63` · go
-- Calls: `Console.Blast` (internal/console/console.go:423), `Console.Timeline` (internal/console/console.go:117), `Console.Traffic` (internal/console/console.go:351), `ValidNamespace` (internal/console/console.go:79)
+- Calls: `Console.Blast` (internal/console/console.go:426), `Console.Timeline` (internal/console/console.go:118), `Console.Traffic` (internal/console/console.go:354), `ValidNamespace` (internal/console/console.go:80)
 - Libraries: context, strings, testing
 
 ## TestTimeline
 Warden · `internal/console/console_test.go:86` · go
-- Calls: `Console.Timeline` (internal/console/console.go:117), `ts`
+- Calls: `Console.Timeline` (internal/console/console.go:118), `ts`
 - Libraries: context, encoding, strings, testing
 
 ## TestTimelineSourceFailsAlone
 Warden · `internal/console/console_test.go:153` · go
-- Calls: `Console.Timeline` (internal/console/console.go:117)
+- Calls: `Console.Timeline` (internal/console/console.go:118)
 - Libraries: context, testing
 
 ## TestTraffic
 Warden · `internal/console/console_test.go:164` · go
-- Calls: `Console.Traffic` (internal/console/console.go:351)
+- Calls: `Console.Traffic` (internal/console/console.go:354)
 - Libraries: context, strings, testing
 
 ## TestBlast
 Warden · `internal/console/console_test.go:187` · go
-- Calls: `Console.Blast` (internal/console/console.go:423)
+- Calls: `Console.Blast` (internal/console/console.go:426)
 - Libraries: context, testing
 
 ## TestConsoleHasChangeAndCheckCards

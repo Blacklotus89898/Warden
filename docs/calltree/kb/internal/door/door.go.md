@@ -5,22 +5,22 @@ generated_by: calltree
 
 ## NewResolver
 Warden · `internal/door/door.go:33` · go
-- Called by: `Builder.Build` (internal/services/services.go:160), `Builder.Build` (internal/statusmap/statusmap.go:177), `Investigator.Run` (internal/investigate/investigate.go:143)
+- Called by: `Builder.Build` (internal/services/services.go:161), `Builder.Build` (internal/statusmap/statusmap.go:178), `Investigator.Run` (internal/investigate/investigate.go:145)
 - Tests: `TestLiveDoorsResolve` (internal/door/door_test.go:19), `TestMonitorNamespace` (internal/services/services_test.go:65), `TestPrefixTieIsStable` (internal/door/door_test.go:45)
 
 ## IsDoor
 Warden · `internal/door/door.go:48` · go
-- Called by: `Investigator.Run` (internal/investigate/investigate.go:143), `Resolver.Namespace` (internal/door/door.go:57)
+- Called by: `Investigator.Run` (internal/investigate/investigate.go:145), `Resolver.Namespace` (internal/door/door.go:57)
 - Libraries: net
 
 ## Resolver.Namespace
 Warden · `internal/door/door.go:57` · go
-- Called by: `Builder.Build`?? (internal/statusmap/statusmap.go:177), `monitorNamespace` (internal/services/services.go:142)
+- Called by: `Builder.Build`?? (internal/statusmap/statusmap.go:178), `monitorNamespace` (internal/services/services.go:143)
 - Calls: `IsDoor`
 - Tests: `TestLiveDoorsResolve`?? (internal/door/door_test.go:19), `TestPrefixTieIsStable`?? (internal/door/door_test.go:45)
 - Libraries: net, sort, strings
 
 ## Name
 Warden · `internal/door/door.go:97` · go
-- Called by: `Builder.Build` (internal/statusmap/statusmap.go:177), `Investigator.Run` (internal/investigate/investigate.go:143)
+- Called by: `Builder.Build` (internal/statusmap/statusmap.go:178), `Investigator.Run` (internal/investigate/investigate.go:145)
 - Libraries: net, strings

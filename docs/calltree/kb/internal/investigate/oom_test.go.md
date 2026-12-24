@@ -5,10 +5,10 @@ generated_by: calltree
 
 ## TestOOMProblemNamesTheMemoryLimit
 Warden · `internal/investigate/oom_test.go:13` · go
-- Calls: `podState` (internal/investigate/investigate.go:264)
+- Calls: `podState` (internal/investigate/investigate.go:280)
 - Libraries: encoding, strings, testing
 
 ## TestNonOOMExitHasNoMemoryNote
 Warden · `internal/investigate/oom_test.go:61` · go
-- Calls: `podState` (internal/investigate/investigate.go:264)
+- Calls: `podState` (internal/investigate/investigate.go:280)
 - Libraries: encoding, strings, testing

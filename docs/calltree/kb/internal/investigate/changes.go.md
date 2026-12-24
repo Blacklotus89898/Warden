@@ -61,7 +61,7 @@ Warden · `internal/investigate/changes.go:230` · go
 
 ## Investigator.changes
 Warden · `internal/investigate/changes.go:252` · go
-- Called by: `Investigator.Run` (internal/investigate/investigate.go:143)
-- Calls: `Investigator.now` (internal/investigate/investigate.go:125), `jobChanges`, `newestFirst`, `rollouts`, `syncs`
+- Called by: `Investigator.Run` (internal/investigate/investigate.go:145)
+- Calls: `Investigator.now` (internal/investigate/investigate.go:127), `jobChanges`, `newestFirst`, `rollouts`, `syncs`
 - Ambiguous: `internal/demo/demo.go::Source.GetJSON`??, `internal/kube/kube.go::Client.GetJSON`??
 - Libraries: errors, fmt

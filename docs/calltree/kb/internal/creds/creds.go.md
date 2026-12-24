@@ -17,6 +17,6 @@ Warden · `internal/creds/creds.go:58` · go
 
 ## Schedule
 Warden · `internal/creds/creds.go:90` · go
-- Called by: `Server.consoleRoutes` (internal/server/console.go:46), `Server.credMetrics` (internal/server/console.go:426)
+- Called by: `Server.consoleRoutes` (internal/server/console.go:46), `Server.credMetrics` (internal/server/console.go:431)
 - Tests: `TestScheduleOrdersByDueDate` (internal/creds/creds_test.go:9)
 - Libraries: sort, time

@@ -5,6 +5,7 @@ generated_by: calltree
 
 ## fakeKube.GetJSON
 Warden · `internal/statusmap/statusmap_test.go:26` · go
+- Tests: `argoErrKube.GetJSON` (internal/statusmap/argo_absent_test.go:20)
 - Libraries: encoding, sync
 
 ## fakeVM.Query
@@ -22,7 +23,7 @@ Warden · `internal/statusmap/statusmap_test.go:59` · go
 
 ## build
 Warden · `internal/statusmap/statusmap_test.go:67` · go
-- Calls: `Builder.Build` (internal/statusmap/statusmap.go:177), `items`, `pod`
+- Calls: `Builder.Build` (internal/statusmap/statusmap.go:178), `items`, `pod`
 - Tests: `TestAttach` (internal/statusmap/statusmap_test.go:215), `TestCrashLoopIsARootCause` (internal/statusmap/statusmap_test.go:139), `TestFrontDoorsMapToNamespaces` (internal/statusmap/statusmap_test.go:170), `TestHealthyClusterHasNoCauses` (internal/statusmap/statusmap_test.go:114), `TestNodeDownMakesItsNamespacesRedAndIsTheCause` (internal/statusmap/statusmap_test.go:96), `TestOnlyCatalogueReads` (internal/statusmap/statusmap_test.go:203), `TestPendingIsStartingThenStuck` (internal/statusmap/statusmap_test.go:155)
 - Libraries: context, fmt, testing
 
@@ -57,11 +58,11 @@ Warden · `internal/statusmap/statusmap_test.go:170` · go
 
 ## TestOnlyCatalogueReads
 Warden · `internal/statusmap/statusmap_test.go:203` · go
-- Calls: `Allowed` (internal/kube/kube.go:43), `build`
+- Calls: `Allowed` (internal/kube/kube.go:46), `build`
 - Libraries: testing
 
 ## TestAttach
 Warden · `internal/statusmap/statusmap_test.go:215` · go
 - Calls: `build`, `comp`
-- Guessed: `Map.Attach`? (internal/statusmap/statusmap.go:483)
+- Guessed: `Map.Attach`? (internal/statusmap/statusmap.go:484)
 - Libraries: testing
