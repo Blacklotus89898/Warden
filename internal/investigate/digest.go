@@ -139,6 +139,14 @@ func (b *Bundle) Digest() (title, body string) {
 		sort.Strings(names)
 		line("\n(incomplete: %s failed)", strings.Join(names, ", "))
 	}
+	skipped := make([]string, 0, len(b.Skipped))
+	for k := range b.Skipped {
+		skipped = append(skipped, k)
+	}
+	sort.Strings(skipped)
+	for _, k := range skipped {
+		line("Skipped: %s (%s)", k, b.Skipped[k])
+	}
 	line("\nBundle %s (%s)", b.ID, b.Duration)
 	return title, redact.Truncate(w.String(), DigestLimit)
 }

@@ -12,6 +12,7 @@ package services
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -165,7 +166,7 @@ func (b *Builder) Build(ctx context.Context) (*View, error) {
 	v := &View{Generated: now().UTC(), Window: Window}
 
 	var apps kube.List[kube.Application]
-	if err := b.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &apps); err != nil {
+	if err := b.Kube.GetJSON(ctx, "/apis/argoproj.io/v1alpha1/namespaces/argocd/applications", nil, &apps); err != nil && !errors.Is(err, kube.ErrNotFound) {
 		return nil, fmt.Errorf("services: applications: %w", err)
 	}
 	byNS := map[string]*Service{}

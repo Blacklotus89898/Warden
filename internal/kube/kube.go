@@ -36,6 +36,9 @@ var Catalogue = []*regexp.Regexp{
 	regexp.MustCompile(`^/apis/batch/v1/namespaces/` + name + `/jobs$`),
 }
 
+// ErrNotFound marks an HTTP 404: the object or its CRD is absent.
+var ErrNotFound = errors.New("kube: not found")
+
 // ErrNotInCatalogue refuses any path outside Catalogue.
 var ErrNotInCatalogue = errors.New("kube: path not in Warden's read-only catalogue")
 
@@ -113,6 +116,9 @@ func (c *Client) Get(ctx context.Context, path string, q url.Values) ([]byte, er
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
 	if err != nil {
 		return nil, err
+	}
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, fmt.Errorf("kube: GET %s: HTTP 404: %w", path, ErrNotFound)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("kube: GET %s: HTTP %d: %s", path, resp.StatusCode, strings.TrimSpace(string(body[:min(len(body), 200)])))
