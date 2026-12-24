@@ -180,3 +180,12 @@ func TestSyncsMultiSource(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 }
+
+// Pods recovering or a scale-up also move the Progressing condition. With no
+// reuse, the top revision is also the newest ReplicaSet: no line.
+func TestRolloutNoRollbackWhenTopIsNewest(t *testing.T) {
+	rs := decode[kube.ReplicaSet](t, rsJSON("petal-b", "petal", "7", "a:1.5", 2*day)+","+rsJSON("petal-a", "petal", "6", "a:1.4", 5*day))
+	if got := rollouts(rs, decode[kube.Deployment](t, progressed("petal-b", time.Hour)), now.Add(-day)); len(got) != 0 {
+		t.Fatalf("recovery or scale read as a rollback: %+v", got)
+	}
+}

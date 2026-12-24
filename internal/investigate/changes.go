@@ -86,8 +86,10 @@ func progressedOnto(deps []kube.Deployment, owner, rs string) (time.Time, bool) 
 // rollouts: one line per Deployment-owned ReplicaSet created since since,
 // with the image change from the owner's previous revision. A rollback
 // reuses an old ReplicaSet (new revision, old creation time): it is found
-// through the Deployment's Progressing condition, which names the
-// ReplicaSet and moved since since.
+// when a lower revision is younger than the top one, timed by the
+// Deployment's Progressing condition, which names the ReplicaSet. Known
+// gap: a rollback older than the window followed by a scale or recovery
+// inside it gets a mistimed line.
 func rollouts(rs []kube.ReplicaSet, deps []kube.Deployment, since time.Time) []ChangeLine {
 	type rev struct {
 		n  int
@@ -145,9 +147,18 @@ func rollouts(rs []kube.ReplicaSet, deps []kube.Deployment, since time.Time) []C
 		if top.rs.Metadata.CreationTimestamp.After(since) {
 			continue // already a line above
 		}
+		// Reuse is proven only when a lower revision was created after the
+		// top one: without reuse, revisions rise with creation time. The
+		// Progressing condition also moves on a scale-up or pods recovering.
+		reused := false
+		for _, r := range revs {
+			if r.n < top.n && r.rs.Metadata.CreationTimestamp.After(top.rs.Metadata.CreationTimestamp) {
+				reused = true
+			}
+		}
 		at, ok := progressedOnto(deps, owner, top.rs.Metadata.Name)
 		prev := previous(revs, top.n)
-		if !ok || !at.After(since) || prev == nil {
+		if !reused || !ok || !at.After(since) || prev == nil {
 			continue
 		}
 		head := fmt.Sprintf("Deployment %s rolled out revision %d (reused ReplicaSet %s", owner, top.n, top.rs.Metadata.Name)
