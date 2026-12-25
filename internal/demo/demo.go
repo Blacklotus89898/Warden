@@ -297,6 +297,8 @@ func signal(expr string) string {
 		return "cpu"
 	case strings.Contains(expr, "container_memory_working_set_bytes"):
 		return "memory"
+	case strings.Contains(expr, "container_fs_writes_bytes_total"):
+		return "disk"
 	case strings.Contains(expr, "istio_requests_total"):
 		return "traffic"
 	}
@@ -361,6 +363,8 @@ func (s *Source) value(ns, sig string, t time.Time) (float64, bool) {
 			}
 		}
 		return mem * (0.97 + 0.03*wobble), true
+	case "disk":
+		return (40e3 + 600e3*mem) * day * wobble, true
 	case "restarts":
 		if ns == "linkding" && since < time.Hour {
 			return 1, true
@@ -383,6 +387,12 @@ func (s *Source) Query(_ context.Context, expr string, _ int) ([]vm.Sample, erro
 			out = append(out, vm.Sample{Labels: map[string]string{"instance": "https://" + d + ".lab.home/", "job": "frontdoor"}, Value: v})
 		}
 		return out, nil
+	}
+	if strings.Contains(expr, "node_disk_io_time_seconds_total") { // the worker's slow shared disk
+		return []vm.Sample{
+			{Labels: map[string]string{"nodename": "worker-1"}, Value: "0.94"},
+			{Labels: map[string]string{"nodename": "cp-1"}, Value: "0.08"},
+		}, nil
 	}
 	if strings.Contains(expr, "last_terminated_reason") { // the story's ContainerOOMKilled rule
 		return []vm.Sample{{Labels: map[string]string{"namespace": "linkding", "pod": "linkding-c41f9e-7xk2p", "container": "linkding"}, Value: "1"}}, nil

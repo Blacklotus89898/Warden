@@ -226,3 +226,31 @@ func TestAttach(t *testing.T) {
 		t.Errorf("cluster-wide investigations go to Recent: %+v", m.Recent)
 	}
 }
+
+// exprVM answers by expression, so each query gets its own samples.
+type exprVM map[string][]vm.Sample
+
+func (f exprVM) Query(_ context.Context, expr string, _ int) ([]vm.Sample, error) {
+	return f[expr], nil
+}
+
+func TestNodeDiskBusy(t *testing.T) {
+	k := &fakeKube{resp: map[string]string{"/api/v1/nodes": fmt.Sprintf(nodesJSON, "True")}}
+	b := &Builder{Kube: k, Now: func() time.Time { return now }, Metrics: exprVM{
+		DiskBusyQuery: {
+			{Labels: map[string]string{"nodename": "k3s-worker-01"}, Value: "0.97"},
+			{Labels: map[string]string{"nodename": "debian"}, Value: "0.12"},
+		},
+	}}
+	m, err := b.Build(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	w, d := m.byID["node/k3s-worker-01"], m.byID["node/debian"]
+	if w.Status != Amber || !strings.Contains(strings.Join(w.Reasons, ";"), "disk busy 97%") {
+		t.Errorf("worker = %+v, want amber with the disk reason", w)
+	}
+	if d.Status != Green || !strings.Contains(strings.Join(d.Notes, ";"), "disk busy 12%") {
+		t.Errorf("debian = %+v, want green with the disk note", d)
+	}
+}

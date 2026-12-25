@@ -94,6 +94,7 @@ func TestBuild(t *testing.T) {
 			"errors":  {s("kavita", "0", svc), s("linkding", "0.25", svc)},
 			"latency": {s("kavita", "120", svc), s("linkding", "NaN", svc)},
 			"memory":  {s("kavita", "0.4", ns), s("monitoring", "0.95", ns)},
+			"disk":    {s("kavita", "1048576", ns)},
 		}, fail: "cpu"},
 		Kuma: fakeKuma{ms: []kuma.Monitor{
 			{Name: "Kavita", Group: "Apps", State: "up"},
@@ -120,6 +121,9 @@ func TestBuild(t *testing.T) {
 	k := by["kavita"]
 	if k.Status != statusmap.Green || len(k.Monitors) != 2 || *k.Signals.TrafficRPS != 0.5 || *k.Signals.LatencyP95 != 120 || *k.Signals.Memory != 0.4 {
 		t.Errorf("kavita = %+v signals %+v", k, k.Signals)
+	}
+	if k.Signals.DiskWrites == nil || *k.Signals.DiskWrites != 1048576 {
+		t.Errorf("kavita disk writes = %v, want 1048576 B/s", k.Signals.DiskWrites)
 	}
 	if k.Signals.CPU != nil {
 		t.Error("a failed query leaves its cell empty")
@@ -157,7 +161,7 @@ func TestBuildWithoutKuma(t *testing.T) {
 }
 
 func TestQueriesCoverTheFourSignals(t *testing.T) {
-	for _, sig := range []string{"traffic", "errors", "latency", "cpu", "memory"} {
+	for _, sig := range []string{"traffic", "errors", "latency", "cpu", "memory", "disk"} {
 		q, ok := Queries[sig]
 		if !ok || q.Expr == "" || q.Label == "" || !strings.Contains(q.Expr, q.Label) {
 			t.Errorf("%s: %+v", sig, q)

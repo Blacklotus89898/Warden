@@ -90,6 +90,10 @@ func QueriesFor(w string) map[string]Query {
 			` / max by (namespace, container) (kube_pod_container_resource_limits{resource="cpu"}))`, "namespace"},
 		"memory": {`max by (namespace) (max by (namespace, container) (max_over_time(container_memory_working_set_bytes{container!="",container!="POD"}[` + w + `]))` +
 			` / max by (namespace, container) (kube_pod_container_resource_limits{resource="memory"}))`, "namespace"},
+		// Disk: bytes the namespace's containers write per second. Every
+		// volume sits on one shared disk, so this shows who loads it; it
+		// is not graded (no limit to compare against).
+		"disk": {`sum by (namespace) (rate(container_fs_writes_bytes_total{container!="",container!="POD"}[` + w + `]))`, "namespace"},
 	}
 }
 
@@ -101,6 +105,7 @@ type Signals struct {
 	LatencyP95 *float64 `json:"latencyP95Ms,omitempty"`
 	CPU        *float64 `json:"cpuOfLimit,omitempty"`    // busiest container, 0..1
 	Memory     *float64 `json:"memoryOfLimit,omitempty"` // fullest container, 0..1
+	DiskWrites *float64 `json:"diskWritesBps,omitempty"` // all containers, bytes/s
 }
 
 // Service is one namespace with its apps, signals and monitors.
@@ -263,6 +268,7 @@ func (b *Builder) Build(ctx context.Context) (*View, error) {
 			LatencyP95: pick("latency", ns),
 			CPU:        pick("cpu", ns),
 			Memory:     pick("memory", ns),
+			DiskWrites: pick("disk", ns),
 		}
 	}
 

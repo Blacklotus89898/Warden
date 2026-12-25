@@ -4,7 +4,7 @@
 //
 // It reads through the same read-only kube catalogue the collectors use
 // (nodes, ArgoCD Applications, per-namespace pods) and one instant query
-// (probe_success). No new API paths: the ADR 0011 boundary is unchanged.
+// (probe_success), plus each node's disk busy share. No new API paths: the ADR 0011 boundary is unchanged.
 package statusmap
 
 import (
@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -150,6 +151,14 @@ var (
 	observeNS  = door.Observe
 )
 
+// DiskBusyQuery is the share of the last 5m each node's busiest disk was
+// busy (USE-method saturation), named by the node's hostname. node-exporter
+// labels series by instance (an IP), so node_uname_info supplies the name.
+const DiskBusyQuery = `max by (nodename) (rate(node_disk_io_time_seconds_total[5m]) * on (instance) group_left (nodename) node_uname_info)`
+
+// DiskBusyAmber colours a node amber: its disk was busy nearly all the time.
+const DiskBusyAmber = 0.90
+
 // PendingGrace is how long a Pending pod is "starting" before it counts as stuck.
 const PendingGrace = 5 * time.Minute
 
@@ -163,6 +172,38 @@ func (b *Builder) now() time.Time {
 		return b.Now()
 	}
 	return time.Now()
+}
+
+// diskBusy notes each node's disk busy share and turns a node amber past
+// DiskBusyAmber. It fails soft: an error is listed, no box changes.
+func (b *Builder) diskBusy(ctx context.Context, m *Map, nodes []*Component) {
+	if b.Metrics == nil {
+		return
+	}
+	samples, err := b.Metrics.Query(ctx, DiskBusyQuery, 50)
+	if err != nil {
+		m.Errors = append(m.Errors, "disk busy: "+err.Error())
+		return
+	}
+	busy := map[string]float64{}
+	for _, s := range samples {
+		if f, err := strconv.ParseFloat(s.Value, 64); err == nil && f == f && s.Labels["nodename"] != "" {
+			busy[s.Labels["nodename"]] = f
+		}
+	}
+	for _, c := range nodes {
+		f, ok := busy[c.Name]
+		if !ok {
+			continue
+		}
+		what := fmt.Sprintf("disk busy %.0f%% of the last 5m", f*100)
+		if f > DiskBusyAmber {
+			c.Status = worst(c.Status, Amber)
+			c.Reasons = append(c.Reasons, what)
+		} else {
+			c.Notes = append(c.Notes, what)
+		}
+	}
 }
 
 func in(list []string, s string) bool { return slices.Contains(list, s) }
@@ -211,6 +252,7 @@ func (b *Builder) Build(ctx context.Context) (*Map, error) {
 		nodeComps = append(nodeComps, c)
 	}
 	sort.Slice(nodeComps, func(i, j int) bool { return nodeComps[i].Name < nodeComps[j].Name })
+	b.diskBusy(ctx, m, nodeComps)
 
 	host := &Component{ID: "host/proxmox", Name: "Proxmox host", Kind: "host", Status: Grey,
 		Notes: []string{"not observed directly — Warden cannot reach Proxmox"}}
