@@ -4,13 +4,13 @@ Edges: solid = resolved, `?` = guessed by name, `??` = ambiguous, grey = unresol
 
 | Entry point | Functions | Cut off |
 |---|---:|---:|
-| [`cmd/warden-demo/main.go::main`](#cmdwarden-demomaingomain) | 80 | 69 |
+| [`cmd/warden-demo/main.go::main`](#cmdwarden-demomaingomain) | 80 | 70 |
 | [`cmd/warden-fixcheck/main.go::main`](#cmdwarden-fixcheckmaingomain) | 19 | 0 |
-| [`main.go::main`](#maingomain) | 80 | 75 |
+| [`main.go::main`](#maingomain) | 80 | 76 |
 
 ## `cmd/warden-demo/main.go::main`
 
-80 functions, 159 calls, 69 cut off by limits
+80 functions, 159 calls, 70 cut off by limits
 
 ```mermaid
 flowchart LR
@@ -20,11 +20,11 @@ flowchart LR
     n2["seed<br/><small>cmd/warden-demo/main.go:100</small>"]
   end
   subgraph g1["internal/demo/demo.go"]
-    n3["Credentials<br/><small>internal/demo/demo.go:559</small>"]
+    n3["Credentials<br/><small>internal/demo/demo.go:569</small>"]
     n4["New<br/><small>internal/demo/demo.go:66</small>"]
     n65["Source.GetJSON<br/><small>internal/demo/demo.go:83</small>"]
-    n66["Source.Query<br/><small>internal/demo/demo.go:375</small>"]
-    n73["Source.QueryRange<br/><small>internal/demo/demo.go:454</small>"]
+    n66["Source.Query<br/><small>internal/demo/demo.go:379</small>"]
+    n73["Source.QueryRange<br/><small>internal/demo/demo.go:464</small>"]
   end
   subgraph g2["internal/demo/kb.go"]
     n5["WriteKB<br/><small>internal/demo/kb.go:18</small>"]
@@ -109,11 +109,11 @@ flowchart LR
     n44["Builder.History<br/><small>internal/services/history.go:63</small>"]
   end
   subgraph g13["internal/statusmap/statusmap.go"]
-    n45["Builder.Build<br/><small>internal/statusmap/statusmap.go:178</small>"]
-    n46["Map.Attach<br/><small>internal/statusmap/statusmap.go:484</small>"]
+    n45["Builder.Build<br/><small>internal/statusmap/statusmap.go:219</small>"]
+    n46["Map.Attach<br/><small>internal/statusmap/statusmap.go:526</small>"]
   end
   subgraph g14["internal/services/services.go"]
-    n47["Builder.Build<br/><small>internal/services/services.go:164</small>"]
+    n47["Builder.Build<br/><small>internal/services/services.go:169</small>"]
   end
   subgraph g15["internal/demo/github.go"]
     n48["GitHub.PR<br/><small>internal/demo/github.go:78</small>"]
@@ -301,7 +301,7 @@ flowchart LR
   n76 --> n33
   t0["+2 more"]:::faint
   n44 -.- t0
-  t1["+9 more"]:::faint
+  t1["+10 more"]:::faint
   n45 -.- t1
   t2["+9 more"]:::faint
   n47 -.- t2
@@ -403,7 +403,7 @@ flowchart LR
 
 ## `main.go::main`
 
-80 functions, 154 calls, 75 cut off by limits
+80 functions, 154 calls, 76 cut off by limits
 
 ```mermaid
 flowchart LR
@@ -506,11 +506,11 @@ flowchart LR
     n51["Builder.History<br/><small>internal/services/history.go:63</small>"]
   end
   subgraph g14["internal/statusmap/statusmap.go"]
-    n52["Builder.Build<br/><small>internal/statusmap/statusmap.go:178</small>"]
-    n53["Map.Attach<br/><small>internal/statusmap/statusmap.go:484</small>"]
+    n52["Builder.Build<br/><small>internal/statusmap/statusmap.go:219</small>"]
+    n53["Map.Attach<br/><small>internal/statusmap/statusmap.go:526</small>"]
   end
   subgraph g15["internal/services/services.go"]
-    n54["Builder.Build<br/><small>internal/services/services.go:164</small>"]
+    n54["Builder.Build<br/><small>internal/services/services.go:169</small>"]
   end
   subgraph g16["internal/demo/github.go"]
     n55["GitHub.PR<br/><small>internal/demo/github.go:78</small>"]
@@ -526,7 +526,7 @@ flowchart LR
   end
   subgraph g20["internal/demo/demo.go"]
     n72["Source.GetJSON<br/><small>internal/demo/demo.go:83</small>"]
-    n73["Source.Query<br/><small>internal/demo/demo.go:375</small>"]
+    n73["Source.Query<br/><small>internal/demo/demo.go:379</small>"]
   end
   subgraph g21["internal/vm/vm.go"]
     n75["Client.Query<br/><small>internal/vm/vm.go:31</small>"]
@@ -695,7 +695,7 @@ flowchart LR
   n41 -.- t3
   t4["+4 more"]:::faint
   n51 -.- t4
-  t5["+9 more"]:::faint
+  t5["+10 more"]:::faint
   n52 -.- t5
   t6["+9 more"]:::faint
   n54 -.- t6

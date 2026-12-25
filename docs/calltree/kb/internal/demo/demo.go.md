@@ -20,7 +20,7 @@ Warden · `internal/demo/demo.go:70` · go
 
 ## Source.GetJSON
 Warden · `internal/demo/demo.go:83` · go
-- Called by: `Builder.Build`?? (internal/services/services.go:164), `Builder.Build`?? (internal/statusmap/statusmap.go:178), `Console.Blast`?? (internal/console/console.go:426), `Console.Timeline`?? (internal/console/console.go:118), `Investigator.applications`?? (internal/investigate/investigate.go:414), `Investigator.changes`?? (internal/investigate/changes.go:252), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:377), `Investigator.nodes`?? (internal/investigate/investigate.go:462), `Investigator.pods`?? (internal/investigate/investigate.go:237)
+- Called by: `Builder.Build`?? (internal/services/services.go:169), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Console.Blast`?? (internal/console/console.go:426), `Console.Timeline`?? (internal/console/console.go:118), `Investigator.applications`?? (internal/investigate/investigate.go:414), `Investigator.changes`?? (internal/investigate/changes.go:252), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:377), `Investigator.nodes`?? (internal/investigate/investigate.go:462), `Investigator.pods`?? (internal/investigate/investigate.go:237)
 - Calls: `Source.object`
 - Libraries: encoding
 
@@ -58,50 +58,50 @@ Warden · `internal/demo/demo.go:244` · go
 
 ## appsIn
 Warden · `internal/demo/demo.go:265` · go
-- Called by: `Source.value` (internal/demo/demo.go:307), `Source.workloads` (internal/demo/demo.go:114)
+- Called by: `Source.value` (internal/demo/demo.go:309), `Source.workloads` (internal/demo/demo.go:114)
 
 ## namespaces
 Warden · `internal/demo/demo.go:275` · go
-- Called by: `Source.QueryRange` (internal/demo/demo.go:454), `Source.Query` (internal/demo/demo.go:375)
+- Called by: `Source.QueryRange` (internal/demo/demo.go:464), `Source.Query` (internal/demo/demo.go:379)
 
 ## signal
 Warden · `internal/demo/demo.go:288` · go
-- Called by: `Source.QueryRange` (internal/demo/demo.go:454), `Source.Query` (internal/demo/demo.go:375)
+- Called by: `Source.QueryRange` (internal/demo/demo.go:464), `Source.Query` (internal/demo/demo.go:379)
 - Libraries: strings
 
 ## Source.value
-Warden · `internal/demo/demo.go:307` · go
-- Called by: `Source.QueryRange` (internal/demo/demo.go:454), `Source.Query` (internal/demo/demo.go:375)
+Warden · `internal/demo/demo.go:309` · go
+- Called by: `Source.QueryRange` (internal/demo/demo.go:464), `Source.Query` (internal/demo/demo.go:379)
 - Calls: `appsIn`
 - Libraries: math, time
 
 ## Source.Query
-Warden · `internal/demo/demo.go:375` · go
-- Called by: `Alert.Expr`?? (internal/alert/alert.go:72), `Builder.Build`?? (internal/services/services.go:164), `Builder.Build`?? (internal/statusmap/statusmap.go:178), `Console.Blast`?? (internal/console/console.go:426), `Investigator.metric`?? (internal/investigate/investigate.go:487), `Server.diskLine`?? (internal/server/summary.go:199)
+Warden · `internal/demo/demo.go:379` · go
+- Called by: `Alert.Expr`?? (internal/alert/alert.go:72), `Builder.Build`?? (internal/services/services.go:169), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Builder.diskBusy`?? (internal/statusmap/statusmap.go:179), `Console.Blast`?? (internal/console/console.go:426), `Investigator.metric`?? (internal/investigate/investigate.go:487), `Server.diskLine`?? (internal/server/summary.go:199)
 - Calls: `Source.blast`, `Source.value`, `namespaces`, `signal`
 - Libraries: fmt, strings
 
 ## Source.blast
-Warden · `internal/demo/demo.go:429` · go
-- Called by: `Source.Query` (internal/demo/demo.go:375)
+Warden · `internal/demo/demo.go:439` · go
+- Called by: `Source.Query` (internal/demo/demo.go:379)
 - Libraries: fmt, math, strings
 
 ## Source.QueryRange
-Warden · `internal/demo/demo.go:454` · go
+Warden · `internal/demo/demo.go:464` · go
 - Called by: `Builder.History`?? (internal/services/history.go:63), `Console.Traffic`?? (internal/console/console.go:354)
 - Calls: `Source.value`, `namespaces`, `signal`
 - Libraries: strings, time
 
 ## Source.Fetch
-Warden · `internal/demo/demo.go:510` · go
-- Called by: `Builder.Build`?? (internal/services/services.go:164)
+Warden · `internal/demo/demo.go:520` · go
+- Called by: `Builder.Build`?? (internal/services/services.go:169)
 - Calls: `f`
 
 ## f
-Warden · `internal/demo/demo.go:556` · go
-- Called by: `Source.Fetch` (internal/demo/demo.go:510)
+Warden · `internal/demo/demo.go:566` · go
+- Called by: `Source.Fetch` (internal/demo/demo.go:520)
 
 ## Credentials
-Warden · `internal/demo/demo.go:559` · go
+Warden · `internal/demo/demo.go:569` · go
 - Called by: `main` (cmd/warden-demo/main.go:41)
 - Libraries: time

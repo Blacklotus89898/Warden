@@ -16,28 +16,28 @@ Warden · `internal/services/services_test.go:50` · go
 
 ## s
 Warden · `internal/services/services_test.go:61` · go
-- Called by: `Builder.Build` (registers) (internal/services/services.go:164)
+- Called by: `Builder.Build` (registers) (internal/services/services.go:169)
 - Tests: `TestBuild` (internal/services/services_test.go:88)
 
 ## TestMonitorNamespace
 Warden · `internal/services/services_test.go:65` · go
-- Calls: `NewResolver` (internal/door/door.go:33), `monitorNamespace` (internal/services/services.go:145)
+- Calls: `NewResolver` (internal/door/door.go:33), `monitorNamespace` (internal/services/services.go:150)
 - Libraries: testing
 
 ## TestBuild
 Warden · `internal/services/services_test.go:88` · go
-- Calls: `Builder.Build` (internal/services/services.go:164), `keys`, `s`
+- Calls: `Builder.Build` (internal/services/services.go:169), `keys`, `s`
 - Libraries: context, strings, testing, time
 
 ## TestBuildWithoutKuma
-Warden · `internal/services/services_test.go:148` · go
-- Calls: `Builder.Build` (internal/services/services.go:164)
+Warden · `internal/services/services_test.go:152` · go
+- Calls: `Builder.Build` (internal/services/services.go:169)
 - Libraries: context, errors, strings, testing
 
 ## TestQueriesCoverTheFourSignals
-Warden · `internal/services/services_test.go:159` · go
+Warden · `internal/services/services_test.go:163` · go
 - Libraries: strings, testing
 
 ## keys
-Warden · `internal/services/services_test.go:168` · go
+Warden · `internal/services/services_test.go:172` · go
 - Tests: `TestBuild` (internal/services/services_test.go:88)

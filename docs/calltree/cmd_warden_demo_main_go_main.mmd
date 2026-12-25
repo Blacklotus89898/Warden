@@ -5,11 +5,11 @@ flowchart LR
     n2["seed<br/><small>cmd/warden-demo/main.go:100</small>"]
   end
   subgraph g1["internal/demo/demo.go"]
-    n3["Credentials<br/><small>internal/demo/demo.go:559</small>"]
+    n3["Credentials<br/><small>internal/demo/demo.go:569</small>"]
     n4["New<br/><small>internal/demo/demo.go:66</small>"]
     n65["Source.GetJSON<br/><small>internal/demo/demo.go:83</small>"]
-    n66["Source.Query<br/><small>internal/demo/demo.go:375</small>"]
-    n73["Source.QueryRange<br/><small>internal/demo/demo.go:454</small>"]
+    n66["Source.Query<br/><small>internal/demo/demo.go:379</small>"]
+    n73["Source.QueryRange<br/><small>internal/demo/demo.go:464</small>"]
   end
   subgraph g2["internal/demo/kb.go"]
     n5["WriteKB<br/><small>internal/demo/kb.go:18</small>"]
@@ -94,11 +94,11 @@ flowchart LR
     n44["Builder.History<br/><small>internal/services/history.go:63</small>"]
   end
   subgraph g13["internal/statusmap/statusmap.go"]
-    n45["Builder.Build<br/><small>internal/statusmap/statusmap.go:178</small>"]
-    n46["Map.Attach<br/><small>internal/statusmap/statusmap.go:484</small>"]
+    n45["Builder.Build<br/><small>internal/statusmap/statusmap.go:219</small>"]
+    n46["Map.Attach<br/><small>internal/statusmap/statusmap.go:526</small>"]
   end
   subgraph g14["internal/services/services.go"]
-    n47["Builder.Build<br/><small>internal/services/services.go:164</small>"]
+    n47["Builder.Build<br/><small>internal/services/services.go:169</small>"]
   end
   subgraph g15["internal/demo/github.go"]
     n48["GitHub.PR<br/><small>internal/demo/github.go:78</small>"]
@@ -286,7 +286,7 @@ flowchart LR
   n76 --> n33
   t0["+2 more"]:::faint
   n44 -.- t0
-  t1["+9 more"]:::faint
+  t1["+10 more"]:::faint
   n45 -.- t1
   t2["+9 more"]:::faint
   n47 -.- t2

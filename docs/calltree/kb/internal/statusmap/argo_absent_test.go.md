@@ -10,5 +10,5 @@ Warden · `internal/statusmap/argo_absent_test.go:20` · go
 
 ## TestMapWithoutArgo
 Warden · `internal/statusmap/argo_absent_test.go:27` · go
-- Calls: `Builder.Build` (internal/statusmap/statusmap.go:178)
+- Calls: `Builder.Build` (internal/statusmap/statusmap.go:219)
 - Libraries: context, errors, fmt, testing

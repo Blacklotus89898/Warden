@@ -23,7 +23,7 @@ Warden · `internal/statusmap/statusmap_test.go:59` · go
 
 ## build
 Warden · `internal/statusmap/statusmap_test.go:67` · go
-- Calls: `Builder.Build` (internal/statusmap/statusmap.go:178), `items`, `pod`
+- Calls: `Builder.Build` (internal/statusmap/statusmap.go:219), `items`, `pod`
 - Tests: `TestAttach` (internal/statusmap/statusmap_test.go:215), `TestCrashLoopIsARootCause` (internal/statusmap/statusmap_test.go:139), `TestFrontDoorsMapToNamespaces` (internal/statusmap/statusmap_test.go:170), `TestHealthyClusterHasNoCauses` (internal/statusmap/statusmap_test.go:114), `TestNodeDownMakesItsNamespacesRedAndIsTheCause` (internal/statusmap/statusmap_test.go:96), `TestOnlyCatalogueReads` (internal/statusmap/statusmap_test.go:203), `TestPendingIsStartingThenStuck` (internal/statusmap/statusmap_test.go:155)
 - Libraries: context, fmt, testing
 
@@ -64,5 +64,13 @@ Warden · `internal/statusmap/statusmap_test.go:203` · go
 ## TestAttach
 Warden · `internal/statusmap/statusmap_test.go:215` · go
 - Calls: `build`, `comp`
-- Guessed: `Map.Attach`? (internal/statusmap/statusmap.go:484)
+- Guessed: `Map.Attach`? (internal/statusmap/statusmap.go:526)
 - Libraries: testing
+
+## exprVM.Query
+Warden · `internal/statusmap/statusmap_test.go:233` · go
+
+## TestNodeDiskBusy
+Warden · `internal/statusmap/statusmap_test.go:237` · go
+- Calls: `Builder.Build` (internal/statusmap/statusmap.go:219)
+- Libraries: context, fmt, strings, testing

@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## TestDemoServesEveryPage
 Warden · `internal/demo/demo_test.go:24` · go
-- Calls: `Builder.Build` (internal/services/services.go:164), `Builder.History` (internal/services/history.go:63), `Console.Blast` (internal/console/console.go:426), `Console.Timeline` (internal/console/console.go:118), `Console.Traffic` (internal/console/console.go:354), `New` (internal/demo/demo.go:66)
+- Calls: `Builder.Build` (internal/services/services.go:169), `Builder.History` (internal/services/history.go:63), `Console.Blast` (internal/console/console.go:426), `Console.Timeline` (internal/console/console.go:118), `Console.Traffic` (internal/console/console.go:354), `New` (internal/demo/demo.go:66)
 - Libraries: context, testing, time
 
 ## TestWriteKB

@@ -17,7 +17,7 @@ Warden · `internal/alert/alert.go:44` · go
 
 ## Alert.Namespace
 Warden · `internal/alert/alert.go:47` · go
-- Called by: `Alert.Key` (internal/alert/alert.go:35), `Builder.Build`?? (internal/statusmap/statusmap.go:178), `Investigator.Run` (internal/investigate/investigate.go:145), `Server.investigate` (internal/server/server.go:253), `Server.skip` (internal/server/server.go:211)
+- Called by: `Alert.Key` (internal/alert/alert.go:35), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Investigator.Run` (internal/investigate/investigate.go:145), `Server.investigate` (internal/server/server.go:253), `Server.skip` (internal/server/server.go:211)
 - Tests: `TestKeyAndLabels` (internal/alert/alert_test.go:23), `TestLiveDoorsResolve`?? (internal/door/door_test.go:19), `TestPrefixTieIsStable`?? (internal/door/door_test.go:45), `fakeRunner.Run` (internal/server/server_test.go:23), `fixRunner.Run` (internal/server/server_test.go:221)
 
 ## Alert.Node

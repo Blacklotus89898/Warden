@@ -53,7 +53,7 @@ Warden · `internal/server/server.go:280` · go
 ## Server.hold
 Warden · `internal/server/server.go:289` · go
 - Called by: `Server.investigate` (internal/server/server.go:253)
-- Calls: `Alert.Name` (internal/alert/alert.go:44), `Builder.Build` (internal/statusmap/statusmap.go:178), `Journal.Append` (internal/journal/journal.go:74), `Server.now`, `Server.pageActions`, `Server.send`, `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34), `groupKey`
+- Calls: `Alert.Name` (internal/alert/alert.go:44), `Builder.Build` (internal/statusmap/statusmap.go:219), `Journal.Append` (internal/journal/journal.go:74), `Server.now`, `Server.pageActions`, `Server.send`, `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34), `groupKey`
 - Libraries: context, fmt, strings
 
 ## Server.send
@@ -95,14 +95,14 @@ Warden · `internal/server/server.go:403` · go
 ## Server.mapJSON
 Warden · `internal/server/server.go:559` · go
 - Called by: `Server.Routes` (internal/server/server.go:403)
-- Calls: `Alert.Name` (internal/alert/alert.go:44), `Builder.Build` (internal/statusmap/statusmap.go:178), `Journal.List` (internal/journal/journal.go:101)
-- Guessed: `Map.Attach`? (internal/statusmap/statusmap.go:484)
+- Calls: `Alert.Name` (internal/alert/alert.go:44), `Builder.Build` (internal/statusmap/statusmap.go:219), `Journal.List` (internal/journal/journal.go:101)
+- Guessed: `Map.Attach`? (internal/statusmap/statusmap.go:526)
 - Libraries: context, encoding, sync, time
 
 ## Server.servicesJSON
 Warden · `internal/server/server.go:594` · go
 - Called by: `Server.Routes` (internal/server/server.go:403), `Server.consoleRoutes` (internal/server/console.go:46)
-- Calls: `Builder.Build` (internal/services/services.go:164)
+- Calls: `Builder.Build` (internal/services/services.go:169)
 - Libraries: context, encoding, sync, time
 
 ## Server.historyJSON
