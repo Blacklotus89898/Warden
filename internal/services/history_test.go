@@ -46,7 +46,7 @@ func TestHistory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(f.exprs) != 5 || len(h.Errors) != 1 || !strings.HasPrefix(h.Errors[0], "latency") {
+	if len(f.exprs) != len(Queries) || len(h.Errors) != 1 || !strings.HasPrefix(h.Errors[0], "latency") {
 		t.Fatalf("exprs %d errors %v", len(f.exprs), h.Errors)
 	}
 	for i, e := range f.exprs {

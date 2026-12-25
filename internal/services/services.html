@@ -106,7 +106,7 @@ tr.detail td { background: var(--sunk); }
   <p class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>History:</span>
     <span class="ranges" id="ranges" role="group" aria-label="History range"></span>
     <span id="histnote"></span></p>
-  <p class="note">Golden signals over the last <span id="win">5m</span>. Traffic, errors and latency are what the Istio gateway sees, so a service without a <code>*.lab.home</code> route shows "–". Saturation is the busiest container's CPU and the fullest container's memory against its limit. Amber is the paging threshold getting close: 5xx &gt; 10%, p95 &gt; 3s, &gt; 90% of a limit. Under each number is its history over the chosen range; it turns amber when the peak is far above the usual level (peak ≥ 3× median) or crossed the threshold. Click a service for full-size charts.</p>
+  <p class="note">Golden signals over the last <span id="win">5m</span>. Traffic, errors and latency are what the Istio gateway sees, so a service without a <code>*.lab.home</code> route shows "–". Saturation is the busiest container's CPU and the fullest container's memory against its limit. Amber is the paging threshold getting close: 5xx &gt; 10%, p95 &gt; 3s, &gt; 90% of a limit. Disk writes are every container's writes per second; all volumes share one disk, so this shows who loads it (no threshold). Under each number is its history over the chosen range; it turns amber when the peak is far above the usual level (peak ≥ 3× median) or crossed the threshold. Click a service for full-size charts.</p>
   <div class="wrap">
     <table>
       <thead><tr>
@@ -116,6 +116,7 @@ tr.detail td { background: var(--sunk); }
         <th class="num">Latency p95</th>
         <th class="num">CPU / limit</th>
         <th class="num">Memory / limit</th>
+        <th class="num">Disk writes</th>
         <th>Uptime Kuma (24h uptime · latest ping · last 30 checks)</th>
       </tr></thead>
       <tbody id="rows"></tbody>
@@ -136,6 +137,7 @@ function el(tag, cls, text) {
 }
 const pct = (f) => (f * 100).toFixed(f < 0.1 && f > 0 ? 1 : 0) + "%";
 function rps(f) { return f >= 10 ? f.toFixed(0) + "/s" : f >= 0.1 ? f.toFixed(2) + "/s" : (f * 60).toFixed(1) + "/min"; }
+function bps(f) { return f >= 1048576 ? (f / 1048576).toFixed(1) + " MB/s" : f >= 1024 ? (f / 1024).toFixed(0) + " kB/s" : f.toFixed(0) + " B/s"; }
 function ms(f) { return f >= 1000 ? (f / 1000).toFixed(2) + " s" : f.toFixed(0) + " ms"; }
 
 const SIGNALS = [
@@ -144,6 +146,7 @@ const SIGNALS = [
   { key: "latency", now: "latencyP95Ms", name: "Latency p95", fmt: (f) => ms(f), thr: 3000 },
   { key: "cpu", now: "cpuOfLimit", name: "CPU / limit", fmt: (f) => pct(f), thr: 0.90 },
   { key: "memory", now: "memoryOfLimit", name: "Memory / limit", fmt: (f) => pct(f), thr: 0.90 },
+  { key: "disk", now: "diskWritesBps", name: "Disk writes", fmt: (f) => bps(f) },
 ];
 const SWING = 3; // peak >= 3x median reads as a severe fluctuation
 const SVGNS = "http://www.w3.org/2000/svg";
@@ -206,7 +209,7 @@ function numCell(v, sig, tr) {
 
 function detailRow(ns) {
   const tr = el("tr", "detail");
-  const td = el("td"); td.colSpan = 7;
+  const td = el("td"); td.colSpan = 8;
   const box = el("div", "charts");
   const series = (hist.series || {})[ns] || {};
   for (const sig of SIGNALS) {

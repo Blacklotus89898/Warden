@@ -235,8 +235,10 @@ Clicking a box draws its dependency lines and shows why, its ArgoCD apps,
 where its pods run and Warden's latest investigation of it.
 
 It reads through the same catalogue as the collectors (nodes, ArgoCD
-Applications, per-namespace pods) plus one `probe_success` query, so the
-boundary above is unchanged. Proxmox is not observable from inside the
+Applications, per-namespace pods) plus two queries, `probe_success` and each
+node's disk busy share (`node_disk_io_time_seconds_total`, named through
+`node_uname_info`), so the boundary above is unchanged. A node whose disk was
+busy more than 90% of the last 5 minutes is amber, with the share as its reason. Proxmox is not observable from inside the
 cluster; its box is inferred from the nodes. Like everything in Warden, the
 map runs on the worker: when the worker is down, so is the map (the GitHub
 heartbeat watchdog covers that case).
@@ -286,6 +288,7 @@ Kuma monitors:
 | Errors | 5xx share of those requests |
 | Latency | p95 at the gateway (`istio_request_duration_milliseconds_bucket`) |
 | Saturation | the busiest container's CPU and the fullest container's memory, each against its limit |
+| Disk writes | bytes/s all the namespace's containers write (`container_fs_writes_bytes_total`); not graded, it shows who loads the shared disk |
 | Uptime Kuma | per monitor: state, 24h uptime, latest ping, cert days, the last 30 checks |
 
 Traffic, errors and latency exist only for services with a `*.lab.home`
