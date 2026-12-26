@@ -10,5 +10,5 @@ Warden · `internal/console/argo_absent_test.go:16` · go
 
 ## TestConsoleNamespaceWithoutArgo
 Warden · `internal/console/argo_absent_test.go:23` · go
-- Calls: `Console.Timeline` (internal/console/console.go:118)
+- Calls: `Console.Timeline` (internal/console/console.go:121)
 - Libraries: context, strings, testing

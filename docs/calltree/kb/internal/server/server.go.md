@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## Server.Start
 Warden · `internal/server/server.go:159` · go
-- Called by: `main` (cmd/warden-demo/main.go:41), `main` (main.go:43)
+- Called by: `main` (cmd/warden-demo/main.go:41), `main` (main.go:44)
 - Calls: `Server.investigate`, `Server.summaryLoop` (internal/server/summary.go:66), `Summary.enabled` (internal/server/summary.go:32)
 - Guessed: `Fixer.Poll`? (internal/fixer/fixer.go:440)
 - Tests: `TestFixerErrorStillJournalsAndNotifies` (internal/server/server_test.go:235), `setupWith` (internal/server/server_test.go:79)
@@ -65,7 +65,7 @@ Warden · `internal/server/server.go:349` · go
 
 ## Server.InvestigationURL
 Warden · `internal/server/server.go:368` · go
-- Called by: `Server.digestActions` (internal/server/server.go:385), `Server.send` (internal/server/server.go:349), `main` (registers) (main.go:43)
+- Called by: `Server.digestActions` (internal/server/server.go:385), `Server.send` (internal/server/server.go:349), `main` (registers) (main.go:44)
 - Tests: `TestPushLinksToTheConsole`? (internal/server/console_test.go:166)
 - Libraries: strings
 
@@ -77,7 +77,7 @@ Warden · `internal/server/server.go:376` · go
 ## Server.digestActions
 Warden · `internal/server/server.go:385` · go
 - Called by: `Server.investigate` (internal/server/server.go:253)
-- Calls: `Server.InvestigationURL`, `Server.page`, `ValidNamespace` (internal/console/console.go:80)
+- Calls: `Server.InvestigationURL`, `Server.page`, `ValidNamespace` (internal/console/console.go:83)
 
 ## Server.pageActions
 Warden · `internal/server/server.go:394` · go
@@ -86,7 +86,7 @@ Warden · `internal/server/server.go:394` · go
 
 ## Server.Routes
 Warden · `internal/server/server.go:403` · go
-- Called by: `main` (cmd/warden-demo/main.go:41), `main` (main.go:43)
+- Called by: `main` (cmd/warden-demo/main.go:41), `main` (main.go:44)
 - Calls: `Journal.ByRef` (internal/journal/journal.go:116), `Journal.Counts` (internal/journal/journal.go:129), `Journal.List` (internal/journal/journal.go:101), `Server.Accept`, `Server.consoleRoutes` (internal/server/console.go:46), `Server.credMetrics` (internal/server/console.go:431), `Server.historyJSON`, `Server.mapJSON`, `Server.servicesJSON`, `writeJSON`
 - Guessed: `Alert.Name`? (internal/alert/alert.go:44)
 - Tests: `TestConsoleOffWithoutBuilder`? (internal/server/console_test.go:177), `consoleServer`? (internal/server/console_test.go:25)
@@ -102,7 +102,7 @@ Warden · `internal/server/server.go:559` · go
 ## Server.servicesJSON
 Warden · `internal/server/server.go:594` · go
 - Called by: `Server.Routes` (internal/server/server.go:403), `Server.consoleRoutes` (internal/server/console.go:46)
-- Calls: `Builder.Build` (internal/services/services.go:169)
+- Calls: `Builder.Build` (internal/services/services.go:174)
 - Libraries: context, encoding, sync, time
 
 ## Server.historyJSON

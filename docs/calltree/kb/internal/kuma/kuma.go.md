@@ -15,7 +15,7 @@ Warden · `internal/kuma/kuma.go:54` · go
 
 ## Client.Fetch
 Warden · `internal/kuma/kuma.go:69` · go
-- Called by: `Builder.Build`?? (internal/services/services.go:169)
+- Called by: `Builder.Build`?? (internal/services/services.go:174)
 - Calls: `Client.Paths`, `Client.get`, `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34), `certDays`, `state`
 - Tests: `TestFetch` (internal/kuma/kuma_test.go:23), `TestKumaReadsOnlyThePublicStatusPage` (boundary_test.go:105)
 - Libraries: strconv

@@ -10,7 +10,7 @@ Warden · `internal/server/summary.go:32` · go
 
 ## ParseSummaryAt
 Warden · `internal/server/summary.go:35` · go
-- Called by: `main` (main.go:43)
+- Called by: `main` (main.go:44)
 - Tests: `TestParseSummaryAt` (internal/server/summary_test.go:13), `TestSummaryNext` (internal/server/summary_test.go:31)
 - Libraries: fmt, strconv, strings, time
 
@@ -37,7 +37,7 @@ Warden · `internal/server/summary.go:83` · go
 ## Server.BuildSummary
 Warden · `internal/server/summary.go:98` · go
 - Called by: `Server.SendSummary` (internal/server/summary.go:83)
-- Calls: `Builder.Build` (internal/services/services.go:169), `Journal.CountSince` (internal/journal/journal.go:121), `Server.diskLine`, `Server.investigationRows` (internal/server/console.go:277), `Server.now` (internal/server/server.go:204), `Server.pageActions` (internal/server/server.go:394), `Server.page` (internal/server/server.go:376), `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34)
+- Calls: `Builder.Build` (internal/services/services.go:174), `Journal.CountSince` (internal/journal/journal.go:121), `Server.diskLine`, `Server.investigationRows` (internal/server/console.go:277), `Server.now` (internal/server/server.go:204), `Server.pageActions` (internal/server/server.go:394), `Server.page` (internal/server/server.go:376), `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34)
 - Tests: `TestBuildSummary`? (internal/server/summary_test.go:52)
 - Libraries: fmt, sort, strings, time
 

@@ -6,7 +6,7 @@ generated_by: calltree
 ## Server.consoleRoutes
 Warden · `internal/server/console.go:46` · go
 - Called by: `Server.Routes` (internal/server/server.go:403)
-- Calls: `Console.Blast` (internal/console/console.go:426), `Console.Timeline` (internal/console/console.go:118), `Console.Traffic` (internal/console/console.go:354), `Journal.ByRef` (internal/journal/journal.go:116), `Schedule` (internal/creds/creds.go:90), `Server.investigationRows`, `Server.now` (internal/server/server.go:204), `Server.servicesJSON` (internal/server/server.go:594), `Server.signInRequired`, `Server.user`, `Server.withFixOutcomes`, `writeJSON` (internal/server/server.go:648)
+- Calls: `Console.Blast` (internal/console/console.go:431), `Console.Timeline` (internal/console/console.go:121), `Console.Traffic` (internal/console/console.go:359), `Journal.ByRef` (internal/journal/journal.go:116), `Schedule` (internal/creds/creds.go:90), `Server.investigationRows`, `Server.now` (internal/server/server.go:204), `Server.servicesJSON` (internal/server/server.go:594), `Server.signInRequired`, `Server.user`, `Server.withFixOutcomes`, `writeJSON` (internal/server/server.go:648)
 - Registers: `Server.handleDiagnosis`, `Server.handleInvestigate`
 - Libraries: context, encoding, net, strconv, time
 

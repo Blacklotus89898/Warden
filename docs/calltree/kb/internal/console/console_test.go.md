@@ -22,33 +22,33 @@ Warden · `internal/console/console_test.go:57` · go
 
 ## ts
 Warden · `internal/console/console_test.go:61` · go
-- Called by: `Console.journalEntries` (registers) (internal/console/console.go:238)
+- Called by: `Console.journalEntries` (registers) (internal/console/console.go:241)
 - Tests: `TestTimeline` (internal/console/console_test.go:86)
 - Libraries: time
 
 ## TestValidNamespace
 Warden · `internal/console/console_test.go:63` · go
-- Calls: `Console.Blast` (internal/console/console.go:426), `Console.Timeline` (internal/console/console.go:118), `Console.Traffic` (internal/console/console.go:354), `ValidNamespace` (internal/console/console.go:80)
+- Calls: `Console.Blast` (internal/console/console.go:431), `Console.Timeline` (internal/console/console.go:121), `Console.Traffic` (internal/console/console.go:359), `ValidNamespace` (internal/console/console.go:83)
 - Libraries: context, strings, testing
 
 ## TestTimeline
 Warden · `internal/console/console_test.go:86` · go
-- Calls: `Console.Timeline` (internal/console/console.go:118), `ts`
+- Calls: `Console.Timeline` (internal/console/console.go:121), `ts`
 - Libraries: context, encoding, strings, testing
 
 ## TestTimelineSourceFailsAlone
 Warden · `internal/console/console_test.go:153` · go
-- Calls: `Console.Timeline` (internal/console/console.go:118)
+- Calls: `Console.Timeline` (internal/console/console.go:121)
 - Libraries: context, testing
 
 ## TestTraffic
 Warden · `internal/console/console_test.go:164` · go
-- Calls: `Console.Traffic` (internal/console/console.go:354)
+- Calls: `Console.Traffic` (internal/console/console.go:359)
 - Libraries: context, strings, testing
 
 ## TestBlast
 Warden · `internal/console/console_test.go:187` · go
-- Calls: `Console.Blast` (internal/console/console.go:426)
+- Calls: `Console.Blast` (internal/console/console.go:431)
 - Libraries: context, testing
 
 ## TestConsoleHasChangeAndCheckCards
@@ -62,3 +62,8 @@ Warden · `internal/console/console_test.go:234` · go
 ## TestConsoleFixCardHasOutcomeWords
 Warden · `internal/console/console_test.go:247` · go
 - Libraries: strings, testing
+
+## TestTrafficCarriesProfilesURL
+Warden · `internal/console/console_test.go:256` · go
+- Calls: `Console.Traffic` (internal/console/console.go:359)
+- Libraries: context, strings, testing
