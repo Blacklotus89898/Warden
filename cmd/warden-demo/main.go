@@ -66,8 +66,8 @@ func main() {
 		J: j, Enabled: true, DailyCap: 40, Log: logger, Version: "demo",
 		Runner:     &investigate.Investigator{Kube: src, Metrics: src, KB: &kb.Index{Roots: []kb.Root{{Label: "davinci", Dir: kbDir}}}, Hosts: hosts},
 		Map:        &statusmap.Builder{Kube: src, Metrics: src, Hosts: hosts},
-		Services:   &services.Builder{Kube: src, Metrics: src, Kuma: src, Hosts: hosts, MonitorNS: demo.MonitorNS},
-		Console:    &console.Console{Kube: src, Metrics: src, J: j},
+		Services:   &services.Builder{Kube: src, Metrics: src, Kuma: src, Hosts: hosts, MonitorNS: demo.MonitorNS, ProfilesURL: demo.ProfilesURL},
+		Console:    &console.Console{Kube: src, Metrics: src, J: j, ProfilesURL: demo.ProfilesURL},
 		PublicURL:  "http://" + *addr,
 		UserHeader: "X-Authentik-Username",
 		Notify:     notify.Ntfy{}, // no URL: pushes are off

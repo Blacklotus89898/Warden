@@ -349,6 +349,7 @@ job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The
 | `WARDEN_DAILY_CAP` | `40` | pushes per UTC day; intake (investigations) is bounded at 4x |
 | `WARDEN_NTFY_URL` / `WARDEN_NTFY_TOPIC` | — / `warden` | digest push (empty URL = off) |
 | `WARDEN_GRAFANA_URL` | — | dashboard the digest's **Grafana** button opens (empty = no button) |
+| `WARDEN_PROFILES_URL` | — | Grafana flame graph (Pyroscope) dashboard. Each `/services` row and the console's Traffic card link to it with `var-namespace` and the shown range (empty or not an absolute http(s) URL = no links) |
 | `WARDEN_SUMMARY_AT` / `WARDEN_SUMMARY_TZ` | — / `UTC` | daily summary push at `HH:MM` in an IANA zone (empty = off) |
 | `WARDEN_VM_URL` | `http://vmsingle-vmstack.monitoring.svc:8428` | instant queries |
 | `WARDEN_KB_ROOTS` | — | `label=dir,label=dir` (git-synced markdown) |

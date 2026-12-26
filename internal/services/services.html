@@ -49,6 +49,7 @@ td.num.none { color: var(--grey); }
 .ns { font-weight: 600; }
 .apps, .flags { color: var(--muted); font-size: 12px; }
 .flags { color: var(--amber); }
+.prof { font-size: 12px; }
 .st { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
 .mons { display: flex; flex-direction: column; gap: 4px; }
 .mon { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; }
@@ -129,6 +130,17 @@ tr.detail td { background: var(--sunk); }
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
+// Link to the Grafana flame graph dashboard (WARDEN_PROFILES_URL) for one
+// namespace over the same range. Only http(s); anything else gives no link.
+function profilesLink(base, ns, range) {
+  let u;
+  try { u = new URL(base); } catch (_) { return null; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  u.searchParams.set("var-namespace", ns);
+  u.searchParams.set("var-service", "$__all");
+  if (/^[0-9]+[mhd]$/.test(range || "")) { u.searchParams.set("from", "now-" + range); u.searchParams.set("to", "now"); }
+  return u.href;
+}
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -290,6 +302,12 @@ function render(v) {
     first.append(head);
     if (s.apps && !(s.apps.length === 1 && s.apps[0] === s.namespace)) first.append(el("div", "apps", s.apps.join(", ")));
     if (s.flags && s.flags.length) first.append(el("div", "flags", s.flags.join(" · ")));
+    const pl = v.profilesUrl ? profilesLink(v.profilesUrl, s.namespace, hist.range) : null;
+    if (pl) {
+      const a = el("a", "prof", "flame graph →"); a.href = pl;
+      a.title = "CPU flame graph for " + s.namespace + " in Grafana (Pyroscope)";
+      const d = el("div"); d.append(a); first.append(d);
+    }
     tr.append(first);
     const g = s.signals || {};
     const hs = (hist.series || {})[s.namespace] || {};

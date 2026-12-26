@@ -176,3 +176,20 @@ func keys(m map[string]*Service) []string {
 	}
 	return out
 }
+
+func TestBuildCarriesProfilesURL(t *testing.T) {
+	b := &Builder{Kube: fakeKube{apps}, Metrics: fakeVM{}, ProfilesURL: "https://grafana.lab.home/d/profiles/profiles"}
+	v, err := b.Build(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.ProfilesURL != "https://grafana.lab.home/d/profiles/profiles" {
+		t.Errorf("ProfilesURL = %q", v.ProfilesURL)
+	}
+	page := string(Page)
+	for _, s := range []string{"profilesUrl", "var-namespace", "flame graph"} {
+		if !strings.Contains(page, s) {
+			t.Errorf("services page lacks %q", s)
+		}
+	}
+}

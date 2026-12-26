@@ -56,6 +56,10 @@ mapHosts: ""
 publicUrl: ""
 # Dashboard a push's Grafana button opens. Empty = no button.
 grafanaUrl: ""
+# Grafana flame graph dashboard (Pyroscope) that /services and the console link
+# to per namespace, e.g. https://grafana.example.com/d/profiles/profiles.
+# Warden adds var-namespace and the time range. Empty = no links.
+profilesUrl: ""
 
 summary:
   # HH:MM for a daily summary push; empty = off.

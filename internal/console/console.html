@@ -105,6 +105,17 @@ function el(tag, cls, text) {
   if (text !== undefined && text !== null) e.textContent = String(text);
   return e;
 }
+// Link to the Grafana flame graph dashboard (WARDEN_PROFILES_URL) for one
+// namespace over the same range. Only http(s); anything else gives no link.
+function profilesLink(base, ns, range) {
+  let u;
+  try { u = new URL(base); } catch (_) { return null; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  u.searchParams.set("var-namespace", ns);
+  u.searchParams.set("var-service", "$__all");
+  if (/^[0-9]+[mhd]$/.test(range || "")) { u.searchParams.set("from", "now-" + range); u.searchParams.set("to", "now"); }
+  return u.href;
+}
 function link(href, text) { const a = el("a", null, text); a.href = href; return a; }
 function safeURL(u) { try { const x = new URL(u, location.href); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : null; } catch (_) { return null; } }
 function when(ts) { const d = new Date(ts); return isNaN(d) ? "" : d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
@@ -461,12 +472,20 @@ async function namespace(ns) {
   }
   const gf = link("https://grafana.lab.home/d/service-health", "Grafana: Service health →"); gf.className = "small";
   const fh = el("div", "row"); fh.style.justifyContent = "space-between"; fh.style.marginBottom = "8px";
-  const left = el("div", "row"); left.append(el("h3", null, "Traffic"), rsel); fh.append(left, gf);
+  const left = el("div", "row"); left.append(el("h3", null, "Traffic"), rsel);
+  const links = el("div", "row"); links.append(gf); fh.append(left, links);
+  // Flame graph link: shown once the traffic answer says where profiles live.
+  function setProfiles(base) {
+    const href = base ? profilesLink(base, ns, rng) : null;
+    links.replaceChildren(gf);
+    if (href) { const pf = link(href, "Flame graph →"); pf.className = "small"; links.prepend(pf); }
+  }
   fc.replaceChildren(fh, chBox);
   async function loadTR() {
     chBox.replaceChildren(el("p", "muted", "loading…"));
     try {
       const t = await api("namespaces/" + encodeURIComponent(ns) + "/traffic?range=" + rng);
+      setProfiles(t.profilesUrl);
       const g = el("div", "charts");
       const panels = [
         ["requests", "Requests/s by status", (v) => v.toFixed(3) + "/s", (s) => s.labels.class || "all"],

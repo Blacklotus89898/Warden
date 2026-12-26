@@ -252,3 +252,20 @@ func TestConsoleFixCardHasOutcomeWords(t *testing.T) {
 		}
 	}
 }
+
+func TestTrafficCarriesProfilesURL(t *testing.T) {
+	c := &Console{Kube: fakeKube{}, Metrics: &fakeVM{}, Now: func() time.Time { return now }, ProfilesURL: "https://grafana.lab.home/d/profiles/profiles"}
+	tr, err := c.Traffic(context.Background(), "kavita", "1h")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tr.ProfilesURL != "https://grafana.lab.home/d/profiles/profiles" {
+		t.Errorf("ProfilesURL = %q", tr.ProfilesURL)
+	}
+	page := string(Page)
+	for _, s := range []string{"profilesUrl", "var-namespace", "Flame graph"} {
+		if !strings.Contains(page, s) {
+			t.Errorf("console page lacks %q", s)
+		}
+	}
+}

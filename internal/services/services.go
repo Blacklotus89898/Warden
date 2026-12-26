@@ -127,6 +127,8 @@ type View struct {
 	Errors    []string       `json:"errors,omitempty"`
 	// Note says where the list came from when it isn't Argo CD.
 	Note string `json:"note,omitempty"`
+	// ProfilesURL is the flame graph dashboard; the page adds var-namespace.
+	ProfilesURL string `json:"profilesUrl,omitempty"`
 }
 
 // Builder assembles a View.
@@ -136,6 +138,9 @@ type Builder struct {
 	Kuma    Kuma // nil: no monitors
 	// Hosts is the front-door label override shared with the status map.
 	Hosts map[string]string
+	// ProfilesURL is the Grafana flame graph dashboard each row links to
+	// (WARDEN_PROFILES_URL). Empty = no links.
+	ProfilesURL string
 	// MonitorNS maps a Kuma monitor name to its namespace when the name
 	// resolves to none on its own (WARDEN_KUMA_MAP).
 	MonitorNS map[string]string
@@ -171,7 +176,7 @@ func (b *Builder) Build(ctx context.Context) (*View, error) {
 	if b.Now != nil {
 		now = b.Now
 	}
-	v := &View{Generated: now().UTC(), Window: Window}
+	v := &View{Generated: now().UTC(), Window: Window, ProfilesURL: b.ProfilesURL}
 
 	var apps kube.List[kube.Application]
 	argoMissing := false
