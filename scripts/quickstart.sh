@@ -10,7 +10,7 @@
 # and helm call names the kind cluster's context: your current context and
 # other clusters are never read or changed.
 #
-# Needs docker, kind, kubectl and helm. From a checkout it builds Warden's
+# Needs docker, kind, kubectl, helm and jq. From a checkout it builds Warden's
 # image locally (your code); --from-release installs the published chart.
 # Env: QUICKSTART_TIMEOUT (seconds, default 600), QUICKSTART_NO_FORWARD=1
 # (skip the final port-forward, for CI).
@@ -30,13 +30,14 @@ say() { printf '\n==> %s\n' "$*"; }
 
 preflight() {
   local missing=0
-  for t in docker kind kubectl helm; do
+  for t in docker kind kubectl helm jq; do
     if ! command -v "$t" >/dev/null 2>&1; then
       case $t in
         docker) url=https://docs.docker.com/get-docker/ ;;
         kind) url=https://kind.sigs.k8s.io/docs/user/quick-start/#installation ;;
         kubectl) url=https://kubernetes.io/docs/tasks/tools/ ;;
         helm) url=https://helm.sh/docs/intro/install/ ;;
+        jq) url=https://jqlang.github.io/jq/download/ ;;
       esac
       echo "missing: $t (install: $url)"
       missing=1
@@ -48,7 +49,12 @@ preflight() {
 
 # investigations: the list from Warden's API, through the API server's service proxy.
 investigations() { k get --raw "/api/v1/namespaces/warden/services/warden:8080/proxy/investigations" 2>/dev/null; }
-first_id() { investigations | tr -d '\n' | grep -o '"ID": *"[^"]*"[^}]*"Alert": *"QuickstartContainerOOMKilled"' | head -1 | sed 's/.*"ID": *"\([^"]*\)".*/\1/'; }
+demo_ids() {
+  investigations | jq -ces '
+    if length != 1 or (.[0] | type) != "array" then error("expected investigation list")
+    else [.[0][] | select(.Alert == "QuickstartContainerOOMKilled" and .Namespace == "shop")
+          | .ID | select(type == "string" and length > 0)] end'
+}
 
 up() {
   local from_release=0
@@ -84,14 +90,31 @@ up() {
     k -n warden rollout status deployment/warden --timeout 120s >/dev/null
   fi
 
+  local before current
+  if ! before=$(demo_ids); then
+    echo "cannot read investigation baseline: check Warden readiness and retry"
+    exit 1
+  fi
   say "starting the demo app (cart runs out of memory)"
   k apply -f "$HERE/quickstart/demo.yaml" >/dev/null
 
   say "waiting for Warden's first investigation (up to ${TIMEOUT}s)"
   local start=$SECONDS id=""
   while [ $((SECONDS - start)) -lt "$TIMEOUT" ]; do
-    id=$(first_id || true)
-    [ -n "$id" ] && break
+    if current=$(demo_ids); then
+      id=$(jq -r --argjson before "$before" '(. - $before)[0] // empty' <<<"$current")
+      if [ -n "$id" ]; then
+        echo "  investigated: $id"
+        break
+      fi
+      if [ "${QUICKSTART_REQUIRE_NEW:-0}" != 1 ]; then
+        id=$(jq -r '.[0] // empty' <<<"$current")
+        if [ -n "$id" ]; then
+          echo "  reusing existing investigation: $id"
+          break
+        fi
+      fi
+    fi
     printf '  waiting for the first investigation… (%ss)\n' $((SECONDS - start))
     sleep 10
   done
@@ -99,7 +122,6 @@ up() {
     echo "no investigation after ${TIMEOUT}s: run '$0 status' and see docs/quickstart.md (Troubleshooting)"
     exit 1
   fi
-  echo "  investigated: $id"
   echo "$id" > "${TMPDIR:-/tmp}/warden-quickstart.id"
 
   if [ -z "${QUICKSTART_NO_FORWARD:-}" ]; then
