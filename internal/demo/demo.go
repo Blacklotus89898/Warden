@@ -53,6 +53,9 @@ var Apps = []App{
 // (WARDEN_KUMA_MAP in a real deployment).
 var MonitorNS = map[string]string{"Istio gateway": "istio-system", "VictoriaMetrics": "monitoring"}
 
+// ProfilesURL is where the demo's flame graph links point (no Grafana runs).
+const ProfilesURL = "https://grafana.lab.home/d/profiles/profiles"
+
 // Nodes are the fixture's two k3s nodes.
 var Nodes = []string{"cp-1", "worker-1"}
 

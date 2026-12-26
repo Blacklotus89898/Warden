@@ -68,7 +68,7 @@ spec:
             - name: WARDEN_NTFY_TOPIC
               value: {{ $.Values.notify.ntfy.topic | quote }}
             {{- end }}
-            {{- range $name, $v := dict "WARDEN_KB_ROOTS" .Values.kb.roots "WARDEN_MAP_HOSTS" .Values.mapHosts "WARDEN_PUBLIC_URL" .Values.publicUrl "WARDEN_GRAFANA_URL" .Values.grafanaUrl "WARDEN_SUMMARY_AT" .Values.summary.at "WARDEN_SUMMARY_TZ" .Values.summary.tz }}
+            {{- range $name, $v := dict "WARDEN_KB_ROOTS" .Values.kb.roots "WARDEN_MAP_HOSTS" .Values.mapHosts "WARDEN_PUBLIC_URL" .Values.publicUrl "WARDEN_GRAFANA_URL" .Values.grafanaUrl "WARDEN_PROFILES_URL" .Values.profilesUrl "WARDEN_SUMMARY_AT" .Values.summary.at "WARDEN_SUMMARY_TZ" .Values.summary.tz }}
             {{- if $v }}
             - name: {{ $name }}
               value: {{ $v | quote }}

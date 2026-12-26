@@ -64,6 +64,9 @@ type Console struct {
 	Metrics Metrics
 	J       Journal
 	Now     func() time.Time
+	// ProfilesURL is the Grafana flame graph dashboard the Traffic card
+	// links to (WARDEN_PROFILES_URL). Empty = no link.
+	ProfilesURL string
 }
 
 func (c *Console) now() time.Time {
@@ -325,6 +328,8 @@ type Traffic struct {
 	Step      string                 `json:"step"`
 	Series    map[string][]vm.Series `json:"series"`
 	Errors    []string               `json:"errors,omitempty"`
+	// ProfilesURL is the flame graph dashboard; the page adds var-namespace.
+	ProfilesURL string `json:"profilesUrl,omitempty"`
 }
 
 // TrafficQueries returns the range expressions for ns, keyed by panel.
@@ -360,7 +365,7 @@ func (c *Console) Traffic(ctx context.Context, ns, rng string) (*Traffic, error)
 		return nil, fmt.Errorf("console: range must be one of 1h, 6h, 24h, 7d")
 	}
 	end := c.now()
-	t := &Traffic{Namespace: ns, Range: rng, Step: r.Step.String(), Series: map[string][]vm.Series{}}
+	t := &Traffic{Namespace: ns, Range: rng, Step: r.Step.String(), Series: map[string][]vm.Series{}, ProfilesURL: c.ProfilesURL}
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	for name, expr := range TrafficQueries(ns, r) {

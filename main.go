@@ -10,6 +10,7 @@ import (
 	"flag"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -135,6 +136,11 @@ func main() {
 		logger.Error("WARDEN_FIX_CEILING not understood: using 2Gi", "err", err)
 		ceiling = fix.DefaultCeilingMi
 	}
+	// Grafana flame graph dashboard for the /services and console links.
+	profiles := linkURL(os.Getenv("WARDEN_PROFILES_URL"))
+	if profiles == "" && os.Getenv("WARDEN_PROFILES_URL") != "" {
+		logger.Error("WARDEN_PROFILES_URL must be an absolute http(s) URL: no flame graph links")
+	}
 	srv := &server.Server{
 		J: j, Enabled: enabled, DailyCap: daily, Log: logger, Version: version,
 		Runner: &investigate.Investigator{
@@ -145,8 +151,8 @@ func main() {
 			Ceiling: ceiling,
 		},
 		Map:      &statusmap.Builder{Kube: kc, Metrics: metrics, Hosts: hosts},
-		Services: &services.Builder{Kube: kc, Metrics: metrics, Kuma: kumaClient, Hosts: hosts, MonitorNS: monNS},
-		Console:  &console.Console{Kube: kc, Metrics: metrics, J: j},
+		Services: &services.Builder{Kube: kc, Metrics: metrics, Kuma: kumaClient, Hosts: hosts, MonitorNS: monNS, ProfilesURL: profiles},
+		Console:  &console.Console{Kube: kc, Metrics: metrics, J: j, ProfilesURL: profiles},
 		// Pushes link to their investigation here; the gateway puts /console
 		// behind authentik, which sets the user header on every request.
 		PublicURL:  os.Getenv("WARDEN_PUBLIC_URL"),
@@ -184,6 +190,16 @@ func main() {
 	sctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	_ = hs.Shutdown(sctx)
+}
+
+// linkURL keeps an absolute http(s) URL for a page link and drops anything
+// else, so a bad setting means no link rather than a javascript: href.
+func linkURL(s string) string {
+	u, err := url.Parse(s)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return ""
+	}
+	return s
 }
 
 func envOr(k, def string) string {

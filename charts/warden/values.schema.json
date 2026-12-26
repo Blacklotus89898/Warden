@@ -131,6 +131,9 @@
     "grafanaUrl": {
       "type": "string"
     },
+    "profilesUrl": {
+      "type": "string"
+    },
     "summary": {
       "type": "object",
       "additionalProperties": false,

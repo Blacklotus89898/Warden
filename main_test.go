@@ -24,3 +24,18 @@ func TestAuthFromEnvOIDC(t *testing.T) {
 		t.Fatalf("auth %+v user %q err %v", auth, user, err)
 	}
 }
+
+func TestLinkURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"":                                    "",
+		"https://grafana.lab.home/d/profiles": "https://grafana.lab.home/d/profiles",
+		"http://grafana.lab.home/d/profiles":  "http://grafana.lab.home/d/profiles",
+		"javascript:alert(1)":                 "",
+		"grafana.lab.home/d/profiles":         "",
+		"https://":                            "",
+	} {
+		if got := linkURL(in); got != want {
+			t.Errorf("linkURL(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

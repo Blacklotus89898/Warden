@@ -47,6 +47,7 @@ namespaces that have metrics.
 | `mapHosts` | `""` | status map hosts (README "Status map") |
 | `publicUrl` | `""` | Warden's URL, for links in digests |
 | `grafanaUrl` | `""` | Grafana base URL, for links from the console |
+| `profilesUrl` | `""` | Grafana flame graph dashboard; `/services` rows and the console link to it per namespace |
 | `summary.at` | `""` | daily summary time, `HH:MM` |
 | `summary.tz` | `""` | its time zone, e.g. `America/Toronto` |
 | `fix.enabled` | `false` | open suggested fixes as pull requests |
