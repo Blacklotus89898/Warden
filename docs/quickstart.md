@@ -8,13 +8,19 @@ cluster: every command names the `kind-warden-quickstart` context.
 ## You need
 
 - [docker](https://docs.docker.com/get-docker/) (running), [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation),
-  [kubectl](https://kubernetes.io/docs/tasks/tools/) and [helm](https://helm.sh/docs/intro/install/) 3.8 or later
+  [kubectl](https://kubernetes.io/docs/tasks/tools/), [helm](https://helm.sh/docs/intro/install/) 3.8 or later and [jq](https://jqlang.github.io/jq/download/)
 - about 8 GB of free RAM, and a network connection (the Prometheus stack is
   the big download)
 - a checkout of this repo: the script builds Warden's image from it. To use
   the published chart and image instead, add `--from-release`.
 
 ## Run it
+
+On reruns, the script labels an existing shop investigation as reused. For a fresh
+check use `QUICKSTART_REQUIRE_NEW=1 scripts/quickstart.sh up`. This waits for an ID
+absent from the API list sampled before applying the demo. An unchanged app may
+produce no new alert and time out. A new ID alone cannot prove what caused it.
+Run `bash scripts/quickstart_test.sh` to test selection offline with Bash and jq.
 
 ```bash
 scripts/quickstart.sh up
