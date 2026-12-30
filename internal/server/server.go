@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Blacklotus89898/Warden/internal/alert"
@@ -108,11 +109,16 @@ type Server struct {
 	// request is this user and UserHeader is ignored. Only safe when Warden is
 	// reached through kubectl port-forward (the chart refuses an Ingress).
 	LocalUser string
+	// APIToken returns the bearer token POST /alerts and GET /investigations
+	// need (WARDEN_API_TOKEN_FILE), read per request so a rotated Secret needs
+	// no restart. nil = no token: anything that reaches the port may call them.
+	APIToken func() (string, error)
 	// Fixer opens fix PRs for an investigation's proposals; nil = proposals
 	// stay in the bundle only.
 	Fixer FixHandler
 
-	queue chan job
+	queue        chan job
+	unauthorized atomic.Int64 // alert posts refused by the API token
 
 	// Worker-only state (one goroutine): no lock. Lost on restart, which at
 	// worst sends one extra digest.
@@ -406,7 +412,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 		writeJSON(w, map[string]any{"status": "ok", "version": s.Version, "enabled": s.Enabled})
 	})
 	// Alertmanager webhook (receiver "warden"). In-cluster ClusterIP only.
-	mux.HandleFunc("POST /alerts", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("POST /alerts", s.needToken(s.alertRejected, func(w http.ResponseWriter, r *http.Request) {
 		var p alert.Payload
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&p); err != nil {
 			http.Error(w, "bad payload: "+err.Error(), http.StatusBadRequest)
@@ -414,9 +420,9 @@ func (s *Server) Routes(mux *http.ServeMux) {
 		}
 		n := s.Accept(r.Context(), p)
 		writeJSON(w, map[string]int{"queued": n})
-	})
+	}))
 	// Read-only: recent investigations, and one bundle with its trail.
-	mux.HandleFunc("GET /investigations", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /investigations", s.needToken(nil, func(w http.ResponseWriter, r *http.Request) {
 		limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
 		evs, err := s.J.List(r.Context(), KindInvestigated, limit)
 		if err != nil {
@@ -440,8 +446,8 @@ func (s *Server) Routes(mux *http.ServeMux) {
 			out = append(out, row{ID: b.ID, TS: e.TS, Alert: b.Alert.Name(), Namespace: b.Namespace, Duration: b.Duration, Problems: p})
 		}
 		writeJSON(w, out)
-	})
-	mux.HandleFunc("GET /investigations/{id}", func(w http.ResponseWriter, r *http.Request) {
+	}))
+	mux.HandleFunc("GET /investigations/{id}", s.needToken(nil, func(w http.ResponseWriter, r *http.Request) {
 		evs, err := s.J.ByRef(r.Context(), r.PathValue("id"))
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -452,7 +458,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 			return
 		}
 		writeJSON(w, evs)
-	})
+	}))
 	// Status map (read-only): the page, and the JSON it polls. Exposed on
 	// the gateway by path prefix /map only — /investigations stays in-cluster.
 	mux.HandleFunc("GET /map", func(w http.ResponseWriter, r *http.Request) {
@@ -547,6 +553,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 			enabled = 1
 		}
 		fmt.Fprintf(&b, "# HELP warden_enabled 1 when Warden investigates alerts.\n# TYPE warden_enabled gauge\nwarden_enabled %d\n", enabled)
+		s.tokenMetrics(&b)
 		s.credMetrics(&b)
 		fmt.Fprintf(&b, "# HELP warden_build_info Running build.\n# TYPE warden_build_info gauge\nwarden_build_info{version=%q} 1\n", s.Version)
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")

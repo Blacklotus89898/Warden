@@ -20,6 +20,15 @@ metrics:
   # kube-prometheus-stack installed as "kube-prometheus-stack" in monitoring.
   url: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
 
+api:
+  # The bearer token POST /alerts and GET /investigations need. Empty: the
+  # chart generates one into Secret <release>-api and keeps it on upgrades.
+  # With Argo CD or another tool that only renders the chart, set
+  # existingSecret (a Secret with key "token"): it would get a new token on
+  # every sync otherwise.
+  existingSecret: ""
+  token: ""
+
 auth:
   # local: one fixed user, reached only through kubectl port-forward (the
   #   chart refuses an Ingress with it).
@@ -128,9 +137,10 @@ vmRule:
   labels: {}
 
 networkPolicy:
-  # Admit the Warden port only from these namespaces (Alertmanager's, and an
-  # ingress controller's if you use one).
-  enabled: false
+  # Admit the Warden port only from these namespaces: Alertmanager's and
+  # Prometheus's, and an ingress controller's if you use one. Empty = nobody.
+  # Needs a CNI that enforces NetworkPolicy.
+  enabled: true
   allowedNamespaces: [monitoring]
 
 nodeSelector: {}

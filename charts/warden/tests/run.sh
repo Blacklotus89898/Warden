@@ -27,19 +27,48 @@ def=$(render)
 [ "$(env_of "$def" WARDEN_VM_URL)" = "http://kube-prometheus-stack-prometheus.monitoring.svc:9090" ] || fail "defaults: WARDEN_VM_URL"
 [ -z "$(env_of "$def" WARDEN_AUTH_JWKS_URL)" ] || fail "defaults: no JWKS"
 [ "$(env_of "$def" GOMEMLIMIT)" = 217MiB ] || fail "defaults: GOMEMLIMIT 217MiB, got $(env_of "$def" GOMEMLIMIT)"
-for k in Secret Ingress NetworkPolicy; do [ -z "$(doc "$def" $k)" ] || fail "defaults: no $k"; done
+[ -z "$(doc "$def" Ingress)" ] || fail "defaults: no Ingress"
+
+# API token: on by default, from a Secret mounted as a file.
+api_secret() { yq 'select(.kind == "Deployment") | .spec.template.spec.volumes[] | select(.name == "api") | .secret.secretName' <<<"$1"; }
+api_mount() { yq 'select(.kind == "Deployment") | .spec.template.spec.containers[0].volumeMounts[] | select(.name == "api") | .mountPath' <<<"$1"; }
+[ "$(env_of "$def" WARDEN_API_TOKEN_FILE)" = "$(api_mount "$def")/token" ] || fail "defaults: WARDEN_API_TOKEN_FILE is inside the api mount"
+[ "$(api_secret "$def")" = warden-api ] || fail "defaults: Secret warden-api mounted"
+[ "$(yq 'select(.kind == "Secret") | .metadata.name' <<<"$def")" = warden-api ] || fail "defaults: only Secret warden-api rendered"
+[ "$(yq 'select(.kind == "Secret") | .data.token | @base64d | length' <<<"$def")" = 40 ] || fail "defaults: generated token has 40 characters"
+own=$(render --set api.token=my-own-token-0123)
+[ "$(yq 'select(.kind == "Secret") | .data.token | @base64d' <<<"$own")" = my-own-token-0123 ] || fail "api.token: used as given"
+ext=$(render --set api.existingSecret=my-api)
+[ -z "$(doc "$ext" Secret)" ] || fail "api.existingSecret must not render a Secret"
+[ "$(api_secret "$ext")" = my-api ] || fail "api.existingSecret: my-api mounted"
+err=$(render --set api.token=short 2>&1 >/dev/null) && fail "schema: a short api.token rendered"
+err=$(render --set api.token=my-own-token-0123 --set api.existingSecret=my-api 2>&1 >/dev/null) && fail "guard: api.token with api.existingSecret rendered"
+grep -q 'pick one' <<<"$err" || fail "guard message (api token): $err"
+# helm upgrade --reuse-values from a chart without the api key.
+render --set api=null >/dev/null || fail "api=null (old values) must render"
+
+# NetworkPolicy: on by default; an empty list admits nobody (a rule with an
+# empty "from" would admit everybody).
+np() { yq -o=json -I=0 "select(.kind == \"NetworkPolicy\") | .spec.ingress$2" <<<"$1"; }
+[ "$(np "$def" '[0].from[].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]')" = '"monitoring"' ] || fail "defaults: NetworkPolicy admits monitoring only"
+[ "$(np "$(render --set 'networkPolicy.allowedNamespaces=null')" '')" = '[]' ] || fail "networkPolicy: null list admits nobody"
+[ "$(np "$(render --set-json 'networkPolicy.allowedNamespaces=[]')" '')" = '[]' ] || fail "networkPolicy: empty list admits nobody"
+[ -z "$(doc "$(render --set networkPolicy.enabled=false)" NetworkPolicy)" ] || fail "networkPolicy.enabled=false: none"
 [ "$(yq 'select(.kind == "Deployment") | .spec.strategy.type' <<<"$def")" = Recreate ] || fail "defaults: Recreate"
 [ "$(yq 'select(.kind == "Deployment") | .spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem' <<<"$def")" = true ] || fail "defaults: read-only root fs"
 
 fixr=$(render -f $tests/values-fix-servicemonitor.yaml)
 [ "$(env_of "$fixr" WARDEN_FIX_ENABLED)" = true ] || fail "fix: WARDEN_FIX_ENABLED"
 [ -n "$(env_of "$fixr" WARDEN_FIX_TOKEN_FILE)" ] || fail "fix: token file"
-[ "$(yq 'select(.kind == "Deployment") | .spec.template.spec.volumes[] | select(.secret) | .secret.secretName' <<<"$fixr")" = my-gh ] || fail "fix: Secret my-gh mounted"
-[ -z "$(doc "$fixr" Secret)" ] || fail "fix: existingSecret must not render a Secret"
+[ "$(yq 'select(.kind == "Deployment") | .spec.template.spec.volumes[] | select(.name == "github") | .secret.secretName' <<<"$fixr")" = my-gh ] || fail "fix: Secret my-gh mounted"
+[ "$(yq 'select(.kind == "Secret") | .metadata.name' <<<"$fixr")" = warden-api ] || fail "fix: existingSecret must not render a GitHub Secret"
 [ -n "$(doc "$fixr" ServiceMonitor)" ] || fail "fix: ServiceMonitor"
 
 oidc=$(render -f $tests/values-oidc-ingress.yaml)
 [ -n "$(doc "$oidc" Ingress)" ] || fail "oidc: Ingress"
+# Only the pages: never /, /alerts, /investigations or /metrics.
+paths=$(yq 'select(.kind == "Ingress") | .spec.rules[].http.paths[] | .pathType + " " + .path' <<<"$oidc" | sort | paste -sd, -)
+[ "$paths" = "Exact /map,Exact /map.json,Exact /services.json,Prefix /console,Prefix /services" ] || fail "oidc: Ingress paths are $paths"
 [ -n "$(env_of "$oidc" WARDEN_AUTH_JWKS_URL)" ] || fail "oidc: JWKS"
 [ -z "$(env_of "$oidc" WARDEN_LOCAL_USER)" ] || fail "oidc: no local user"
 
@@ -61,10 +90,11 @@ done
 mnt=$(yq 'select(.kind == "Deployment") | .spec.template.spec.containers[0].volumeMounts[] | select(.name == "github") | .mountPath' <<<"$fixr")
 [ "$mnt/token" = "$(env_of "$fixr" WARDEN_FIX_TOKEN_FILE)" ] || fail "fix: token file is inside the Secret mount ($mnt)"
 tok=$(render --set fix.enabled=true --set fix.repo=a/b --set fix.token=x)
-[ "$(yq 'select(.kind == "Secret") | .metadata.name' <<<"$tok")" = warden-github ] || fail "fix.token: Secret warden-github rendered"
+yq 'select(.kind == "Secret") | .metadata.name' <<<"$tok" | grep -qx warden-github || fail "fix.token: Secret warden-github rendered"
 lab=$(render --set serviceMonitor.enabled=true --set prometheusRule.enabled=true --set serviceMonitor.labels.release=kps --set prometheusRule.labels.release=kps)
 [ "$(yq 'select(.kind == "ServiceMonitor") | .metadata.labels.release' <<<"$lab")" = kps ] || fail "serviceMonitor.labels applied"
 [ "$(yq 'select(.kind == "PrometheusRule") | .metadata.labels.release' <<<"$lab")" = kps ] || fail "prometheusRule.labels applied"
+grep -q 'warden_alerts_unauthorized_total' <<<"$lab" || fail "prometheusRule: WardenRejectingAlerts"
 err=$(render --set prometheusRule.enabled=true 2>&1 >/dev/null) && fail "guard: PrometheusRule without ServiceMonitor rendered (WardenDown would always fire)"
 grep -q 'serviceMonitor.enabled' <<<"$err" || fail "guard message (rule without scrape): $err"
 err=$(render --set vmRule.enabled=true 2>&1 >/dev/null) && fail "guard: VMRule without VMServiceScrape rendered"

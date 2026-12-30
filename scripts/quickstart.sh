@@ -19,6 +19,7 @@ export MSYS_NO_PATHCONV=1 # Git Bash on Windows: keep /api/... paths as written
 
 CLUSTER=warden-quickstart
 CTX=kind-$CLUSTER
+CHART=oci://ghcr.io/blacklotus89898/charts/warden
 KPS_VERSION=96.9.5
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
@@ -46,9 +47,11 @@ preflight() {
   docker info >/dev/null 2>&1 || { echo "docker is installed but not running"; exit 1; }
 }
 
-# investigations: the list from Warden's API, through the API server's service proxy.
-investigations() { k get --raw "/api/v1/namespaces/warden/services/warden:8080/proxy/investigations" 2>/dev/null; }
-first_id() { investigations | tr -d '\n' | grep -o '"ID": *"[^"]*"[^}]*"Alert": *"QuickstartContainerOOMKilled"' | head -1 | sed 's/.*"ID": *"\([^"]*\)".*/\1/'; }
+# investigations: the list from the console's API (local mode: one user, no
+# sign-in), through the API server's service proxy. /investigations needs the
+# API token, and that proxy drops Authorization headers.
+investigations() { k get --raw "/api/v1/namespaces/warden/services/warden:8080/proxy/console/api/investigations" 2>/dev/null; }
+first_id() { investigations | tr -d '\n' | grep -o '"id": *"[^"]*"[^}]*"alert": *"QuickstartContainerOOMKilled"' | head -1 | sed 's/.*"id": *"\([^"]*\)".*/\1/'; }
 
 up() {
   local from_release=0
@@ -62,6 +65,19 @@ up() {
     kind create cluster --name "$CLUSTER" --wait 120s
   fi
 
+  # One token, in Warden's namespace and in Alertmanager's. Kept on a rerun.
+  local ns token
+  for ns in monitoring warden; do
+    k get namespace "$ns" >/dev/null 2>&1 || k create namespace "$ns" >/dev/null
+  done
+  if ! k -n warden get secret warden-token >/dev/null 2>&1; then
+    token=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+    for ns in monitoring:warden-api warden:warden-token; do
+      printf 'apiVersion: v1\nkind: Secret\nmetadata: {name: %s, namespace: %s}\nstringData: {token: "%s"}\n' \
+        "${ns#*:}" "${ns%%:*}" "$token" | k apply -f - >/dev/null
+    done
+  fi
+
   say "installing kube-prometheus-stack $KPS_VERSION (the big download)"
   h repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update >/dev/null
   h upgrade --install kps prometheus-community/kube-prometheus-stack --version "$KPS_VERSION" \
@@ -69,7 +85,12 @@ up() {
 
   if [ "$from_release" = 1 ]; then
     say "installing Warden from the published chart"
-    h upgrade --install warden oci://ghcr.io/blacklotus89898/charts/warden \
+    local token_args=()
+    # Charts up to 0.3.0 have no API token.
+    if helm show values "$CHART" | tr -d '\r' | grep '^api:' >/dev/null; then
+      token_args=(--set api.existingSecret=warden-token)
+    fi
+    h upgrade --install warden "$CHART" ${token_args[@]+"${token_args[@]}"} \
       -n warden --create-namespace --wait --timeout 5m
   else
     say "building Warden from this checkout"
@@ -78,6 +99,7 @@ up() {
     say "installing Warden from charts/warden"
     h upgrade --install warden "$ROOT/charts/warden" -n warden --create-namespace \
       --set image.repository=warden --set image.tag=dev --set image.pullPolicy=Never \
+      --set api.existingSecret=warden-token \
       --wait --timeout 5m
     # A rebuilt dev image keeps its tag: restart so a rerun runs the new one.
     k -n warden rollout restart deployment/warden >/dev/null

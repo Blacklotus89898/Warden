@@ -139,6 +139,9 @@ outside the digest cap.
 - **Untrusted input:** alert labels, events and logs are all treated as
   untrusted. Everything leaving the journal is redacted, because ntfy is
   unauthenticated on the LAN.
+- **Alert intake:** with `WARDEN_API_TOKEN_FILE` set, `POST /alerts` and
+  `GET /investigations` need its bearer token. A refused alert is counted
+  (`warden_alerts_unauthorized_total`), never journaled.
 - **Rate limits:** one investigation per firing (deduplicated by
   fingerprint and `startsAt`), one worker, a bounded queue, a daily cap on
   pushes and a daily intake bound of 4x that cap. Every skip is journaled.
@@ -316,9 +319,9 @@ grouped as on the Kuma status page.
 
 | | |
 |---|---|
-| `POST /alerts` | alertmanager webhook (receiver `warden`) |
-| `GET /investigations` | recent investigations |
-| `GET /investigations/{id}` | one bundle with its journal trail |
+| `POST /alerts` | alertmanager webhook (receiver `warden`); needs the API token when `WARDEN_API_TOKEN_FILE` is set |
+| `GET /investigations` | recent investigations (same token) |
+| `GET /investigations/{id}` | one bundle with its journal trail (same token) |
 | `GET /map` | the status map page: host → nodes → platform → observability → apps → front doors |
 | `GET /map.json` | the data behind it (rebuilt at most every 15s) |
 | `GET /console` | the operator console (behind authentik at the gateway) |
@@ -334,7 +337,7 @@ grouped as on the Kuma status page.
 | `GET /services` | the services page: golden signals + Uptime Kuma per namespace |
 | `GET /services.json` | the data behind it (rebuilt at most every 30s) |
 | `GET /services/history.json?range=6h\|24h\|7d\|30d` | per-namespace signal history behind the graphs (reused for one step, at most 5m) |
-| `GET /metrics` | journal events by kind, `warden_enabled` |
+| `GET /metrics` | journal events by kind, `warden_enabled`, `warden_alerts_unauthorized_total` |
 | `GET /health` | liveness |
 
 ## Configuration
@@ -347,6 +350,7 @@ job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The
 |---|---|---|
 | `WARDEN_ENABLED` | `true` | `false` = journal only |
 | `WARDEN_DAILY_CAP` | `40` | pushes per UTC day; intake (investigations) is bounded at 4x |
+| `WARDEN_API_TOKEN_FILE` | — | file holding the bearer token `POST /alerts` and `GET /investigations` need (`Authorization: Bearer …`; Alertmanager: `http_config.authorization.credentials_file`). Re-read per request, so a rotated Secret needs no restart. Set but missing or empty: Warden refuses to start. Unset: anything that reaches the port may call both. The Helm chart always sets it |
 | `WARDEN_NTFY_URL` / `WARDEN_NTFY_TOPIC` | — / `warden` | digest push (empty URL = off) |
 | `WARDEN_GRAFANA_URL` | — | dashboard the digest's **Grafana** button opens (empty = no button) |
 | `WARDEN_PROFILES_URL` | — | Grafana flame graph (Pyroscope) dashboard. Each `/services` row and the console's Traffic card link to it with `var-namespace` and the shown range (empty or not an absolute http(s) URL = no links) |

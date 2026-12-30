@@ -44,6 +44,11 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
 {{- .Values.fix.existingSecret | default (printf "%s-github" (include "warden.fullname" .)) -}}
 {{- end -}}
 
+{{/* The Secret holding the API token (key "token"). */}}
+{{- define "warden.apiSecret" -}}
+{{- (.Values.api | default dict).existingSecret | default (printf "%s-api" (include "warden.fullname" .)) -}}
+{{- end -}}
+
 {{/* Warden's own alerts, shared by the PrometheusRule and the VMRule. */}}
 {{- define "warden.alertRules" -}}
 - alert: WardenDown
@@ -60,7 +65,14 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" }}
     severity: warning
   annotations:
     summary: "Warden can't push investigation digests"
-    description: "Bundles are still journaled (GET /investigations). Check the ntfy server in notify.ntfy.url."
+    description: "Bundles are still journaled (/console). Check the ntfy server in notify.ntfy.url."
+- alert: WardenRejectingAlerts
+  expr: increase(warden_alerts_unauthorized_total[15m]) > 0
+  labels:
+    severity: warning
+  annotations:
+    summary: "Warden is refusing alerts: missing or wrong API token"
+    description: "Those alerts are not investigated. Alertmanager's receiver must send the token in Secret {{ include "warden.apiSecret" . }} (key token). If it already does, something else is posting to /alerts."
 - alert: WardenSkippingAlerts
   expr: increase(warden_journal_events_total{kind="alert.skipped"}[1h]) > 5
   labels:
