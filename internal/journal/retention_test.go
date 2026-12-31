@@ -2,8 +2,9 @@ package journal
 
 import (
 	"context"
-	"log/slog"
+	"errors"
 	"io"
+	"log/slog"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -136,7 +137,7 @@ func TestPruneSeenKeys(t *testing.T) {
 	if err != nil || got.Seen != 1 {
 		t.Fatalf("Prune = %+v (%v), want 1 seen key", got, err)
 	}
-	if err := j.Claim(bg, "new"); err != ErrSeen {
+	if err := j.Claim(bg, "new"); !errors.Is(err, ErrSeen) {
 		t.Errorf("recent key was pruned: %v", err)
 	}
 	if err := j.Claim(bg, "old"); err != nil {
