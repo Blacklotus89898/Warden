@@ -69,6 +69,13 @@ func main() {
 		os.Exit(1)
 	}
 	defer j.Close()
+	// Journal retention (Homelab ADR 0011 amendment 2026-12-30). A value that
+	// doesn't parse keeps everything: misconfiguration never deletes.
+	if days, err := journal.RetentionDays(os.Getenv("WARDEN_RETENTION_DAYS")); err != nil {
+		logger.Error("journal retention off", "err", err)
+	} else {
+		go journal.RunRetention(ctx, j, days, logger)
+	}
 
 	kc, err := kube.InCluster()
 	if err != nil {

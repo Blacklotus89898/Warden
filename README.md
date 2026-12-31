@@ -352,6 +352,7 @@ job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The
 | `WARDEN_DAILY_CAP` | `40` | pushes per UTC day; intake (investigations) is bounded at 4x |
 | `WARDEN_API_TOKEN_FILE` | — | file holding the bearer token `POST /alerts` and `GET /investigations` need (`Authorization: Bearer …`; Alertmanager: `http_config.authorization.credentials_file`). Re-read per request, so a rotated Secret needs no restart. Set but missing or empty: Warden refuses to start. Unset: anything that reaches the port may call both. The Helm chart always sets it |
 | `WARDEN_NTFY_URL` / `WARDEN_NTFY_TOPIC` | — / `warden` | digest push (empty URL = off) |
+| `WARDEN_RETENTION_DAYS` | `0` (keep everything) | prune journal events and dedup keys older than this many days, at start and every 24h. Diagnoses, fix records and every event of their investigations are kept forever (the database refuses to delete them); each run journals `journal.pruned`. `/metrics` counters include pruned events, so they never drop. The file stops growing but doesn't shrink |
 | `WARDEN_GRAFANA_URL` | — | dashboard the digest's **Grafana** button opens (empty = no button) |
 | `WARDEN_PROFILES_URL` | — | Grafana flame graph (Pyroscope) dashboard. Each `/services` row and the console's Traffic card link to it with `var-namespace` and the shown range (empty or not an absolute http(s) URL = no links) |
 | `WARDEN_SUMMARY_AT` / `WARDEN_SUMMARY_TZ` | — / `UTC` | daily summary push at `HH:MM` in an IANA zone (empty = off) |
@@ -440,7 +441,7 @@ internal/vm            VictoriaMetrics instant and range queries
 internal/kb            knowledge-base search over git-synced markdown
 internal/kuma          Uptime Kuma public status page (two fixed GETs)
 internal/door          front-door URL → namespace
-internal/journal       append-only SQLite
+internal/journal       append-only SQLite (deletes only by retention)
 internal/redact        redaction before anything leaves the journal
 internal/notify        ntfy digest
 internal/statusmap     /map (+ map.html)

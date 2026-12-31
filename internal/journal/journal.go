@@ -41,8 +41,25 @@ CREATE INDEX IF NOT EXISTS idx_events_kind ON events(kind, id);
 CREATE INDEX IF NOT EXISTS idx_events_ref ON events(ref);
 CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events
 BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
-CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events
+-- Deletes happen only inside Prune (retention, ADR 0011 amendment
+-- 2026-12-30): it opens prune_gate with a cutoff for one transaction. Outside
+-- that, and always for decisions (diagnoses, fix records, prune records and
+-- every event of an investigation that has one), the database refuses.
+DROP TRIGGER IF EXISTS events_no_delete;
+CREATE TABLE IF NOT EXISTS prune_gate (cutoff TEXT NOT NULL);
+DELETE FROM prune_gate;
+DROP TRIGGER IF EXISTS events_delete_guard;
+CREATE TRIGGER events_delete_guard BEFORE DELETE ON events
+WHEN NOT EXISTS (SELECT 1 FROM prune_gate WHERE old.ts < cutoff)
+  OR old.kind IN ('operator.diagnosis', 'journal.pruned') OR old.kind LIKE 'fix.%'
+  OR (old.ref != '' AND EXISTS (SELECT 1 FROM events k WHERE k.ref = old.ref
+      AND (k.kind = 'operator.diagnosis' OR k.kind LIKE 'fix.%')))
 BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
+-- Events pruned so far, by kind: /metrics counters add these so they never drop.
+CREATE TABLE IF NOT EXISTS pruned_counts (
+	kind TEXT PRIMARY KEY,
+	n    INTEGER NOT NULL
+);
 -- Dedup (ADR 0011 §4): one investigation per alert firing, however often
 -- alertmanager re-sends it. The PRIMARY KEY is the guarantee.
 CREATE TABLE IF NOT EXISTS seen (
@@ -125,9 +142,11 @@ func (j *Journal) CountSince(ctx context.Context, kind string, t time.Time) (int
 	return n, err
 }
 
-// Counts returns event totals by kind (for /metrics).
+// Counts returns event totals by kind, pruned events included (for /metrics).
 func (j *Journal) Counts(ctx context.Context) (map[string]int64, error) {
-	rows, err := j.db.QueryContext(ctx, `SELECT kind, COUNT(*) FROM events GROUP BY kind`)
+	rows, err := j.db.QueryContext(ctx, `SELECT kind, SUM(n) FROM (
+		SELECT kind, COUNT(*) AS n FROM events GROUP BY kind
+		UNION ALL SELECT kind, n FROM pruned_counts) GROUP BY kind`)
 	if err != nil {
 		return nil, err
 	}
