@@ -47,7 +47,7 @@ Warden · `internal/server/server_test.go:75` · go
 
 ## setupWith
 Warden · `internal/server/server_test.go:79` · go
-- Calls: `Open` (internal/journal/journal.go:55), `Server.Start` (internal/server/server.go:165)
+- Calls: `Open` (internal/journal/journal.go:72), `Server.Start` (internal/server/server.go:165)
 - Tests: `setupClock` (internal/server/server_test.go:68), `setup` (internal/server/server_test.go:75)
 - Libraries: context, path, testing
 
@@ -62,7 +62,7 @@ Warden · `internal/server/server_test.go:99` · go
 
 ## kindCount
 Warden · `internal/server/server_test.go:110` · go
-- Calls: `Journal.List` (internal/journal/journal.go:101)
+- Calls: `Journal.List` (internal/journal/journal.go:118)
 - Tests: `TestDailyCap` (internal/server/server_test.go:158), `TestDisabledJournalsAndDoesNothing` (internal/server/server_test.go:145), `TestEachFiringIsInvestigatedOnce` (internal/server/server_test.go:118), `TestOperatorInvestigation` (internal/server/console_test.go:69), `TestRejectedAlertsAreCountedNotJournaled` (internal/server/token_test.go:66), `TestSameNamespaceIsGrouped` (internal/server/server_test.go:178), `TestStormIsOneNotice` (internal/server/server_test.go:193)
 - Libraries: context, testing
 
@@ -116,6 +116,6 @@ Warden · `internal/server/server_test.go:233` · go
 
 ## TestFixerErrorStillJournalsAndNotifies
 Warden · `internal/server/server_test.go:235` · go
-- Calls: `Open` (internal/journal/journal.go:55), `Server.Accept` (internal/server/server.go:224), `Server.Start` (internal/server/server.go:165), `fakeNotify.count`, `firing`, `waitFor`
+- Calls: `Open` (internal/journal/journal.go:72), `Server.Accept` (internal/server/server.go:224), `Server.Start` (internal/server/server.go:165), `fakeNotify.count`, `firing`, `waitFor`
 - Ambiguous: `internal/console/console_test.go::fakeJournal.List`??, `internal/fixer/fixer_test.go::flakyJournal.List`??, `internal/journal/journal.go::Journal.List`??
 - Libraries: context, path, strings, testing, time

@@ -20,5 +20,5 @@ Warden · `internal/demo/demo_test.go:86` · go
 
 ## TestDemoGitHubOpensPRs
 Warden · `internal/demo/demo_test.go:107` · go
-- Calls: `Fixer.Handle` (internal/fixer/fixer.go:179), `Investigator.Run` (internal/investigate/investigate.go:145), `New` (internal/demo/demo.go:69), `Open` (internal/journal/journal.go:55)
+- Calls: `Fixer.Handle` (internal/fixer/fixer.go:179), `Investigator.Run` (internal/investigate/investigate.go:145), `New` (internal/demo/demo.go:69), `Open` (internal/journal/journal.go:72)
 - Libraries: context, path, testing, time

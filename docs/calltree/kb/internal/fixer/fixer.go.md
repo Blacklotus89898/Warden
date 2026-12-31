@@ -10,7 +10,7 @@ Warden · `internal/fixer/fixer.go:118` · go
 
 ## list
 Warden · `internal/fixer/fixer.go:125` · go
-- Guessed: `Journal.List`? (internal/journal/journal.go:101)
+- Guessed: `Journal.List`? (internal/journal/journal.go:118)
 - Libraries: encoding
 
 ## Fixer.load
@@ -23,14 +23,14 @@ Warden · `internal/fixer/fixer.go:143` · go
 Warden · `internal/fixer/fixer.go:179` · go
 - Called by: `Server.investigate`? (internal/server/server.go:259)
 - Calls: `Fixer.now`, `Fixer.one`, `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34)
-- Guessed: `Journal.Append`? (internal/journal/journal.go:74)
+- Guessed: `Journal.Append`? (internal/journal/journal.go:91)
 - Tests: `TestDemoGitHubOpensPRs` (internal/demo/demo_test.go:107), `TestOnePreApprovedPerWorkload`?? (internal/fixer/fixer_test.go:473), `handle` (internal/fixer/fixer_test.go:142)
 
 ## Fixer.one
 Warden · `internal/fixer/fixer.go:190` · go
 - Called by: `Fixer.Handle` (internal/fixer/fixer.go:179)
 - Calls: `Edit` (internal/fix/manifest.go:106), `Fixer.link`, `Fixer.load`, `Fixer.manifest`, `Fixer.now`, `Fixer.open`, `Fixer.skip`, `FormatMi` (internal/fix/quantity.go:50), `ParseMi` (internal/fix/quantity.go:22), `ParseRules` (internal/fix/rules.go:31), `Proposal.Key` (internal/fix/fix.go:48), `Rules.Match` (internal/fix/rules.go:52), `openPreApproved`, `recentRuleMerge`
-- Guessed: `Journal.Append`? (internal/journal/journal.go:74), `Rule.CeilingMi`? (internal/fix/rules.go:65)
+- Guessed: `Journal.Append`? (internal/journal/journal.go:91), `Rule.CeilingMi`? (internal/fix/rules.go:65)
 - Ambiguous: `internal/demo/github.go::GitHub.Comment`??, `internal/demo/github.go::GitHub.File`??, `internal/gh/gh.go::Client.Comment`??, `internal/gh/gh.go::Client.File`??
 - Libraries: fmt, strconv, strings, sync
 
@@ -47,7 +47,7 @@ Warden · `internal/fixer/fixer.go:329` · go
 Warden · `internal/fixer/fixer.go:345` · go
 - Called by: `Fixer.one` (internal/fixer/fixer.go:190)
 - Calls: `Fixer.now`, `Proposal.Key` (internal/fix/fix.go:48)
-- Guessed: `Journal.Append`? (internal/journal/journal.go:74)
+- Guessed: `Journal.Append`? (internal/journal/journal.go:91)
 
 ## Fixer.link
 Warden · `internal/fixer/fixer.go:349` · go
@@ -77,7 +77,7 @@ Warden · `internal/fixer/fixer.go:415` · go
 Warden · `internal/fixer/fixer.go:440` · go
 - Called by: `Server.Start`? (internal/server/server.go:165)
 - Calls: `Fixer.load`, `Fixer.now`
-- Guessed: `Journal.Append`? (internal/journal/journal.go:74)
+- Guessed: `Journal.Append`? (internal/journal/journal.go:91)
 - Ambiguous: `internal/demo/github.go::GitHub.PR`??, `internal/gh/gh.go::Client.PR`??
 - Tests: `TestPollOutcomes`?? (internal/fixer/fixer_test.go:326), `setOutcome` (internal/fixer/fixer_test.go:252)
 - Libraries: slices, time

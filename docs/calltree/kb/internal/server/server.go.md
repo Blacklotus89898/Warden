@@ -28,12 +28,12 @@ Warden · `internal/server/server.go:210` · go
 ## Server.skip
 Warden · `internal/server/server.go:217` · go
 - Called by: `Server.Accept` (internal/server/server.go:224)
-- Calls: `Alert.Key` (internal/alert/alert.go:35), `Alert.Name` (internal/alert/alert.go:44), `Alert.Namespace` (internal/alert/alert.go:47), `Journal.Append` (internal/journal/journal.go:74)
+- Calls: `Alert.Key` (internal/alert/alert.go:35), `Alert.Name` (internal/alert/alert.go:44), `Alert.Namespace` (internal/alert/alert.go:47), `Journal.Append` (internal/journal/journal.go:91)
 
 ## Server.Accept
 Warden · `internal/server/server.go:224` · go
 - Called by: `Server.Routes` (internal/server/server.go:409)
-- Calls: `Journal.Append` (internal/journal/journal.go:74), `Journal.Claim` (internal/journal/journal.go:92), `Journal.CountSince` (internal/journal/journal.go:121), `Server.cap`, `Server.now`, `Server.skip`, `newID`
+- Calls: `Journal.Append` (internal/journal/journal.go:91), `Journal.Claim` (internal/journal/journal.go:109), `Journal.CountSince` (internal/journal/journal.go:138), `Server.cap`, `Server.now`, `Server.skip`, `newID`
 - Ambiguous: `internal/alert/alert.go::Alert.Key`??, `internal/fix/fix.go::Proposal.Key`??
 - Tests: `TestBuildSummary`? (internal/server/summary_test.go:52), `TestDailyCap`? (internal/server/server_test.go:158), `TestDigestHasButtons`? (internal/server/summary_test.go:90), `TestDisabledJournalsAndDoesNothing`? (internal/server/server_test.go:145), `TestEachFiringIsInvestigatedOnce`? (internal/server/server_test.go:118), `TestFixerErrorStillJournalsAndNotifies` (internal/server/server_test.go:235), `TestSameNamespaceIsGrouped`? (internal/server/server_test.go:178), `TestStormIsOneNotice`? (internal/server/server_test.go:193)
 - Libraries: errors, fmt
@@ -41,7 +41,7 @@ Warden · `internal/server/server.go:224` · go
 ## Server.investigate
 Warden · `internal/server/server.go:259` · go
 - Called by: `Server.Start` (internal/server/server.go:165)
-- Calls: `Alert.Name` (internal/alert/alert.go:44), `Alert.Namespace` (internal/alert/alert.go:47), `Journal.Append` (internal/journal/journal.go:74), `Server.digestActions`, `Server.hold`, `Server.now`, `Server.send`, `groupKey`
+- Calls: `Alert.Name` (internal/alert/alert.go:44), `Alert.Namespace` (internal/alert/alert.go:47), `Journal.Append` (internal/journal/journal.go:91), `Server.digestActions`, `Server.hold`, `Server.now`, `Server.send`, `groupKey`
 - Guessed: `Bundle.Digest`? (internal/investigate/digest.go:17), `Fixer.Handle`? (internal/fixer/fixer.go:179), `Investigator.Run`? (internal/investigate/investigate.go:145)
 - Libraries: log
 
@@ -53,13 +53,13 @@ Warden · `internal/server/server.go:286` · go
 ## Server.hold
 Warden · `internal/server/server.go:295` · go
 - Called by: `Server.investigate` (internal/server/server.go:259)
-- Calls: `Alert.Name` (internal/alert/alert.go:44), `Builder.Build` (internal/statusmap/statusmap.go:219), `Journal.Append` (internal/journal/journal.go:74), `Server.now`, `Server.pageActions`, `Server.send`, `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34), `groupKey`
+- Calls: `Alert.Name` (internal/alert/alert.go:44), `Builder.Build` (internal/statusmap/statusmap.go:219), `Journal.Append` (internal/journal/journal.go:91), `Server.now`, `Server.pageActions`, `Server.send`, `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34), `groupKey`
 - Libraries: context, fmt, strings
 
 ## Server.send
 Warden · `internal/server/server.go:355` · go
 - Called by: `Server.hold` (internal/server/server.go:295), `Server.investigate` (internal/server/server.go:259)
-- Calls: `Journal.Append` (internal/journal/journal.go:74), `Journal.CountSince` (internal/journal/journal.go:121), `Server.InvestigationURL`, `Server.cap`, `Server.now`
+- Calls: `Journal.Append` (internal/journal/journal.go:91), `Journal.CountSince` (internal/journal/journal.go:138), `Server.InvestigationURL`, `Server.cap`, `Server.now`
 - Guessed: `Ntfy.Send`? (internal/notify/notify.go:65)
 - Libraries: context, fmt
 
@@ -87,7 +87,7 @@ Warden · `internal/server/server.go:400` · go
 ## Server.Routes
 Warden · `internal/server/server.go:409` · go
 - Called by: `main` (cmd/warden-demo/main.go:41), `main` (main.go:44)
-- Calls: `Journal.ByRef` (internal/journal/journal.go:116), `Journal.Counts` (internal/journal/journal.go:129), `Journal.List` (internal/journal/journal.go:101), `Server.Accept`, `Server.consoleRoutes` (internal/server/console.go:46), `Server.credMetrics` (internal/server/console.go:431), `Server.historyJSON`, `Server.mapJSON`, `Server.needToken` (internal/server/token.go:36), `Server.servicesJSON`, `Server.tokenMetrics` (internal/server/token.go:58), `writeJSON`
+- Calls: `Journal.ByRef` (internal/journal/journal.go:133), `Journal.Counts` (internal/journal/journal.go:146), `Journal.List` (internal/journal/journal.go:118), `Server.Accept`, `Server.consoleRoutes` (internal/server/console.go:46), `Server.credMetrics` (internal/server/console.go:431), `Server.historyJSON`, `Server.mapJSON`, `Server.needToken` (internal/server/token.go:36), `Server.servicesJSON`, `Server.tokenMetrics` (internal/server/token.go:58), `writeJSON`
 - Registers: `Server.alertRejected` (internal/server/token.go:52)
 - Guessed: `Alert.Name`? (internal/alert/alert.go:44)
 - Tests: `TestConsoleOffWithoutBuilder`? (internal/server/console_test.go:177), `consoleServer`? (internal/server/console_test.go:25), `tokenServer`? (internal/server/token_test.go:13)
@@ -96,7 +96,7 @@ Warden · `internal/server/server.go:409` · go
 ## Server.mapJSON
 Warden · `internal/server/server.go:566` · go
 - Called by: `Server.Routes` (internal/server/server.go:409)
-- Calls: `Alert.Name` (internal/alert/alert.go:44), `Builder.Build` (internal/statusmap/statusmap.go:219), `Journal.List` (internal/journal/journal.go:101)
+- Calls: `Alert.Name` (internal/alert/alert.go:44), `Builder.Build` (internal/statusmap/statusmap.go:219), `Journal.List` (internal/journal/journal.go:118)
 - Guessed: `Map.Attach`? (internal/statusmap/statusmap.go:526)
 - Libraries: context, encoding, sync, time
 

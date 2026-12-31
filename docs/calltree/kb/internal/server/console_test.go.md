@@ -23,7 +23,7 @@ Warden · `internal/server/console_test.go:47` · go
 ## TestOperatorInvestigation
 Warden · `internal/server/console_test.go:69` · go
 - Calls: `consoleServer`, `kindCount` (internal/server/server_test.go:110), `post`
-- Guessed: `Journal.ByRef`? (internal/journal/journal.go:116), `clock.add`? (internal/server/server_test.go:56)
+- Guessed: `Journal.ByRef`? (internal/journal/journal.go:133), `clock.add`? (internal/server/server_test.go:56)
 - Libraries: context, encoding, strings, testing
 
 ## TestOperatorInvestigationRespectsOffSwitch

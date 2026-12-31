@@ -6,7 +6,7 @@ Edges: solid = resolved, `?` = guessed by name, `??` = ambiguous, grey = unresol
 |---|---:|---:|
 | [`cmd/warden-demo/main.go::main`](#cmdwarden-demomaingomain) | 80 | 71 |
 | [`cmd/warden-fixcheck/main.go::main`](#cmdwarden-fixcheckmaingomain) | 19 | 0 |
-| [`main.go::main`](#maingomain) | 80 | 85 |
+| [`main.go::main`](#maingomain) | 80 | 88 |
 
 ## `cmd/warden-demo/main.go::main`
 
@@ -30,14 +30,14 @@ flowchart LR
     n5["WriteKB<br/><small>internal/demo/kb.go:18</small>"]
   end
   subgraph g3["internal/journal/journal.go"]
-    n6["Open<br/><small>internal/journal/journal.go:55</small>"]
-    n10["Journal.ByRef<br/><small>internal/journal/journal.go:116</small>"]
-    n11["Journal.Counts<br/><small>internal/journal/journal.go:129</small>"]
-    n12["Journal.List<br/><small>internal/journal/journal.go:101</small>"]
-    n27["Journal.query<br/><small>internal/journal/journal.go:147</small>"]
-    n41["Journal.Append<br/><small>internal/journal/journal.go:74</small>"]
-    n42["Journal.Claim<br/><small>internal/journal/journal.go:92</small>"]
-    n43["Journal.CountSince<br/><small>internal/journal/journal.go:121</small>"]
+    n6["Open<br/><small>internal/journal/journal.go:72</small>"]
+    n10["Journal.ByRef<br/><small>internal/journal/journal.go:133</small>"]
+    n11["Journal.Counts<br/><small>internal/journal/journal.go:146</small>"]
+    n12["Journal.List<br/><small>internal/journal/journal.go:118</small>"]
+    n27["Journal.query<br/><small>internal/journal/journal.go:166</small>"]
+    n41["Journal.Append<br/><small>internal/journal/journal.go:91</small>"]
+    n42["Journal.Claim<br/><small>internal/journal/journal.go:109</small>"]
+    n43["Journal.CountSince<br/><small>internal/journal/journal.go:138</small>"]
   end
   subgraph g4["internal/server/server.go"]
     n7["Server.Routes<br/><small>internal/server/server.go:409</small>"]
@@ -404,133 +404,133 @@ flowchart LR
 
 ## `main.go::main`
 
-80 functions, 146 calls, 85 cut off by limits
+80 functions, 140 calls, 88 cut off by limits
 
 ```mermaid
 flowchart LR
   subgraph g0["main.go"]
     n0["main<br/><small>main.go:44</small>"]
-    n11["apiTokenFromEnv<br/><small>main.go:252</small>"]
-    n12["authFromEnv<br/><small>main.go:274</small>"]
-    n13["envOr<br/><small>main.go:215</small>"]
-    n14["fixerFromEnv<br/><small>main.go:225</small>"]
-    n15["linkURL<br/><small>main.go:207</small>"]
+    n13["apiTokenFromEnv<br/><small>main.go:259</small>"]
+    n14["authFromEnv<br/><small>main.go:281</small>"]
+    n15["envOr<br/><small>main.go:222</small>"]
+    n16["fixerFromEnv<br/><small>main.go:232</small>"]
+    n17["linkURL<br/><small>main.go:214</small>"]
   end
   subgraph g1["internal/creds/creds.go"]
     n1["Load<br/><small>internal/creds/creds.go:49</small>"]
-    n16["Parse<br/><small>internal/creds/creds.go:58</small>"]
-    n41["Schedule<br/><small>internal/creds/creds.go:90</small>"]
+    n18["Parse<br/><small>internal/creds/creds.go:58</small>"]
+    n44["Schedule<br/><small>internal/creds/creds.go:90</small>"]
   end
   subgraph g2["internal/fix/quantity.go"]
     n2["ParseMi<br/><small>internal/fix/quantity.go:22</small>"]
   end
   subgraph g3["internal/journal/journal.go"]
-    n3["Journal.Append<br/><small>internal/journal/journal.go:74</small>"]
-    n4["Open<br/><small>internal/journal/journal.go:55</small>"]
-    n20["Journal.ByRef<br/><small>internal/journal/journal.go:116</small>"]
-    n21["Journal.Counts<br/><small>internal/journal/journal.go:129</small>"]
-    n22["Journal.List<br/><small>internal/journal/journal.go:101</small>"]
-    n37["Journal.query<br/><small>internal/journal/journal.go:147</small>"]
-    n51["Journal.Claim<br/><small>internal/journal/journal.go:92</small>"]
-    n52["Journal.CountSince<br/><small>internal/journal/journal.go:121</small>"]
+    n3["Journal.Append<br/><small>internal/journal/journal.go:91</small>"]
+    n4["Open<br/><small>internal/journal/journal.go:72</small>"]
+    n23["Journal.ByRef<br/><small>internal/journal/journal.go:133</small>"]
+    n24["Journal.Counts<br/><small>internal/journal/journal.go:146</small>"]
+    n25["Journal.List<br/><small>internal/journal/journal.go:118</small>"]
+    n40["Journal.query<br/><small>internal/journal/journal.go:166</small>"]
+    n54["Journal.Claim<br/><small>internal/journal/journal.go:109</small>"]
+    n55["Journal.CountSince<br/><small>internal/journal/journal.go:138</small>"]
   end
-  subgraph g4["internal/journal/snapshot.go"]
-    n5["SnapshotFile<br/><small>internal/journal/snapshot.go:19</small>"]
-    n17["checkCopy<br/><small>internal/journal/snapshot.go:59</small>"]
-    n18["readOnlyURI<br/><small>internal/journal/snapshot.go:49</small>"]
+  subgraph g4["internal/journal/retention.go"]
+    n5["RetentionDays<br/><small>internal/journal/retention.go:66</small>"]
+    n6["RunRetention<br/><small>internal/journal/retention.go:80</small>"]
+    n19["Journal.Prune<br/><small>internal/journal/retention.go:30</small>"]
   end
-  subgraph g5["internal/kube/kube.go"]
-    n6["InCluster<br/><small>internal/kube/kube.go:65</small>"]
+  subgraph g5["internal/journal/snapshot.go"]
+    n7["SnapshotFile<br/><small>internal/journal/snapshot.go:19</small>"]
+    n20["checkCopy<br/><small>internal/journal/snapshot.go:59</small>"]
+    n21["readOnlyURI<br/><small>internal/journal/snapshot.go:49</small>"]
   end
-  subgraph g6["internal/server/server.go"]
-    n7["Server.InvestigationURL<br/><small>internal/server/server.go:374</small>"]
-    n8["Server.Routes<br/><small>internal/server/server.go:409</small>"]
-    n9["Server.Start<br/><small>internal/server/server.go:165</small>"]
-    n25["Server.Accept<br/><small>internal/server/server.go:224</small>"]
-    n26["Server.historyJSON<br/><small>internal/server/server.go:628</small>"]
-    n27["Server.mapJSON<br/><small>internal/server/server.go:566</small>"]
-    n28["Server.servicesJSON<br/><small>internal/server/server.go:601</small>"]
-    n29["writeJSON<br/><small>internal/server/server.go:655</small>"]
-    n34["Server.investigate<br/><small>internal/server/server.go:259</small>"]
-    n48["Server.now<br/><small>internal/server/server.go:210</small>"]
-    n53["Server.cap<br/><small>internal/server/server.go:203</small>"]
-    n54["Server.skip<br/><small>internal/server/server.go:217</small>"]
-    n55["newID<br/><small>internal/server/server.go:197</small>"]
-    n69["Server.digestActions<br/><small>internal/server/server.go:391</small>"]
-    n70["Server.hold<br/><small>internal/server/server.go:295</small>"]
-    n71["Server.send<br/><small>internal/server/server.go:355</small>"]
-    n72["groupKey<br/><small>internal/server/server.go:286</small>"]
+  subgraph g6["internal/kube/kube.go"]
+    n8["InCluster<br/><small>internal/kube/kube.go:65</small>"]
   end
-  subgraph g7["internal/server/summary.go"]
-    n10["ParseSummaryAt<br/><small>internal/server/summary.go:35</small>"]
-    n35["Server.summaryLoop<br/><small>internal/server/summary.go:66</small>"]
-    n36["Summary.enabled<br/><small>internal/server/summary.go:32</small>"]
-    n73["Server.SendSummary<br/><small>internal/server/summary.go:83</small>"]
-    n74["Summary.next<br/><small>internal/server/summary.go:57</small>"]
+  subgraph g7["internal/server/server.go"]
+    n9["Server.InvestigationURL<br/><small>internal/server/server.go:374</small>"]
+    n10["Server.Routes<br/><small>internal/server/server.go:409</small>"]
+    n11["Server.Start<br/><small>internal/server/server.go:165</small>"]
+    n28["Server.Accept<br/><small>internal/server/server.go:224</small>"]
+    n29["Server.historyJSON<br/><small>internal/server/server.go:628</small>"]
+    n30["Server.mapJSON<br/><small>internal/server/server.go:566</small>"]
+    n31["Server.servicesJSON<br/><small>internal/server/server.go:601</small>"]
+    n32["writeJSON<br/><small>internal/server/server.go:655</small>"]
+    n37["Server.investigate<br/><small>internal/server/server.go:259</small>"]
+    n51["Server.now<br/><small>internal/server/server.go:210</small>"]
+    n56["Server.cap<br/><small>internal/server/server.go:203</small>"]
+    n57["Server.skip<br/><small>internal/server/server.go:217</small>"]
+    n58["newID<br/><small>internal/server/server.go:197</small>"]
+    n72["Server.digestActions<br/><small>internal/server/server.go:391</small>"]
+    n73["Server.hold<br/><small>internal/server/server.go:295</small>"]
+    n74["Server.send<br/><small>internal/server/server.go:355</small>"]
+    n75["groupKey<br/><small>internal/server/server.go:286</small>"]
   end
-  subgraph g8["internal/alert/alert.go"]
-    n19["Alert.Name<br/><small>internal/alert/alert.go:44</small>"]
-    n49["Alert.Key<br/><small>internal/alert/alert.go:35</small>"]
-    n65["Alert.Namespace<br/><small>internal/alert/alert.go:47</small>"]
+  subgraph g8["internal/server/summary.go"]
+    n12["ParseSummaryAt<br/><small>internal/server/summary.go:35</small>"]
+    n38["Server.summaryLoop<br/><small>internal/server/summary.go:66</small>"]
+    n39["Summary.enabled<br/><small>internal/server/summary.go:32</small>"]
+    n76["Server.SendSummary<br/><small>internal/server/summary.go:83</small>"]
+    n77["Summary.next<br/><small>internal/server/summary.go:57</small>"]
   end
-  subgraph g9["internal/server/console.go"]
-    n23["Server.consoleRoutes<br/><small>internal/server/console.go:46</small>"]
-    n24["Server.credMetrics<br/><small>internal/server/console.go:431</small>"]
-    n42["Server.handleDiagnosis<br/><small>internal/server/console.go:384</small>"]
-    n43["Server.handleInvestigate<br/><small>internal/server/console.go:315</small>"]
-    n44["Server.investigationRows<br/><small>internal/server/console.go:277</small>"]
-    n45["Server.signInRequired<br/><small>internal/server/console.go:233</small>"]
-    n46["Server.user<br/><small>internal/server/console.go:208</small>"]
-    n47["Server.withFixOutcomes<br/><small>internal/server/console.go:452</small>"]
+  subgraph g9["internal/alert/alert.go"]
+    n22["Alert.Name<br/><small>internal/alert/alert.go:44</small>"]
+    n52["Alert.Key<br/><small>internal/alert/alert.go:35</small>"]
+    n68["Alert.Namespace<br/><small>internal/alert/alert.go:47</small>"]
   end
-  subgraph g10["internal/server/token.go"]
-    n30["Server.alertRejected<br/><small>internal/server/token.go:52</small>"]
-    n31["Server.needToken<br/><small>internal/server/token.go:36</small>"]
-    n32["Server.tokenMetrics<br/><small>internal/server/token.go:58</small>"]
-    n60["Server.tokenOK<br/><small>internal/server/token.go:15</small>"]
+  subgraph g10["internal/server/console.go"]
+    n26["Server.consoleRoutes<br/><small>internal/server/console.go:46</small>"]
+    n27["Server.credMetrics<br/><small>internal/server/console.go:431</small>"]
+    n45["Server.handleDiagnosis<br/><small>internal/server/console.go:384</small>"]
+    n46["Server.handleInvestigate<br/><small>internal/server/console.go:315</small>"]
+    n47["Server.investigationRows<br/><small>internal/server/console.go:277</small>"]
+    n48["Server.signInRequired<br/><small>internal/server/console.go:233</small>"]
+    n49["Server.user<br/><small>internal/server/console.go:208</small>"]
+    n50["Server.withFixOutcomes<br/><small>internal/server/console.go:452</small>"]
   end
-  subgraph g11["internal/fixer/fixer.go"]
-    n33["Fixer.Poll<br/><small>internal/fixer/fixer.go:440</small>"]
-    n62["Fixer.load<br/><small>internal/fixer/fixer.go:143</small>"]
-    n63["Fixer.now<br/><small>internal/fixer/fixer.go:118</small>"]
-    n66["Fixer.Handle<br/><small>internal/fixer/fixer.go:179</small>"]
+  subgraph g11["internal/server/token.go"]
+    n33["Server.alertRejected<br/><small>internal/server/token.go:52</small>"]
+    n34["Server.needToken<br/><small>internal/server/token.go:36</small>"]
+    n35["Server.tokenMetrics<br/><small>internal/server/token.go:58</small>"]
+    n63["Server.tokenOK<br/><small>internal/server/token.go:15</small>"]
   end
-  subgraph g12["internal/console/console.go"]
-    n38["Console.Blast<br/><small>internal/console/console.go:431</small>"]
-    n39["Console.Timeline<br/><small>internal/console/console.go:121</small>"]
-    n40["Console.Traffic<br/><small>internal/console/console.go:359</small>"]
-    n75["BlastQueries<br/><small>internal/console/console.go:418</small>"]
-    n76["ValidNamespace<br/><small>internal/console/console.go:83</small>"]
-    n77["clean<br/><small>internal/console/console.go:116</small>"]
+  subgraph g12["internal/fixer/fixer.go"]
+    n36["Fixer.Poll<br/><small>internal/fixer/fixer.go:440</small>"]
+    n65["Fixer.load<br/><small>internal/fixer/fixer.go:143</small>"]
+    n66["Fixer.now<br/><small>internal/fixer/fixer.go:118</small>"]
+    n69["Fixer.Handle<br/><small>internal/fixer/fixer.go:179</small>"]
   end
-  subgraph g13["internal/fix/fix.go"]
-    n50["Proposal.Key<br/><small>internal/fix/fix.go:48</small>"]
+  subgraph g13["internal/console/console.go"]
+    n41["Console.Blast<br/><small>internal/console/console.go:431</small>"]
+    n42["Console.Timeline<br/><small>internal/console/console.go:121</small>"]
+    n43["Console.Traffic<br/><small>internal/console/console.go:359</small>"]
+    n78["BlastQueries<br/><small>internal/console/console.go:418</small>"]
+    n79["ValidNamespace<br/><small>internal/console/console.go:83</small>"]
   end
-  subgraph g14["internal/services/history.go"]
-    n56["Builder.History<br/><small>internal/services/history.go:63</small>"]
+  subgraph g14["internal/fix/fix.go"]
+    n53["Proposal.Key<br/><small>internal/fix/fix.go:48</small>"]
   end
-  subgraph g15["internal/statusmap/statusmap.go"]
-    n57["Builder.Build<br/><small>internal/statusmap/statusmap.go:219</small>"]
-    n58["Map.Attach<br/><small>internal/statusmap/statusmap.go:526</small>"]
+  subgraph g15["internal/services/history.go"]
+    n59["Builder.History<br/><small>internal/services/history.go:63</small>"]
   end
-  subgraph g16["internal/services/services.go"]
-    n59["Builder.Build<br/><small>internal/services/services.go:174</small>"]
+  subgraph g16["internal/statusmap/statusmap.go"]
+    n60["Builder.Build<br/><small>internal/statusmap/statusmap.go:219</small>"]
+    n61["Map.Attach<br/><small>internal/statusmap/statusmap.go:526</small>"]
   end
-  subgraph g17["internal/demo/github.go"]
-    n61["GitHub.PR<br/><small>internal/demo/github.go:78</small>"]
+  subgraph g17["internal/services/services.go"]
+    n62["Builder.Build<br/><small>internal/services/services.go:174</small>"]
   end
-  subgraph g18["internal/gh/gh.go"]
-    n64["Client.PR<br/><small>internal/gh/gh.go:228</small>"]
+  subgraph g18["internal/demo/github.go"]
+    n64["GitHub.PR<br/><small>internal/demo/github.go:78</small>"]
   end
-  subgraph g19["internal/investigate/digest.go"]
-    n67["Bundle.Digest<br/><small>internal/investigate/digest.go:17</small>"]
+  subgraph g19["internal/gh/gh.go"]
+    n67["Client.PR<br/><small>internal/gh/gh.go:228</small>"]
   end
-  subgraph g20["internal/investigate/investigate.go"]
-    n68["Investigator.Run<br/><small>internal/investigate/investigate.go:145</small>"]
+  subgraph g20["internal/investigate/digest.go"]
+    n70["Bundle.Digest<br/><small>internal/investigate/digest.go:17</small>"]
   end
-  subgraph g21["internal/demo/demo.go"]
-    n78["Source.GetJSON<br/><small>internal/demo/demo.go:86</small>"]
-    n79["Source.Query<br/><small>internal/demo/demo.go:382</small>"]
+  subgraph g21["internal/investigate/investigate.go"]
+    n71["Investigator.Run<br/><small>internal/investigate/investigate.go:145</small>"]
   end
   n0 --> n1
   n0 --> n2
@@ -538,185 +538,173 @@ flowchart LR
   n0 --> n4
   n0 --> n5
   n0 --> n6
-  n0 -.->|registers| n7
+  n0 --> n7
   n0 --> n8
-  n0 --> n9
+  n0 -.->|registers| n9
   n0 --> n10
   n0 --> n11
   n0 --> n12
   n0 --> n13
   n0 --> n14
   n0 --> n15
-  n1 --> n16
-  n5 --> n17
-  n5 --> n18
-  n8 -.->|?| n19
-  n8 --> n20
-  n8 --> n21
-  n8 --> n22
-  n8 --> n23
-  n8 --> n24
-  n8 --> n25
-  n8 --> n26
-  n8 --> n27
-  n8 --> n28
-  n8 --> n29
-  n8 -.->|registers| n30
-  n8 --> n31
-  n8 --> n32
-  n9 -.->|?| n33
-  n9 --> n34
-  n9 --> n35
-  n9 --> n36
-  n14 --> n13
-  n17 --> n18
-  n20 --> n37
-  n22 --> n37
-  n23 --> n38
-  n23 --> n39
+  n0 --> n16
+  n0 --> n17
+  n1 --> n18
+  n6 --> n19
+  n7 --> n20
+  n7 --> n21
+  n10 -.->|?| n22
+  n10 --> n23
+  n10 --> n24
+  n10 --> n25
+  n10 --> n26
+  n10 --> n27
+  n10 --> n28
+  n10 --> n29
+  n10 --> n30
+  n10 --> n31
+  n10 --> n32
+  n10 -.->|registers| n33
+  n10 --> n34
+  n10 --> n35
+  n11 -.->|?| n36
+  n11 --> n37
+  n11 --> n38
+  n11 --> n39
+  n16 --> n15
+  n19 --> n3
+  n20 --> n21
   n23 --> n40
-  n23 --> n41
-  n23 --> n20
-  n23 -.->|registers| n42
-  n23 -.->|registers| n43
-  n23 --> n44
-  n23 --> n45
-  n23 --> n46
-  n23 --> n47
-  n23 --> n48
-  n23 --> n28
-  n23 --> n29
-  n24 --> n41
-  n24 --> n48
-  n25 -.->|??| n49
-  n25 -.->|??| n50
-  n25 --> n3
-  n25 --> n51
-  n25 --> n52
-  n25 --> n53
-  n25 --> n48
-  n25 --> n54
-  n25 --> n55
-  n26 --> n56
-  n27 --> n19
-  n27 --> n22
-  n27 --> n57
-  n27 -.->|?| n58
-  n28 --> n59
-  n31 --> n60
-  n33 -.->|??| n61
-  n33 --> n62
-  n33 --> n63
-  n33 -.->|??| n64
-  n33 -.->|?| n3
-  n34 --> n19
-  n34 --> n65
-  n34 -.->|?| n66
-  n34 -.->|?| n67
-  n34 -.->|?| n68
-  n34 --> n3
-  n34 --> n69
-  n34 --> n70
-  n34 --> n48
-  n34 --> n71
-  n34 --> n72
-  n35 --> n52
-  n35 --> n48
-  n35 --> n73
-  n35 --> n74
-  n38 --> n75
+  n25 --> n40
+  n26 --> n41
+  n26 --> n42
+  n26 --> n43
+  n26 --> n44
+  n26 --> n23
+  n26 -.->|registers| n45
+  n26 -.->|registers| n46
+  n26 --> n47
+  n26 --> n48
+  n26 --> n49
+  n26 --> n50
+  n26 --> n51
+  n26 --> n31
+  n26 --> n32
+  n27 --> n44
+  n27 --> n51
+  n28 -.->|??| n52
+  n28 -.->|??| n53
+  n28 --> n3
+  n28 --> n54
+  n28 --> n55
+  n28 --> n56
+  n28 --> n51
+  n28 --> n57
+  n28 --> n58
+  n29 --> n59
+  n30 --> n22
+  n30 --> n25
+  n30 --> n60
+  n30 -.->|?| n61
+  n31 --> n62
+  n34 --> n63
+  n36 -.->|??| n64
+  n36 --> n65
+  n36 --> n66
+  n36 -.->|??| n67
+  n36 -.->|?| n3
+  n37 --> n22
+  n37 --> n68
+  n37 -.->|?| n69
+  n37 -.->|?| n70
+  n37 -.->|?| n71
+  n37 --> n3
+  n37 --> n72
+  n37 --> n73
+  n37 --> n51
+  n37 --> n74
+  n37 --> n75
+  n38 --> n55
+  n38 --> n51
   n38 --> n76
   n38 --> n77
-  n38 -.->|??| n78
-  n38 -.->|??| n79
-  n39 --> n76
-  n39 --> n77
-  n39 -.->|??| n78
-  n40 --> n76
-  n40 --> n77
-  n42 --> n3
-  n42 --> n20
-  n42 --> n29
-  n43 -.->|?| n68
-  n43 --> n3
-  n43 --> n52
-  n43 --> n53
-  n43 --> n48
-  n43 --> n55
-  n43 --> n29
-  n44 --> n19
-  n44 --> n22
+  n41 --> n78
+  n41 --> n79
+  n42 --> n79
+  n43 --> n79
+  n45 --> n3
+  n45 --> n23
+  n45 --> n32
+  n46 -.->|?| n71
+  n46 --> n3
+  n46 --> n55
+  n46 --> n56
+  n46 --> n51
+  n46 --> n58
+  n46 --> n32
   n47 --> n22
-  n49 --> n19
-  n49 --> n65
-  n54 --> n49
-  n54 --> n19
-  n54 --> n65
-  n54 --> n3
-  n57 -.->|??| n65
-  n57 -.->|??| n78
-  n57 -.->|??| n79
-  n59 -.->|??| n78
-  n59 -.->|??| n79
-  n62 --> n63
-  n66 --> n63
-  n66 -.->|?| n3
-  n67 -.->|?| n19
-  n68 --> n65
-  n69 --> n76
-  n69 --> n7
-  n70 --> n19
-  n70 --> n3
-  n70 --> n48
-  n70 --> n71
-  n70 --> n72
-  n70 --> n57
-  n71 --> n3
-  n71 --> n52
-  n71 --> n7
-  n71 --> n53
-  n71 --> n48
-  n72 --> n19
+  n47 --> n25
+  n50 --> n25
+  n52 --> n22
+  n52 --> n68
+  n57 --> n52
+  n57 --> n22
+  n57 --> n68
+  n57 --> n3
+  n60 -.->|??| n68
+  n65 --> n66
+  n69 --> n66
+  n69 -.->|?| n3
+  n70 -.->|?| n22
+  n71 --> n68
+  n72 --> n79
+  n72 --> n9
+  n73 --> n22
   n73 --> n3
-  t0["+2 more"]:::faint
-  n38 -.- t0
-  t1["+4 more"]:::faint
-  n39 -.- t1
-  t2["+4 more"]:::faint
-  n40 -.- t2
+  n73 --> n51
+  n73 --> n74
+  n73 --> n75
+  n73 --> n60
+  n74 --> n3
+  n74 --> n55
+  n74 --> n9
+  n74 --> n56
+  n74 --> n51
+  n75 --> n22
+  n76 --> n3
+  t0["+5 more"]:::faint
+  n41 -.- t0
+  t1["+6 more"]:::faint
+  n42 -.- t1
+  t2["+5 more"]:::faint
+  n43 -.- t2
   t3["+2 more"]:::faint
-  n42 -.- t3
+  n45 -.- t3
   t4["+2 more"]:::faint
-  n43 -.- t4
+  n46 -.- t4
   t5["+2 more"]:::faint
-  n46 -.- t5
+  n49 -.- t5
   t6["+4 more"]:::faint
-  n56 -.- t6
-  t7["+12 more"]:::faint
-  n57 -.- t7
-  t8["+11 more"]:::faint
-  n59 -.- t8
+  n59 -.- t6
+  t7["+14 more"]:::faint
+  n60 -.- t7
+  t8["+13 more"]:::faint
+  n62 -.- t8
   t9["+2 more"]:::faint
-  n64 -.- t9
+  n67 -.- t9
   t10["+3 more"]:::faint
-  n66 -.- t10
+  n69 -.- t10
   t11["+6 more"]:::faint
-  n67 -.- t11
+  n70 -.- t11
   t12["+17 more"]:::faint
-  n68 -.- t12
+  n71 -.- t12
   t13["+1 more"]:::faint
-  n69 -.- t13
+  n72 -.- t13
   t14["+3 more"]:::faint
-  n70 -.- t14
+  n73 -.- t14
   t15["+1 more"]:::faint
-  n71 -.- t15
+  n74 -.- t15
   t16["+2 more"]:::faint
-  n73 -.- t16
-  t17["+2 more"]:::faint
-  n77 -.- t17
-  t18["+1 more"]:::faint
-  n78 -.- t18
-  t19["+4 more"]:::faint
-  n79 -.- t19
+  n76 -.- t16
   classDef faint fill:#eee,stroke:#bbb,color:#777
 ```

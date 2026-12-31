@@ -75,7 +75,7 @@ Warden · `internal/fixer/fixer_test.go:124` · go
 
 ## setup
 Warden · `internal/fixer/fixer_test.go:126` · go
-- Calls: `Open` (internal/journal/journal.go:55)
+- Calls: `Open` (internal/journal/journal.go:72)
 - Tests: `TestBadRulesFailClosed` (internal/fixer/fixer_test.go:304), `TestClosedBlocks7Days` (internal/fixer/fixer_test.go:257), `TestDailyCap` (internal/fixer/fixer_test.go:287), `TestDedupStormCommentsHourly` (internal/fixer/fixer_test.go:232), `TestFailedAttemptsCountTowardCap` (internal/fixer/fixer_test.go:381), `TestGitHubErrorFailsSoft` (internal/fixer/fixer_test.go:313), `TestJournalOnlyWhenDisabled` (internal/fixer/fixer_test.go:154), `TestLabelFailureStillTracksPR` (internal/fixer/fixer_test.go:362), `TestOnePreApprovedPerWorkload` (internal/fixer/fixer_test.go:473), `TestOpensOnePR` (internal/fixer/fixer_test.go:168), `TestPollOutcomes` (internal/fixer/fixer_test.go:326), `TestPreApprovedLabel` (internal/fixer/fixer_test.go:214), `TestPreApprovedMergedByAnyoneCountsForGap` (internal/fixer/fixer_test.go:402), `TestPreApprovedOncePerDayAndAlertBack` (internal/fixer/fixer_test.go:272), `TestRuleCeilingLowersTheRaise` (internal/fixer/fixer_test.go:223), `TestTextOnlyWhenNoManifest` (internal/fixer/fixer_test.go:191), `TestUnreadableJournalFailsClosed` (internal/fixer/fixer_test.go:448), `TestUnrecordedPRHaltsFixer` (internal/fixer/fixer_test.go:458), `TestUnsafeNameTextOnly` (internal/fixer/fixer_test.go:204)
 - Libraries: context, path, testing, time
 
@@ -91,7 +91,7 @@ Warden · `internal/fixer/fixer_test.go:142` · go
 
 ## kinds
 Warden · `internal/fixer/fixer_test.go:146` · go
-- Calls: `Journal.List` (internal/journal/journal.go:101)
+- Calls: `Journal.List` (internal/journal/journal.go:118)
 - Tests: `TestDedupStormCommentsHourly` (internal/fixer/fixer_test.go:232), `TestGitHubErrorFailsSoft` (internal/fixer/fixer_test.go:313), `TestJournalOnlyWhenDisabled` (internal/fixer/fixer_test.go:154), `TestLabelFailureStillTracksPR` (internal/fixer/fixer_test.go:362), `TestOpensOnePR` (internal/fixer/fixer_test.go:168), `TestPollOutcomes` (internal/fixer/fixer_test.go:326)
 - Libraries: context, testing
 
@@ -189,13 +189,13 @@ Warden · `internal/fixer/fixer_test.go:402` · go
 
 ## flakyJournal.Append
 Warden · `internal/fixer/fixer_test.go:423` · go
-- Calls: `Journal.Append` (internal/journal/journal.go:74)
+- Calls: `Journal.Append` (internal/journal/journal.go:91)
 - Tests: `TestAppendListByRefAndCounts`?? (internal/journal/journal_test.go:24), `TestAppendRejectsWhatJSONCannotEncode`?? (internal/journal/journal_test.go:142), `TestInvestigationShowsFixOutcome`?? (internal/server/console_test.go:244), `TestJournalIsAppendOnly`?? (internal/journal/journal_test.go:79), `TestListLimitIsBounded`?? (internal/journal/journal_test.go:62), `TestReopenKeepsEvents`?? (internal/journal/journal_test.go:108), `TestSnapshotFileCopiesALiveJournal`?? (internal/journal/snapshot_test.go:10)
 - Libraries: errors
 
 ## flakyJournal.List
 Warden · `internal/fixer/fixer_test.go:430` · go
-- Calls: `Journal.List` (internal/journal/journal.go:101)
+- Calls: `Journal.List` (internal/journal/journal.go:118)
 - Tests: `TestAppendListByRefAndCounts`?? (internal/journal/journal_test.go:24), `TestAppendRejectsWhatJSONCannotEncode`?? (internal/journal/journal_test.go:142), `TestConsoleUserComesFromVerifiedJWT`?? (internal/server/console_test.go:192), `TestDailyCap`?? (internal/fixer/fixer_test.go:287), `TestFixerErrorStillJournalsAndNotifies`?? (internal/server/server_test.go:235), `TestJournalIsAppendOnly`?? (internal/journal/journal_test.go:79), `TestListLimitIsBounded`?? (internal/journal/journal_test.go:62), `TestPollOutcomes`?? (internal/fixer/fixer_test.go:326), `TestReopenKeepsEvents`?? (internal/journal/journal_test.go:108)
 - Libraries: errors
 
