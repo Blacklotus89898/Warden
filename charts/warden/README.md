@@ -54,6 +54,9 @@ namespaces that have metrics.
 | `auth.audience` | `""` | oidc: expected `aud` |
 | `notify.ntfy.url` | `""` | ntfy server for digests; empty: no pushes |
 | `notify.ntfy.topic` | `warden` | ntfy topic |
+| `notify.webhook.existingSecret` | `""` | Secret with key `url` (Slack incoming webhook or JSON endpoint, https); every push also goes there. Empty: off |
+| `notify.webhook.format` | `json` | `json` or `slack` |
+| `journal.retentionDays` | `90` | prune journal events older than this (0: keep everything); diagnoses, fix records and their investigations are always kept |
 | `kuma.url` | `off` | Uptime Kuma base URL; `off` disables it |
 | `kuma.slug` | `""` | Uptime Kuma status page slug |
 | `kb.roots` | `""` | knowledge-base folders to search (`name=path,…`), mounted with `extraVolumes`/`extraVolumeMounts` |
