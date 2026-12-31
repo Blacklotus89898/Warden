@@ -10,7 +10,7 @@ Warden · `internal/console/console.go:72` · go
 
 ## ValidNamespace
 Warden · `internal/console/console.go:83` · go
-- Called by: `Console.Blast` (internal/console/console.go:431), `Console.Timeline` (internal/console/console.go:121), `Console.Traffic` (internal/console/console.go:359), `Server.digestActions` (internal/server/server.go:385)
+- Called by: `Console.Blast` (internal/console/console.go:431), `Console.Timeline` (internal/console/console.go:121), `Console.Traffic` (internal/console/console.go:359), `Server.digestActions` (internal/server/server.go:391)
 - Tests: `TestValidNamespace` (internal/console/console_test.go:63)
 
 ## short

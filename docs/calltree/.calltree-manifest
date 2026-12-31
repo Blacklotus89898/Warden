@@ -69,6 +69,8 @@ kb/internal/server/server.go.md
 kb/internal/server/server_test.go.md
 kb/internal/server/summary.go.md
 kb/internal/server/summary_test.go.md
+kb/internal/server/token.go.md
+kb/internal/server/token_test.go.md
 kb/internal/services/argo_absent_test.go.md
 kb/internal/services/history.go.md
 kb/internal/services/history_test.go.md

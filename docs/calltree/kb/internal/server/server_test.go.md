@@ -43,11 +43,11 @@ Warden · `internal/server/server_test.go:68` · go
 ## setup
 Warden · `internal/server/server_test.go:75` · go
 - Calls: `setupWith`
-- Tests: `TestBuildSummary` (internal/server/summary_test.go:52), `TestConsoleOffWithoutBuilder` (internal/server/console_test.go:177), `TestDigestHasButtons` (internal/server/summary_test.go:90), `TestDisabledJournalsAndDoesNothing` (internal/server/server_test.go:145), `TestPushLinksToTheConsole` (internal/server/console_test.go:166)
+- Tests: `TestBuildSummary` (internal/server/summary_test.go:52), `TestConsoleOffWithoutBuilder` (internal/server/console_test.go:177), `TestDigestHasButtons` (internal/server/summary_test.go:90), `TestDisabledJournalsAndDoesNothing` (internal/server/server_test.go:145), `TestPushLinksToTheConsole` (internal/server/console_test.go:166), `tokenServer` (internal/server/token_test.go:13)
 
 ## setupWith
 Warden · `internal/server/server_test.go:79` · go
-- Calls: `Open` (internal/journal/journal.go:55), `Server.Start` (internal/server/server.go:159)
+- Calls: `Open` (internal/journal/journal.go:55), `Server.Start` (internal/server/server.go:165)
 - Tests: `setupClock` (internal/server/server_test.go:68), `setup` (internal/server/server_test.go:75)
 - Libraries: context, path, testing
 
@@ -63,41 +63,41 @@ Warden · `internal/server/server_test.go:99` · go
 ## kindCount
 Warden · `internal/server/server_test.go:110` · go
 - Calls: `Journal.List` (internal/journal/journal.go:101)
-- Tests: `TestDailyCap` (internal/server/server_test.go:158), `TestDisabledJournalsAndDoesNothing` (internal/server/server_test.go:145), `TestEachFiringIsInvestigatedOnce` (internal/server/server_test.go:118), `TestOperatorInvestigation` (internal/server/console_test.go:69), `TestSameNamespaceIsGrouped` (internal/server/server_test.go:178), `TestStormIsOneNotice` (internal/server/server_test.go:193)
+- Tests: `TestDailyCap` (internal/server/server_test.go:158), `TestDisabledJournalsAndDoesNothing` (internal/server/server_test.go:145), `TestEachFiringIsInvestigatedOnce` (internal/server/server_test.go:118), `TestOperatorInvestigation` (internal/server/console_test.go:69), `TestRejectedAlertsAreCountedNotJournaled` (internal/server/token_test.go:66), `TestSameNamespaceIsGrouped` (internal/server/server_test.go:178), `TestStormIsOneNotice` (internal/server/server_test.go:193)
 - Libraries: context, testing
 
 ## TestEachFiringIsInvestigatedOnce
 Warden · `internal/server/server_test.go:118` · go
 - Calls: `firing`, `kindCount`, `setupClock`, `waitFor`
-- Guessed: `Server.Accept`? (internal/server/server.go:218), `clock.add`?
+- Guessed: `Server.Accept`? (internal/server/server.go:224), `clock.add`?
 - Ambiguous: `internal/fixer/fixer_test.go::fakeGH.count`??, `internal/server/server_test.go::fakeNotify.count`??
 - Libraries: context, testing, time
 
 ## TestDisabledJournalsAndDoesNothing
 Warden · `internal/server/server_test.go:145` · go
 - Calls: `firing`, `kindCount`, `setup`
-- Guessed: `Server.Accept`? (internal/server/server.go:218)
+- Guessed: `Server.Accept`? (internal/server/server.go:224)
 - Ambiguous: `internal/fixer/fixer_test.go::fakeGH.count`??, `internal/server/server_test.go::fakeNotify.count`??
 - Libraries: context, testing, time
 
 ## TestDailyCap
 Warden · `internal/server/server_test.go:158` · go
 - Calls: `firing`, `kindCount`, `setupClock`, `waitFor`
-- Guessed: `Server.Accept`? (internal/server/server.go:218)
+- Guessed: `Server.Accept`? (internal/server/server.go:224)
 - Ambiguous: `internal/fixer/fixer_test.go::fakeGH.count`??, `internal/server/server_test.go::fakeNotify.count`??
 - Libraries: context, testing, time
 
 ## TestSameNamespaceIsGrouped
 Warden · `internal/server/server_test.go:178` · go
 - Calls: `firing`, `kindCount`, `setupClock`, `waitFor`
-- Guessed: `Server.Accept`? (internal/server/server.go:218), `clock.add`?
+- Guessed: `Server.Accept`? (internal/server/server.go:224), `clock.add`?
 - Ambiguous: `internal/fixer/fixer_test.go::fakeGH.count`??, `internal/server/server_test.go::fakeNotify.count`??
 - Libraries: context, testing, time
 
 ## TestStormIsOneNotice
 Warden · `internal/server/server_test.go:193` · go
 - Calls: `firing`, `kindCount`, `setupClock`, `waitFor`
-- Guessed: `Server.Accept`? (internal/server/server.go:218), `clock.add`?, `fakeNotify.last`?
+- Guessed: `Server.Accept`? (internal/server/server.go:224), `clock.add`?, `fakeNotify.last`?
 - Ambiguous: `internal/fixer/fixer_test.go::fakeGH.count`??, `internal/server/server_test.go::fakeNotify.count`??
 - Libraries: context, strings, testing, time
 
@@ -116,6 +116,6 @@ Warden · `internal/server/server_test.go:233` · go
 
 ## TestFixerErrorStillJournalsAndNotifies
 Warden · `internal/server/server_test.go:235` · go
-- Calls: `Open` (internal/journal/journal.go:55), `Server.Accept` (internal/server/server.go:218), `Server.Start` (internal/server/server.go:159), `fakeNotify.count`, `firing`, `waitFor`
+- Calls: `Open` (internal/journal/journal.go:55), `Server.Accept` (internal/server/server.go:224), `Server.Start` (internal/server/server.go:165), `fakeNotify.count`, `firing`, `waitFor`
 - Ambiguous: `internal/console/console_test.go::fakeJournal.List`??, `internal/fixer/fixer_test.go::flakyJournal.List`??, `internal/journal/journal.go::Journal.List`??
 - Libraries: context, path, strings, testing, time

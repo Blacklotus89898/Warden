@@ -5,8 +5,8 @@ generated_by: calltree
 
 ## Server.consoleRoutes
 Warden · `internal/server/console.go:46` · go
-- Called by: `Server.Routes` (internal/server/server.go:403)
-- Calls: `Console.Blast` (internal/console/console.go:431), `Console.Timeline` (internal/console/console.go:121), `Console.Traffic` (internal/console/console.go:359), `Journal.ByRef` (internal/journal/journal.go:116), `Schedule` (internal/creds/creds.go:90), `Server.investigationRows`, `Server.now` (internal/server/server.go:204), `Server.servicesJSON` (internal/server/server.go:594), `Server.signInRequired`, `Server.user`, `Server.withFixOutcomes`, `writeJSON` (internal/server/server.go:648)
+- Called by: `Server.Routes` (internal/server/server.go:409)
+- Calls: `Console.Blast` (internal/console/console.go:431), `Console.Timeline` (internal/console/console.go:121), `Console.Traffic` (internal/console/console.go:359), `Journal.ByRef` (internal/journal/journal.go:116), `Schedule` (internal/creds/creds.go:90), `Server.investigationRows`, `Server.now` (internal/server/server.go:210), `Server.servicesJSON` (internal/server/server.go:601), `Server.signInRequired`, `Server.user`, `Server.withFixOutcomes`, `writeJSON` (internal/server/server.go:655)
 - Registers: `Server.handleDiagnosis`, `Server.handleInvestigate`
 - Libraries: context, encoding, net, strconv, time
 
@@ -42,14 +42,14 @@ Warden · `internal/server/console.go:277` · go
 ## Server.handleInvestigate
 Warden · `internal/server/console.go:315` · go
 - Called by: `Server.consoleRoutes` (registers) (internal/server/console.go:46)
-- Calls: `Journal.Append` (internal/journal/journal.go:74), `Journal.CountSince` (internal/journal/journal.go:121), `Server.cap` (internal/server/server.go:197), `Server.now` (internal/server/server.go:204), `Server.writeGuard`, `newID` (internal/server/server.go:191), `validName`, `writeJSON` (internal/server/server.go:648)
+- Calls: `Journal.Append` (internal/journal/journal.go:74), `Journal.CountSince` (internal/journal/journal.go:121), `Server.cap` (internal/server/server.go:203), `Server.now` (internal/server/server.go:210), `Server.writeGuard`, `newID` (internal/server/server.go:197), `validName`, `writeJSON` (internal/server/server.go:655)
 - Guessed: `Investigator.Run`? (internal/investigate/investigate.go:145)
 - Libraries: context, encoding, fmt, net, sync, time
 
 ## Server.handleDiagnosis
 Warden · `internal/server/console.go:384` · go
 - Called by: `Server.consoleRoutes` (registers) (internal/server/console.go:46)
-- Calls: `Journal.Append` (internal/journal/journal.go:74), `Journal.ByRef` (internal/journal/journal.go:116), `Server.writeGuard`, `String` (internal/redact/redact.go:22), `writeJSON` (internal/server/server.go:648)
+- Calls: `Journal.Append` (internal/journal/journal.go:74), `Journal.ByRef` (internal/journal/journal.go:116), `Server.writeGuard`, `String` (internal/redact/redact.go:22), `writeJSON` (internal/server/server.go:655)
 - Libraries: encoding, fmt, net, strings, unicode
 
 ## validName
@@ -58,8 +58,8 @@ Warden · `internal/server/console.go:416` · go
 
 ## Server.credMetrics
 Warden · `internal/server/console.go:431` · go
-- Called by: `Server.Routes` (internal/server/server.go:403)
-- Calls: `Schedule` (internal/creds/creds.go:90), `Server.now` (internal/server/server.go:204)
+- Called by: `Server.Routes` (internal/server/server.go:409)
+- Calls: `Schedule` (internal/creds/creds.go:90), `Server.now` (internal/server/server.go:210)
 - Libraries: fmt, strings
 
 ## Server.withFixOutcomes
