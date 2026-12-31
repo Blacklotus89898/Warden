@@ -109,5 +109,19 @@ kb=$(render --set kb.roots=/kb --set 'extraVolumes[0].name=kb' --set 'extraVolum
 diff <(yq -o=json '.rules' $tests/clusterrole.golden.yaml) \
      <(yq -o=json 'select(.kind == "ClusterRole") | .rules' <<<"$def") || fail "ClusterRole differs from the golden read-only rules"
 
+# Journal retention: 90 days by default, 0 keeps everything.
+[ "$(env_of "$def" WARDEN_RETENTION_DAYS)" = 90 ] || fail "defaults: WARDEN_RETENTION_DAYS=90"
+[ "$(env_of "$(render --set journal.retentionDays=0)" WARDEN_RETENTION_DAYS)" = 0 ] || fail "journal.retentionDays=0 renders 0"
+render --set journal.retentionDays=-1 >/dev/null 2>&1 && fail "journal.retentionDays=-1 accepted"
+
+# Webhook: off by default; on, its URL comes from a Secret mounted as a file.
+[ -z "$(env_of "$def" WARDEN_WEBHOOK_URL_FILE)" ] || fail "defaults: no webhook"
+hook=$(render --set notify.webhook.existingSecret=team-hook --set notify.webhook.format=slack)
+hook_mount=$(yq 'select(.kind == "Deployment") | .spec.template.spec.containers[0].volumeMounts[] | select(.name == "webhook") | .mountPath' <<<"$hook")
+[ "$(env_of "$hook" WARDEN_WEBHOOK_URL_FILE)" = "$hook_mount/url" ] || fail "webhook: URL file inside its mount"
+[ "$(env_of "$hook" WARDEN_WEBHOOK_FORMAT)" = slack ] || fail "webhook: format slack"
+[ "$(yq 'select(.kind == "Deployment") | .spec.template.spec.volumes[] | select(.name == "webhook") | .secret.secretName' <<<"$hook")" = team-hook ] || fail "webhook: Secret team-hook mounted"
+render --set notify.webhook.existingSecret=x --set notify.webhook.format=teams >/dev/null 2>&1 && fail "webhook format teams accepted"
+
 if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed"; exit 1; fi
 echo "chart: all checks passed"

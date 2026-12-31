@@ -47,6 +47,17 @@ notify:
     # Empty = no pushes; investigations are still journaled.
     url: ""
     topic: warden
+  webhook:
+    # A Secret with key `url`: your Slack incoming-webhook or JSON endpoint
+    # (https). Every push also goes there. Empty = off.
+    existingSecret: ""
+    # json or slack
+    format: json
+
+journal:
+  # Prune events older than this many days (0 = keep everything). Diagnoses,
+  # fix records and their investigations are always kept.
+  retentionDays: 90
 
 kuma:
   # Uptime Kuma base URL for the services page, or off.

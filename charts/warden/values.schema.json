@@ -98,6 +98,22 @@
               "type": "string"
             }
           }
+        },
+        "webhook": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "existingSecret": {
+              "type": "string"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "json",
+                "slack"
+              ]
+            }
+          }
         }
       }
     },
@@ -355,6 +371,16 @@
       "type": "array",
       "items": {
         "type": "object"
+      }
+    },
+    "journal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "retentionDays": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     }
   }
