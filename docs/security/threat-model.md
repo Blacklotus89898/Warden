@@ -130,6 +130,16 @@ only the public paths: the Homelab gateway does (`/map`, `/services`, `/console`
   others can publish to the same topic, and who can subscribe, is the ntfy server's
   access control. Give Warden a write token and deny anonymous publishing.
 
+### 5b. Outputs: webhook (optional)
+
+- The same redacted push as ntfy, `POST` to one URL the operator mounts as a file
+  (`WARDEN_WEBHOOK_URL_FILE`). The URL is treated as a credential: re-read per send,
+  never in a log or journaled error. https only (plain http only to a cluster `.svc`),
+  no redirects, so a compromised receiver can't bounce the digest elsewhere.
+- Slack format escapes `&`, `<` and `>`: alert text can't become a link or a mention.
+  **Pinned** (`TestWebhookSlackEscapesAlertText`, `TestWebhookErrorsNeverHoldTheURL`).
+- Residual: whoever reads the receiving channel reads the digests.
+
 ### 6. Outputs: fix pull requests
 
 - `internal/gh` is the only GitHub client: one repo, nine REST calls, no GraphQL, never

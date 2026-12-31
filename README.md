@@ -126,8 +126,9 @@ outside the digest cap.
   before any request leaves the process. Separately, the ServiceAccount's
   ClusterRole (`warden-read`) grants the same set and nothing more.
 - **Tools:** there is no shell, no generic HTTP fetch and no write path to
-  the cluster. Warden's outputs are its journal, ntfy and, when
-  `WARDEN_FIX_ENABLED=true`, fix pull requests.
+  the cluster. Warden's outputs are its journal, ntfy, an optional webhook
+  (`WARDEN_WEBHOOK_URL_FILE`) and, when `WARDEN_FIX_ENABLED=true`, fix pull
+  requests.
 - **GitHub (fix PRs only):** `internal/gh` reaches one repo
   (`WARDEN_FIX_REPO`) on nine REST calls: read the tree, a file and `main`'s
   head; create a `warden/…` branch, commit one file to it, open a PR, label
@@ -138,7 +139,9 @@ outside the digest cap.
   It sees exactly what a browser on the LAN sees.
 - **Untrusted input:** alert labels, events and logs are all treated as
   untrusted. Everything leaving the journal is redacted, because ntfy is
-  unauthenticated on the LAN.
+  unauthenticated on the LAN. The webhook gets the same redacted push; in
+  Slack format, `&`, `<` and `>` are escaped so alert text can't form links
+  or mentions.
 - **Alert intake:** with `WARDEN_API_TOKEN_FILE` set, `POST /alerts` and
   `GET /investigations` need its bearer token. A refused alert is counted
   (`warden_alerts_unauthorized_total`), never journaled.
@@ -353,6 +356,7 @@ job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The
 | `WARDEN_API_TOKEN_FILE` | — | file holding the bearer token `POST /alerts` and `GET /investigations` need (`Authorization: Bearer …`; Alertmanager: `http_config.authorization.credentials_file`). Re-read per request, so a rotated Secret needs no restart. Set but missing or empty: Warden refuses to start. Unset: anything that reaches the port may call both. The Helm chart always sets it |
 | `WARDEN_NTFY_URL` / `WARDEN_NTFY_TOPIC` | — / `warden` | digest push (empty URL = off) |
 | `WARDEN_RETENTION_DAYS` | `0` (keep everything) | prune journal events and dedup keys older than this many days, at start and every 24h. Diagnoses, fix records and every event of their investigations are kept forever (the database refuses to delete them); each run journals `journal.pruned`. `/metrics` counters include pruned events, so they never drop. The file stops growing but doesn't shrink |
+| `WARDEN_WEBHOOK_URL_FILE` / `WARDEN_WEBHOOK_FORMAT` | — / `json` | also send every push to the URL in this file (a mounted Secret; re-read per send, never logged). `slack` = Slack incoming-webhook text, `json` = `{title, body, priority, click, actions}`. https only, or http to a cluster `.svc`; redirects are not followed. Same daily cap as ntfy; a failure is journaled as `notify.error` |
 | `WARDEN_GRAFANA_URL` | — | dashboard the digest's **Grafana** button opens (empty = no button) |
 | `WARDEN_PROFILES_URL` | — | Grafana flame graph (Pyroscope) dashboard. Each `/services` row and the console's Traffic card link to it with `var-namespace` and the shown range (empty or not an absolute http(s) URL = no links) |
 | `WARDEN_SUMMARY_AT` / `WARDEN_SUMMARY_TZ` | — / `UTC` | daily summary push at `HH:MM` in an IANA zone (empty = off) |
