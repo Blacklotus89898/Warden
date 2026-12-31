@@ -157,6 +157,16 @@ func main() {
 	if profiles == "" && os.Getenv("WARDEN_PROFILES_URL") != "" {
 		logger.Error("WARDEN_PROFILES_URL must be an absolute http(s) URL: no flame graph links")
 	}
+	// Optional second channel (Homelab ADR 0011 amendment 2026-12-30 (2)):
+	// the same redacted push, to a webhook URL read from a mounted file.
+	var notifier server.Notifier = notify.Ntfy{URL: os.Getenv("WARDEN_NTFY_URL"), Topic: envOr("WARDEN_NTFY_TOPIC", "warden")}
+	if f := os.Getenv("WARDEN_WEBHOOK_URL_FILE"); f != "" {
+		if format, err := notify.ParseFormat(os.Getenv("WARDEN_WEBHOOK_FORMAT")); err != nil {
+			logger.Error("webhook off", "err", err)
+		} else {
+			notifier = notify.Multi{notifier, notify.Webhook{URLFile: f, Format: format}}
+		}
+	}
 	srv := &server.Server{
 		J: j, Enabled: enabled, DailyCap: daily, Log: logger, Version: version,
 		Runner: &investigate.Investigator{
@@ -178,7 +188,7 @@ func main() {
 		UserHeader: envOr("WARDEN_USER_HEADER", "X-Authentik-Username"),
 		LocalUser:  localUser,
 		APIToken:   apiToken,
-		Notify:     notify.Ntfy{URL: os.Getenv("WARDEN_NTFY_URL"), Topic: envOr("WARDEN_NTFY_TOPIC", "warden")},
+		Notify:     notifier,
 	}
 	if p := os.Getenv("WARDEN_CREDENTIALS_FILE"); p != "" {
 		srv.Creds = func() ([]creds.Item, error) { return creds.Load(p) } // re-read: ConfigMap edits show without a restart
