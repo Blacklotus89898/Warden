@@ -40,6 +40,8 @@ spec:
               value: {{ .Values.warden.enabled | quote }}
             - name: WARDEN_DAILY_CAP
               value: {{ .Values.warden.dailyCap | quote }}
+            - name: WARDEN_API_TOKEN_FILE
+              value: /var/run/warden-api/token
             - name: WARDEN_VM_URL
               value: {{ .Values.metrics.url | quote }}
             - name: WARDEN_KUMA_URL
@@ -116,6 +118,9 @@ spec:
               mountPath: /data
             - name: tmp
               mountPath: /tmp
+            - name: api
+              mountPath: /var/run/warden-api
+              readOnly: true
             {{- if .Values.credentials.json }}
             - name: credentials
               mountPath: /etc/warden
@@ -135,6 +140,10 @@ spec:
             claimName: {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "warden.fullname" .)) }}
         - name: tmp
           emptyDir: {}
+        - name: api
+          secret:
+            secretName: {{ include "warden.apiSecret" . }}
+            defaultMode: 0440
         {{- if .Values.credentials.json }}
         - name: credentials
           configMap:

@@ -9,8 +9,19 @@ apply. Try it first on kind: [docs/quickstart.md](../../docs/quickstart.md).
 
 ```bash
 helm install warden oci://ghcr.io/blacklotus89898/charts/warden -n warden --create-namespace
-helm upgrade warden oci://ghcr.io/blacklotus89898/charts/warden -n warden --reuse-values
+helm upgrade warden oci://ghcr.io/blacklotus89898/charts/warden -n warden --reset-then-reuse-values
 ```
+
+`--reset-then-reuse-values` (Helm 3.14+) keeps your values and takes the new
+chart's defaults for the rest. Plain `--reuse-values` keeps the old defaults
+too, so a safer default (such as the NetworkPolicy) never reaches you.
+
+**Upgrading from 0.3.0 or older:** Warden now refuses alerts without its API
+token. Until Alertmanager sends it, alerts get a 401 and are **not
+investigated**. Follow the install notes (`helm get notes warden -n warden`)
+right after the upgrade. The NetworkPolicy is also on by default, admitting
+only `monitoring`, and the Ingress now routes only `/map`, `/services` and
+`/console`.
 
 Pin a version with `--version 0.y.z`; the chart's `appVersion` is the
 image tag it runs (`image.tag` and `image.digest` override it). Then add the
@@ -33,6 +44,8 @@ namespaces that have metrics.
 | `warden.enabled` | `true` | `false`: alerts are journaled as skipped; nothing is investigated or pushed |
 | `warden.dailyCap` | `40` | investigations per day; beyond it alerts are journaled as skipped |
 | `metrics.url` | `http://kube-prometheus-stack-prometheus.monitoring.svc:9090` | Prometheus-compatible API for the alert's metric and the services page |
+| `api.existingSecret` | `""` | Secret with a `token` key: the bearer token `/alerts` and `/investigations` need. Set it with Argo CD and other tools that only render the chart |
+| `api.token` | `""` | or the token itself (16+ characters). Both empty: generated into Secret `<release>-api` and kept on upgrades |
 | `auth.mode` | `local` | `local`, `header` or `oidc` (see Security) |
 | `auth.localUser` | `admin` | the one user in local mode |
 | `auth.userHeader` | `X-Authentik-Username` | header mode: the header holding the user |
@@ -64,18 +77,18 @@ namespaces that have metrics.
 | `persistence.existingClaim` | `""` | use this PVC instead |
 | `resources` | requests 50m / 128Mi, limit 256Mi | `GOMEMLIMIT` is set to 85% of the memory limit, which must be a whole number of Mi or Gi |
 | `service.port` | `8080` | |
-| `ingress.enabled` | `false` | refused with `auth.mode=local` |
+| `ingress.enabled` | `false` | routes only `/map`, `/services` and `/console`; refused with `auth.mode=local` |
 | `ingress.className` | `""` | |
 | `ingress.host` | `""` | required with ingress |
 | `ingress.annotations` | `{}` | |
 | `ingress.tls` | `[]` | |
 | `serviceMonitor.enabled` | `false` | Prometheus Operator scrape of `/metrics` |
 | `vmServiceScrape.enabled` | `false` | VictoriaMetrics operator scrape |
-| `prometheusRule.enabled` | `false` | Warden's own alerts: WardenDown, WardenNotifyFailing, WardenSkippingAlerts; needs `serviceMonitor.enabled` |
+| `prometheusRule.enabled` | `false` | Warden's own alerts: WardenDown, WardenNotifyFailing, WardenRejectingAlerts, WardenSkippingAlerts; needs `serviceMonitor.enabled` |
 | `vmRule.enabled` | `false` | the same alerts as a VMRule; needs `vmServiceScrape.enabled` |
 | `serviceMonitor.labels`, `vmServiceScrape.labels`, `prometheusRule.labels`, `vmRule.labels` | `{}` | extra labels; a stock kube-prometheus-stack selects only `release: <its release name>` |
-| `networkPolicy.enabled` | `false` | only `allowedNamespaces` reach the pod |
-| `networkPolicy.allowedNamespaces` | `[monitoring]` | Alertmanager's namespace, plus your ingress controller's |
+| `networkPolicy.enabled` | `true` | only `allowedNamespaces` reach the pod (needs a CNI that enforces NetworkPolicy) |
+| `networkPolicy.allowedNamespaces` | `[monitoring]` | Alertmanager's and Prometheus's namespaces, plus your ingress controller's; empty admits nobody |
 | `nodeSelector`, `tolerations`, `affinity` | empty | scheduling |
 | `podAnnotations` | `{}` | |
 | `extraEnv` | `[]` | more `WARDEN_*` variables (README "Configuration") |
@@ -94,17 +107,21 @@ namespaces that have metrics.
   `tests/clusterrole.golden.yaml` pins it and `boundary_test.go` checks it
   covers exactly what Warden's Kubernetes client calls.
 - **Local mode is port-forward only.** Everyone who reaches the pod is
-  `auth.localUser`, so the chart refuses an Ingress in this mode.
+  `auth.localUser`, so the chart refuses an Ingress in this mode. Inside the
+  cluster, only the NetworkPolicy keeps other pods off the console: don't use
+  local mode on a shared cluster whose CNI ignores NetworkPolicy.
 - **Header mode** trusts `auth.userHeader` as sent. It is only safe behind a
   proxy that strips that header from clients and sets it itself, with
   nothing else able to reach the pod (use the NetworkPolicy).
 - **oidc mode** verifies a signed JWT against `auth.jwksUrl`; use it for a
   shared install.
-- **`/alerts` is unauthenticated**, like most Alertmanager webhooks. Alert
-  labels are treated as untrusted text and redacted before anything leaves
-  the journal, and a forged alert costs at most one bounded, read-only
-  investigation under the daily cap. To limit who can post, enable
-  `networkPolicy` with Alertmanager's namespace.
+- **`/alerts` and `/investigations` need the API token** (`api.*`), sent as
+  `Authorization: Bearer`. Refused alerts are counted in
+  `warden_alerts_unauthorized_total` and raise WardenRejectingAlerts. To
+  rotate, change the Secret in both namespaces: Warden and Alertmanager
+  re-read it, no restart. Alert labels stay untrusted text either way.
+- **The NetworkPolicy is on by default** and the Ingress never routes
+  `/alerts`, `/investigations` or `/metrics`.
 - The pod runs as non-root with a read-only root filesystem, no privilege
   escalation, all capabilities dropped and the RuntimeDefault seccomp profile.
 - The GitHub token (fix PRs) is mounted as a file, mode 0440, never an

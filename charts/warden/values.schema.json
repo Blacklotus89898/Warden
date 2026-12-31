@@ -299,6 +299,19 @@
         }
       }
     },
+    "api": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "existingSecret": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string",
+          "pattern": "^$|^\\S{16,}$"
+        }
+      }
+    },
     "networkPolicy": {
       "type": "object",
       "additionalProperties": false,

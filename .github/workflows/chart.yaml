@@ -63,8 +63,17 @@ jobs:
       - name: The investigation has a raise-memory fix
         run: |
           id=$(cat "${TMPDIR:-/tmp}/warden-quickstart.id")
-          kubectl --context kind-warden-quickstart get --raw "/api/v1/namespaces/warden/services/warden:8080/proxy/investigations/$id" > inv.json
+          kubectl --context kind-warden-quickstart get --raw "/api/v1/namespaces/warden/services/warden:8080/proxy/console/api/investigations/$id" > inv.json
           jq -e '[.. | objects | select(.kind? == "raise-memory")] | length > 0' inv.json
+      - name: Without the token, alerts and investigations are refused
+        run: |
+          base=/api/v1/namespaces/warden/services/warden:8080/proxy
+          k() { kubectl --context kind-warden-quickstart "$@"; }
+          echo '{"alerts":[]}' > alert.json
+          if k create --raw "$base/alerts" -f alert.json; then echo "/alerts took a post without a token"; exit 1; fi
+          if k get --raw "$base/investigations"; then echo "/investigations answered without a token"; exit 1; fi
+          # Both were answered by Warden (401), not lost on the way.
+          k get --raw "$base/metrics" | grep -x 'warden_alerts_unauthorized_total 1'
       - name: Quickstart up again (rerun is safe)
         run: bash scripts/quickstart.sh up
       - name: On failure, show state

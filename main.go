@@ -124,6 +124,15 @@ func main() {
 	case auth == nil:
 		logger.Warn("WARDEN_AUTH_JWKS_URL is not set: the console trusts the user header as-is (development only)")
 	}
+	// The token Alertmanager sends; also needed to read /investigations.
+	apiToken, err := apiTokenFromEnv(os.Getenv)
+	if err != nil {
+		logger.Error("API token", "err", err)
+		os.Exit(1)
+	}
+	if apiToken == nil {
+		logger.Warn("WARDEN_API_TOKEN_FILE is not set: anything that reaches this port can post alerts and read /investigations")
+	}
 	// Daily summary push: WARDEN_SUMMARY_AT=HH:MM in WARDEN_SUMMARY_TZ (IANA,
 	// default UTC). Empty = off.
 	summary, err := server.ParseSummaryAt(os.Getenv("WARDEN_SUMMARY_AT"), os.Getenv("WARDEN_SUMMARY_TZ"))
@@ -161,6 +170,7 @@ func main() {
 		Auth:       auth,
 		UserHeader: envOr("WARDEN_USER_HEADER", "X-Authentik-Username"),
 		LocalUser:  localUser,
+		APIToken:   apiToken,
 		Notify:     notify.Ntfy{URL: os.Getenv("WARDEN_NTFY_URL"), Topic: envOr("WARDEN_NTFY_TOPIC", "warden")},
 	}
 	if p := os.Getenv("WARDEN_CREDENTIALS_FILE"); p != "" {
@@ -234,6 +244,28 @@ func fixerFromEnv(logger *slog.Logger, j *journal.Journal, enabled bool, ceiling
 		J:  j, Send: enabled, On: true, DailyCap: capN, Base: "main", Folders: folders,
 		RulesPath: envOr("WARDEN_FIX_RULES", "services/warden/fix-rules.yaml"), Link: link,
 	}
+}
+
+// apiTokenFromEnv returns the reader for the bearer token in
+// WARDEN_API_TOKEN_FILE: nil when it is unset, and an error when it is set but
+// holds no token, so a broken mount never means an open webhook.
+func apiTokenFromEnv(getenv func(string) string) (func() (string, error), error) {
+	p := getenv("WARDEN_API_TOKEN_FILE")
+	if p == "" {
+		return nil, nil
+	}
+	read := func() (string, error) {
+		b, err := os.ReadFile(p) // #nosec G304 G703 -- operator-set path to the mounted Secret
+		return strings.TrimSpace(string(b)), err
+	}
+	tok, err := read()
+	if err != nil {
+		return nil, err
+	}
+	if tok == "" {
+		return nil, errors.New("WARDEN_API_TOKEN_FILE is empty")
+	}
+	return read, nil
 }
 
 // authFromEnv picks how the console knows its user: authentik's signed JWT

@@ -1,7 +1,7 @@
 # Threat model
 
 What Warden protects, who might attack it, what stops them today, and what does not.
-It describes `main` as of 2026-12-24. When a change moves a boundary below, update this
+It describes `main` as of 2026-12-29. When a change moves a boundary below, update this
 page in the same PR. Report a break of any promise here as in [SECURITY.md](../../SECURITY.md).
 
 ## What Warden is, as a security object
@@ -70,12 +70,16 @@ weakened (`boundary_test.go`, `charts/warden/tests/clusterrole.golden.yaml`).
   allows, and nothing else.
 - Volume is bounded: dedup by fingerprint and `startsAt`, one worker, a bounded queue, a
   daily push cap and a daily intake bound of 4x that cap. Every skip is journaled.
-- **Residual, the main gap:** the webhook has no authentication. Anyone who can reach
-  Warden's Service can submit alerts, start investigations within the caps, and send
-  pushes that look like real ones. The Helm chart has a NetworkPolicy that admits only
-  listed namespaces (`networkPolicy.allowedNamespaces`, default `monitoring`), but it is
-  **off by default** (`networkPolicy.enabled: false`): without it, every pod in the
-  cluster is trusted. Planned: a shared bearer token on the webhook.
+- With `WARDEN_API_TOKEN_FILE` set, a post needs that bearer token, compared in constant
+  time. An unreadable or empty token refuses every post, and Warden won't start without
+  one (`TestTokenFailsClosed`, `TestAPITokenFromEnv`). Refused posts are counted, never
+  journaled. The Helm chart always sets a token.
+- The chart's NetworkPolicy, on by default, admits only listed namespaces
+  (`networkPolicy.allowedNamespaces`, default `monitoring`).
+- Residual: an install **without** the token (Warden run from its own manifests) trusts
+  every pod that reaches its Service. Warden logs a warning at startup.
+- Residual: Alertmanager holds the token, so whoever controls Alertmanager, or can read
+  Secrets in its namespace, can forge alerts within the caps and read `/investigations`.
 
 ### 3. Pages and API
 
@@ -83,14 +87,14 @@ weakened (`boundary_test.go`, `charts/warden/tests/clusterrole.golden.yaml`).
 |---|---|---|
 | `/map`, `/services` (+ JSON) | anyone the front door admits | health of doors and services, golden signals. No logs, no bundles. |
 | `/console` | signed-in users only | investigations, evidence, changes, diagnoses |
-| `/investigations`, `/investigations/{id}` | in-cluster callers only | full journaled bundles (already redacted) |
+| `/investigations`, `/investigations/{id}` | holders of the API token | full journaled bundles (already redacted) |
 | `/alerts` | Alertmanager only | intake, section 2 |
 | `/health`, `/metrics` | in-cluster callers (`/health` may be public) | version, counters |
 
-Warden itself does not enforce the "meant for" column on the last three rows: the front
-door must route only the public paths. The Homelab gateway does (`/map`, `/services`,
-`/console`, `/health`). **The Helm chart's ingress routes all of `/`**, so enabling it
-as shipped exposes `/alerts` and `/investigations` to everyone the ingress admits.
+Warden enforces the token on `/investigations` and `/alerts` when one is configured
+(section 2). It does not guard `/health` and `/metrics`. The front door must still route
+only the public paths: the Homelab gateway does (`/map`, `/services`, `/console`,
+`/health`), and so does the Helm chart's ingress (`/map`, `/services`, `/console`).
 
 - Console identity comes only from a signed identity token (`X-Authentik-Jwt` today),
   verified against the provider's public JWKS: RS256 or ES256, expiry, issuer, audience.
@@ -100,8 +104,10 @@ as shipped exposes `/alerts` and `/investigations` to everyone the ingress admit
   (CSRF) and a signed-in user. They reach only Warden's own journal: an operator
   investigation (the same read-only collectors, rate-limited) or a diagnosis
   (append-only, redacted). Bodies are capped at 4 KiB and 16 KiB.
-- Residual: `/investigations` has no authentication of its own. Its only protection is
-  the routing above; anything inside the cluster network can read bundles.
+- Residual: in single-user mode (`WARDEN_LOCAL_USER`, the chart's default) every caller
+  is the user, so the console API shows bundles to anything that reaches the port. The
+  chart refuses an Ingress in this mode; inside the cluster its NetworkPolicy is the only
+  barrier, and only with a CNI that enforces it. Use `oidc` on a shared cluster.
 
 ### 4. Redaction (everything that leaves the collectors)
 
@@ -157,9 +163,5 @@ as shipped exposes `/alerts` and `/investigations` to everyone the ingress admit
 
 ## Open items
 
-1. Authenticate `POST /alerts` with a shared bearer token (section 2).
-2. Route only the public paths in the chart's ingress, and turn its NetworkPolicy on
-   by default (sections 2 and 3).
-3. Require the same token, or the console identity, on `/investigations` (section 3).
-4. Sign images with cosign (section 7).
-5. Let the operator add redaction patterns without a release (section 4).
+1. Sign images with cosign (section 7).
+2. Let the operator add redaction patterns without a release (section 4).

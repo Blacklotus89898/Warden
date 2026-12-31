@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func env(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
 
@@ -37,5 +41,38 @@ func TestLinkURL(t *testing.T) {
 		if got := linkURL(in); got != want {
 			t.Errorf("linkURL(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestAPITokenFromEnv(t *testing.T) {
+	if tok, err := apiTokenFromEnv(env(nil)); tok != nil || err != nil {
+		t.Fatalf("unset: got a token source (%v) or err %v", tok != nil, err)
+	}
+	f := filepath.Join(t.TempDir(), "token")
+	set := env(map[string]string{"WARDEN_API_TOKEN_FILE": f})
+	if _, err := apiTokenFromEnv(set); err == nil {
+		t.Fatal("missing file: want an error, not open intake")
+	}
+	write := func(s string) {
+		t.Helper()
+		if err := os.WriteFile(f, []byte(s), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(" \n")
+	if _, err := apiTokenFromEnv(set); err == nil {
+		t.Fatal("blank file: want an error, not open intake")
+	}
+	write("one\n")
+	tok, err := apiTokenFromEnv(set)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := tok(); got != "one" {
+		t.Fatalf("token = %q, want the trimmed file", got)
+	}
+	write("two\n")
+	if got, _ := tok(); got != "two" {
+		t.Fatalf("token = %q after a rotation, want two", got)
 	}
 }

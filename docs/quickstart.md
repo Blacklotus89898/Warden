@@ -71,13 +71,24 @@ receivers:
     webhook_configs:
       - url: http://warden.warden.svc:8080/alerts
         send_resolved: false
+        http_config:
+          authorization:
+            credentials_file: /etc/alertmanager/secrets/warden-api/token
 ```
+
+Warden refuses alerts without its token (401). The chart generates one into
+the Secret `warden-api`; the install notes print the command that copies it to
+Alertmanager's namespace. With kube-prometheus-stack, mount it with
+`alertmanager.alertmanagerSpec.secrets: [warden-api]`. The chart's
+NetworkPolicy admits only the `monitoring` namespace: if Alertmanager runs
+elsewhere, set `networkPolicy.allowedNamespaces`.
 
 The chart starts in **local single-user mode**: everyone who reaches Warden
 is `admin`, so open it only with `kubectl port-forward`. The chart refuses
 an Ingress in this mode. For a shared install, use single sign-on with
 `auth.mode=oidc` plus `auth.jwksUrl`, `auth.issuer` and `auth.audience`, and
-enable `ingress`. See [the chart README](../charts/warden/README.md).
+enable `ingress` (add your ingress controller's namespace to
+`networkPolicy.allowedNamespaces`). See [the chart README](../charts/warden/README.md).
 
 **Fix pull requests:** to have Warden open its suggested fixes as PRs in
 your GitOps repo (never merged by Warden), create a fine-grained GitHub
@@ -102,6 +113,10 @@ proposals" section has the details.
   cluster). If Warden's pod isn't ready, see `kubectl --context
   kind-warden-quickstart -n warden logs deploy/warden`. On slow machines,
   set `QUICKSTART_TIMEOUT=1200`.
+- **Your own cluster: alerts fire but Warden has no investigation**: check
+  `warden_alerts_unauthorized_total` on `/metrics`. If it grows, Alertmanager
+  sends no token or an old one. If it stays 0, the NetworkPolicy is blocking
+  Alertmanager's namespace.
 - **Port 8080 is in use**: stop the script's port-forward (Ctrl-C) and run
   `kubectl --context kind-warden-quickstart -n warden port-forward svc/warden 9090:8080`,
   then use `http://localhost:9090/console`.
