@@ -61,6 +61,8 @@ kb/internal/kuma/kuma.go.md
 kb/internal/kuma/kuma_test.go.md
 kb/internal/notify/notify.go.md
 kb/internal/notify/notify_test.go.md
+kb/internal/notify/webhook.go.md
+kb/internal/notify/webhook_test.go.md
 kb/internal/redact/redact.go.md
 kb/internal/redact/redact_test.go.md
 kb/internal/server/console.go.md

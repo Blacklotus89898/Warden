@@ -60,7 +60,7 @@ Warden · `internal/server/server.go:295` · go
 Warden · `internal/server/server.go:355` · go
 - Called by: `Server.hold` (internal/server/server.go:295), `Server.investigate` (internal/server/server.go:259)
 - Calls: `Journal.Append` (internal/journal/journal.go:91), `Journal.CountSince` (internal/journal/journal.go:138), `Server.InvestigationURL`, `Server.cap`, `Server.now`
-- Guessed: `Ntfy.Send`? (internal/notify/notify.go:65)
+- Ambiguous: `internal/notify/notify.go::Ntfy.Send`??, `internal/notify/webhook.go::Multi.Send`??, `internal/notify/webhook.go::Webhook.Send`??
 - Libraries: context, fmt
 
 ## Server.InvestigationURL

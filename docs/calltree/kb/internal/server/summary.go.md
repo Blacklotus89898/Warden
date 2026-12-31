@@ -30,7 +30,7 @@ Warden · `internal/server/summary.go:66` · go
 Warden · `internal/server/summary.go:83` · go
 - Called by: `Server.summaryLoop` (internal/server/summary.go:66)
 - Calls: `Journal.Append` (internal/journal/journal.go:91), `Server.BuildSummary`
-- Guessed: `Ntfy.Send`? (internal/notify/notify.go:65)
+- Ambiguous: `internal/notify/notify.go::Ntfy.Send`??, `internal/notify/webhook.go::Multi.Send`??, `internal/notify/webhook.go::Webhook.Send`??
 - Tests: `TestBuildSummary`? (internal/server/summary_test.go:52)
 - Libraries: context
 
