@@ -22,7 +22,7 @@ Read from GitHub today: Warden v0.4.0 (#41 token and safe chart defaults, #43 re
 | Sign-in for other teams | Partial | Chart `auth.mode: oidc` exists but is shaped around authentik's header (backlog W03) |
 | Notifications | Yes | ntfy, plus a webhook (plain JSON or Slack) from #44; the URL is read from a Secret file and never logged (chart `notify.webhook`, #45) |
 | Data lifecycle | Partial | Retention (#43): the chart defaults to 90 days, a database trigger keeps diagnoses, fix records and their investigations, and counters stay monotonic. Backup is still a Homelab CronJob, not in the chart (H03) |
-| Versioning | Partial | Weekly releases; the published chart matches the release (0.4.0) but `Chart.yaml` in git still says 0.2.1; no upgrade/rollback promise |
+| Versioning | Partial | Weekly releases; the published chart and `Chart.yaml` in git both say 0.4.0 (bumped by hand after each release, #47); no upgrade/rollback promise |
 | Proof of correct diagnosis | No | No replay cases yet; #34 gate: 18 of 20 correct, zero wrong revision links |
 | Proof of demand | No | Zero recorded diagnoses (W8), zero design partners |
 | Who it's for | Partial | Small GitOps teams without overnight SRE, in #34 (not merged) |
