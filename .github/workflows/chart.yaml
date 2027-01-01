@@ -67,6 +67,12 @@ jobs:
           id=$(cat "${TMPDIR:-/tmp}/warden-quickstart.id")
           kubectl --context kind-warden-quickstart get --raw "/api/v1/namespaces/warden/services/warden:8080/proxy/console/api/investigations/$id" > inv.json
           jq -e '[.. | objects | select(.kind? == "raise-memory")] | length > 0' inv.json
+      - name: Setup checks pass on a fresh install
+        run: |
+          kubectl --context kind-warden-quickstart get --raw "/api/v1/namespaces/warden/services/warden:8080/proxy/console/api/setup" > setup.json
+          jq -r '.[] | "\(.status)\t\(.name)\t\(.detail)"' setup.json
+          jq -e 'map(select(.status == "fail")) | length == 0' setup.json
+          jq -e 'map(select(.name == "kubernetes" or .name == "metrics" or .name == "alerts" or .name == "api-token") | .status == "ok") | all and length == 4' setup.json
       - name: Without the token, alerts and investigations are refused
         run: |
           base=/api/v1/namespaces/warden/services/warden:8080/proxy

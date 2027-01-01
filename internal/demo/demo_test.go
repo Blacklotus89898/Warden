@@ -15,6 +15,7 @@ import (
 	"github.com/Blacklotus89898/Warden/internal/investigate"
 	"github.com/Blacklotus89898/Warden/internal/journal"
 	"github.com/Blacklotus89898/Warden/internal/services"
+	"github.com/Blacklotus89898/Warden/internal/setup"
 	"github.com/Blacklotus89898/Warden/internal/statusmap"
 )
 
@@ -49,6 +50,12 @@ func TestDemoServesEveryPage(t *testing.T) {
 		h, err := sb.History(ctx, rng)
 		if err != nil || len(h.Errors) != 0 || h.Series["kavita"]["latency"] == nil {
 			t.Fatalf("history %s: %v %v", rng, err, h)
+		}
+	}
+
+	for _, ck := range setup.Run(ctx, setup.Inputs{Kube: src, Metrics: src, MetricsURL: "demo", Now: src.Now}) {
+		if (ck.Name == "kubernetes" || ck.Name == "argocd" || ck.Name == "metrics") && ck.Status != setup.OK {
+			t.Errorf("setup %s: %s %q", ck.Name, ck.Status, ck.Detail)
 		}
 	}
 

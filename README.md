@@ -72,6 +72,15 @@ A namespace shows **what changed** (deploys, restarts, events, alerts,
 diagnoses), its **blast radius** (who calls it and what it calls, from
 observed mesh traffic) and its **traffic** over 1h to 7d.
 
+**Setup** (`/console/setup`) checks a new install: Kubernetes read access,
+metrics, alerts received and refused, the API token, journal-only mode,
+Argo CD, notifications, sign-in, runbooks and fix PRs. Every problem shows
+its specific remedy, with the chart value to change. The support export
+downloads the checks, the version and the names of the `WARDEN_*`
+variables that are set, never their values. The checks use only reads
+Warden already makes (nodes and Argo CD Applications from the catalogue,
+one `up` query).
+
 ## How it works
 
 ```mermaid

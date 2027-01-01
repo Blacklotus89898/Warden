@@ -113,6 +113,13 @@ proposals" section has the details.
 
 ## Troubleshooting
 
+Start with **Setup** in the console (`/console/setup`). It checks
+Kubernetes access, metrics, whether an alert has arrived, refused posts, the
+API token, sign-in and notifications, and gives the fix for each problem.
+**Download support export** saves those checks, the version and the names
+of the `WARDEN_*` variables that are set (never their values) to attach to
+a support request.
+
 - **"no investigation after 600s"**: run `scripts/quickstart.sh status`. If
   the cart pod isn't restarting, the node may have enough memory headroom
   that the kill is slow: wait a minute and rerun `up` (it reuses the

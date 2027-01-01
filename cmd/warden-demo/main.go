@@ -35,6 +35,7 @@ import (
 	"github.com/Blacklotus89898/Warden/internal/notify"
 	"github.com/Blacklotus89898/Warden/internal/server"
 	"github.com/Blacklotus89898/Warden/internal/services"
+	"github.com/Blacklotus89898/Warden/internal/setup"
 	"github.com/Blacklotus89898/Warden/internal/statusmap"
 )
 
@@ -73,6 +74,7 @@ func main() {
 		Notify:     notify.Ntfy{}, // no URL: pushes are off
 	}
 	srv.Creds = func() ([]creds.Item, error) { return demo.Credentials(src.Now), nil }
+	srv.Setup = &setup.Inputs{Kube: src, Metrics: src, MetricsURL: "demo metrics", KBRoots: 1}
 	// Fix PRs open against a fake repo (demo.GitHub): nothing leaves the process.
 	srv.Fixer = &fixer.Fixer{GH: &demo.GitHub{}, J: j, Send: true, On: true, DailyCap: 5, Base: "main",
 		Folders: []string{"services/"}, RulesPath: "services/warden/fix-rules.yaml", Link: srv.InvestigationURL}

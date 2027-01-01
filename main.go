@@ -34,6 +34,7 @@ import (
 	"github.com/Blacklotus89898/Warden/internal/notify"
 	"github.com/Blacklotus89898/Warden/internal/server"
 	"github.com/Blacklotus89898/Warden/internal/services"
+	"github.com/Blacklotus89898/Warden/internal/setup"
 	"github.com/Blacklotus89898/Warden/internal/statusmap"
 	"github.com/Blacklotus89898/Warden/internal/vm"
 )
@@ -209,6 +210,15 @@ func main() {
 		srv.Creds = func() ([]creds.Item, error) { return creds.Load(p) } // re-read: ConfigMap edits show without a restart
 	}
 	srv.Fixer = fixerFromEnv(logger, j, enabled, ceiling, srv.InvestigationURL)
+	// Setup checks (/console/setup): the same clients, read-only.
+	var channels []string
+	if os.Getenv("WARDEN_NTFY_URL") != "" {
+		channels = append(channels, "ntfy")
+	}
+	if _, ok := notifier.(notify.Multi); ok {
+		channels = append(channels, "webhook")
+	}
+	srv.Setup = &setup.Inputs{Kube: kc, Metrics: metrics, MetricsURL: metrics.Base, KBRoots: len(roots), Notifiers: channels}
 	srv.Start(ctx)
 	_, _ = j.Append(ctx, "service.started", "", map[string]any{
 		"version": version, "enabled": enabled, "daily_cap": daily, "kb_roots": roots,

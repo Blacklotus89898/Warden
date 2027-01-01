@@ -71,6 +71,7 @@ func (s *Server) consoleRoutes(mux *http.ServeMux) {
 		})
 	}
 
+	s.setupRoutes(mux, api)
 	mux.HandleFunc("GET /console/credentials", func(w http.ResponseWriter, r *http.Request) {
 		if s.Console == nil || s.Creds == nil {
 			http.NotFound(w, r)
