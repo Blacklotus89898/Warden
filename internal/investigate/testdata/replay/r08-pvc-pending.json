@@ -1,0 +1,176 @@
+{
+ "title": "New pod stays Pending: its PersistentVolumeClaim is not bound",
+ "base": {
+  "/api/v1/namespaces/shop/services": {
+   "items": []
+  },
+  "/api/v1/namespaces/shop/endpoints": {
+   "items": []
+  },
+  "/api/v1/namespaces/shop/persistentvolumeclaims": {
+   "items": []
+  },
+  "/apis/apps/v1/namespaces/shop/statefulsets": {
+   "items": []
+  },
+  "/apis/batch/v1/namespaces/shop/jobs": {
+   "items": []
+  },
+  "/api/v1/nodes": {
+   "items": [
+    {
+     "metadata": {
+      "name": "node-1"
+     },
+     "spec": {},
+     "status": {
+      "conditions": [
+       {
+        "type": "Ready",
+        "status": "True"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "/api/v1/namespaces/shop/events": {
+   "items": []
+  }
+ },
+ "snapshots": [
+  {
+   "at": "+3m",
+   "now": "2027-01-01T12:03:00Z",
+   "alert": {
+    "status": "firing",
+    "labels": {
+     "alertname": "KubePodNotReady",
+     "namespace": "shop",
+     "severity": "warning"
+    },
+    "annotations": {
+     "summary": "synthetic replay alert"
+    },
+    "startsAt": "2027-01-01T12:02:00Z",
+    "fingerprint": "replay-KubePodNotReady"
+   },
+   "api": {
+    "/api/v1/namespaces/shop/pods": {
+     "items": [
+      {
+       "metadata": {
+        "name": "checkout-a-1",
+        "namespace": "shop",
+        "creationTimestamp": "2027-01-01T11:40:00Z",
+        "ownerReferences": [
+         {
+          "kind": "ReplicaSet",
+          "name": "checkout-a"
+         }
+        ]
+       },
+       "spec": {
+        "containers": [
+         {
+          "name": "app",
+          "resources": {}
+         }
+        ]
+       },
+       "status": {
+        "phase": "Pending",
+        "conditions": [
+         {
+          "type": "PodScheduled",
+          "status": "False"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "/api/v1/namespaces/shop/persistentvolumeclaims": {
+     "items": [
+      {
+       "metadata": {
+        "name": "data-checkout",
+        "creationTimestamp": "2027-01-01T11:40:00Z"
+       },
+       "status": {
+        "phase": "Pending"
+       }
+      }
+     ]
+    },
+    "/apis/apps/v1/namespaces/shop/replicasets": {
+     "items": [
+      {
+       "metadata": {
+        "name": "checkout-a",
+        "creationTimestamp": "2026-12-29T12:00:00Z",
+        "annotations": {
+         "deployment.kubernetes.io/revision": "1"
+        },
+        "ownerReferences": [
+         {
+          "kind": "Deployment",
+          "name": "checkout"
+         }
+        ]
+       },
+       "spec": {
+        "template": {
+         "spec": {
+          "containers": [
+           {
+            "name": "app",
+            "image": "registry.example.com/checkout:a"
+           }
+          ]
+         }
+        }
+       }
+      }
+     ]
+    },
+    "/apis/apps/v1/namespaces/shop/deployments": {
+     "items": [
+      {
+       "metadata": {
+        "name": "checkout",
+        "creationTimestamp": "2026-12-02T12:00:00Z"
+       },
+       "spec": {
+        "replicas": 1
+       },
+       "status": {
+        "availableReplicas": 0,
+        "conditions": []
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "fixes": [],
+    "fixnotes": [],
+    "findings": [
+     "pvc-pending PersistentVolumeClaim/data-checkout",
+     "deployment-unavailable Deployment/checkout"
+    ],
+    "changes": [],
+    "errors": [],
+    "skipped": [
+     "argocd"
+    ]
+   },
+   "forbid": {
+    "fixes": [
+     "revert-image",
+     "raise-memory"
+    ]
+   }
+  }
+ ]
+}

@@ -132,3 +132,63 @@ func TestProposeRevertImageSkips(t *testing.T) {
 		}
 	}
 }
+
+// TestRevertImageOtherRolloutNearby: another Deployment's image change from
+// Concurrent before the rollout up to the alert start makes the rule abstain
+// (with a note naming it); earlier or after the alert it does not.
+func TestRevertImageOtherRolloutNearby(t *testing.T) {
+	rolled := now.Add(-2 * time.Hour)
+	cartRS := func(name, rev, image string, created time.Time) kube.ReplicaSet {
+		return decode[kube.ReplicaSet](t, `{"metadata":{"name":"`+name+`","annotations":{"deployment.kubernetes.io/revision":"`+rev+`"},
+	"ownerReferences":[{"kind":"Deployment","name":"cart"}],"creationTimestamp":"`+created.Format(time.RFC3339)+`"},
+	"spec":{"template":{"spec":{"containers":[{"name":"app","image":"`+image+`"}]}}}}`)
+	}
+	for name, tc := range map[string]struct {
+		cartAt  time.Time
+		propose bool
+	}{
+		"20m before: too early to matter": {rolled.Add(-20 * time.Minute), true},
+		"10m before":                      {rolled.Add(-10 * time.Minute), false},
+		"same minute":                     {rolled, false},
+		"between rollout and alert":       {rolled.Add(30 * time.Minute), false},
+		"after the alert started":         {now.Add(-30 * time.Minute), true},
+	} {
+		in := Input{
+			Pods: []kube.Pod{crashPod(t, "petal-7", "CrashLoopBackOff")},
+			ReplicaSets: []kube.ReplicaSet{petalRS(t, "petal-6", "6", "petal:aaa", now.Add(-72*time.Hour)), petalRS(t, "petal-7", "7", "petal:bbb", rolled),
+				cartRS("cart-1", "1", "cart:a", now.Add(-72*time.Hour)), cartRS("cart-2", "2", "cart:b", tc.cartAt)},
+			AlertStart: now.Add(-time.Hour), Now: now, Ceiling: ceil,
+		}
+		got, notes := Explain(in)
+		if tc.propose != (len(got) == 1) {
+			t.Errorf("%s: proposals %+v, notes %q", name, got, notes)
+		}
+		if !tc.propose && (len(notes) != 1 || !strings.Contains(notes[0], "Deployment cart also changed its image")) {
+			t.Errorf("%s: notes %q", name, notes)
+		}
+	}
+}
+
+// TestExplainNotesWhyNot: each skip of revert-image for a failing
+// Deployment pod comes with the condition that did not hold.
+func TestExplainNotesWhyNot(t *testing.T) {
+	r6 := petalRS(t, "petal-6", "6", "petal:aaa", now.Add(-72*time.Hour))
+	r7 := petalRS(t, "petal-7", "7", "petal:bbb", now.Add(-2*time.Hour))
+	pods := []kube.Pod{crashPod(t, "petal-7", "CrashLoopBackOff")}
+	for want, in := range map[string]Input{
+		"before Deployment petal rolled out revision 7": {Pods: pods, ReplicaSets: []kube.ReplicaSet{r6, r7}, AlertStart: now.Add(-3 * time.Hour)},
+		"no image change in the last 24h":               {Pods: pods, ReplicaSets: []kube.ReplicaSet{r7}, AlertStart: now.Add(-time.Hour)},
+		"ReplicaSets could not be read":                 {Pods: pods, ReplicaSetsUnread: true, AlertStart: now.Add(-time.Hour)},
+		"changed its image 2 times":                     {Pods: []kube.Pod{crashPod(t, "petal-8", "CrashLoopBackOff")}, ReplicaSets: []kube.ReplicaSet{r6, petalRS(t, "petal-7", "7", "petal:bbb", now.Add(-5*time.Hour)), petalRS(t, "petal-8", "8", "petal:ccc", now.Add(-2*time.Hour))}, AlertStart: now.Add(-time.Hour)},
+	} {
+		in.Now, in.Ceiling = now, ceil
+		got, notes := Explain(in)
+		if len(got) != 0 || len(notes) != 1 || !strings.Contains(notes[0], want) {
+			t.Errorf("want one note containing %q, got %+v %q", want, got, notes)
+		}
+	}
+	in := Input{Pods: []kube.Pod{crashPod(t, "petal-7", "ContainerCreating")}, ReplicaSets: []kube.ReplicaSet{r6, r7}, AlertStart: now.Add(-time.Hour), Now: now, Ceiling: ceil}
+	if _, notes := Explain(in); len(notes) != 0 {
+		t.Errorf("a healthy pod needs no note: %q", notes)
+	}
+}
