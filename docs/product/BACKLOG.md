@@ -2,6 +2,8 @@
 
 **Start here:** [First five working days](#first-five-working-days) · [Additional tickets](#additional-tickets)
 
+**Status, 2027-01-01:** W01 done (chart, #41, #45, #47), W03 done (#49), H03 partly done (chart backup with CI restore, #48; the upgrade and rollback rehearsal is still open). W05 waits until after the first pilot. Live scores are in [readiness.md](readiness.md).
+
 All items start open. Each row defines a deliverable and its completion test. Dependencies are ticket IDs. A dash means work can start independently. Read [handoff rules](README.md), [pilot gates](RELEASE.md) and [code map contract](CALLTREE.md). File locations are starting points. Recheck on current main.
 
 ## Warden — first paid workflow

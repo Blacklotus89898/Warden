@@ -13,6 +13,7 @@ The biggest failure would be shipping a polished page that confidently blames th
 - [Delivery backlog](BACKLOG.md) contains claimable tickets with dependencies and acceptance criteria.
 - [CallTree contract](CALLTREE.md) specifies artifact production, release identity, privacy, graph traversal and examples.
 - [Pilot and release gates](RELEASE.md) defines the evaluation protocol, launch criteria and commercial experiments.
+- [Readiness score](readiness.md) is the dated view of what has shipped and what still blocks a pilot.
 
 First independent assignments are W01, C01, H01, D01 and P01. Start W01 and H01 before investing in a graph UI. The first integration demo should show an alert, a matched deployment, a short code path, a relevant runbook and a verified outcome. Repeat with the wrong revision and a failed recovery. The latter two cases decide whether to ship.
 
