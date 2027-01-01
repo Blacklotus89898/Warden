@@ -68,6 +68,9 @@ func TestAllGood(t *testing.T) {
 		if c.Detail == "" {
 			t.Errorf("%s: no detail", c.Name)
 		}
+		if strings.Contains(c.Detail, "[redacted]") {
+			t.Errorf("%s: redaction mangled Warden's own text: %q", c.Name, c.Detail)
+		}
 	}
 }
 
@@ -114,6 +117,9 @@ func TestRemedies(t *testing.T) {
 		}
 		if tc.remedy != "" && !strings.Contains(c.Remedy, tc.remedy) {
 			t.Errorf("%s: remedy %q does not mention %q", tc.name, c.Remedy, tc.remedy)
+		}
+		if strings.Contains(c.Detail+c.Remedy, "[redacted]") && !strings.Contains(tc.name, "RBAC") {
+			t.Errorf("%s: redaction mangled Warden's own text: %q / %q", tc.name, c.Detail, c.Remedy)
 		}
 		if (tc.status == Fail || tc.status == Warn) && c.Remedy == "" {
 			t.Errorf("%s: a problem needs a remedy", tc.name)

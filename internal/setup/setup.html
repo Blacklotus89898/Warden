@@ -42,13 +42,13 @@ a.btn, button { font: inherit; background: var(--sunk); color: var(--ink); borde
 <body>
 <header>
   <h1>Setup</h1>
-  <a href="/console">Console</a><a href="/services">Services</a><a href="/map">Map</a>
+  <a href="../console">Console</a><a href="../services">Services</a><a href="../map">Map</a>
   <span class="muted" id="sum"></span>
 </header>
 <main>
   <section class="panel">
     <p>Each line checks one part of Warden. Fix the red ones first; amber works but a team install should change it; grey is optional.</p>
-    <p><a class="btn" href="/console">Run a test investigation</a> <a class="btn" href="/console/api/setup/export" download="warden-support.json">Download support export</a>
+    <p><a class="btn" href="../console">Run a test investigation</a> <a class="btn" href="api/setup/export" download="warden-support.json">Download support export</a>
     <span class="muted small">The export holds these checks, the version and the names of the WARDEN_* variables that are set, never their values.</span></p>
   </section>
   <section class="panel" id="list"><span class="muted">Checking…</span></section>
@@ -63,7 +63,7 @@ function el(tag, cls, text) {
 (async () => {
   const list = document.getElementById("list");
   try {
-    const r = await fetch("/console/api/setup", { cache: "no-store", credentials: "same-origin" });
+    const r = await fetch("api/setup", { cache: "no-store", credentials: "same-origin" });
     if (!r.ok) throw new Error(r.status + " " + (await r.text()));
     const checks = await r.json();
     list.replaceChildren();

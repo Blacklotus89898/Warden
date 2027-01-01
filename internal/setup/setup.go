@@ -101,10 +101,14 @@ func Run(ctx context.Context, in Inputs) []Check {
 	}
 	for i := range out {
 		out[i].Name = Names[i]
-		out[i].Detail = redact.Truncate(redact.String(out[i].Detail), 300)
+		out[i].Detail = redact.Truncate(out[i].Detail, 300)
 	}
 	return out
 }
+
+// clean redacts text from outside Warden (errors, URLs). Warden's own
+// wording is left alone: "Bearer token" must not read "Bearer [redacted]".
+func clean(s string) string { return redact.String(s) }
 
 func forbidden(err error) bool { return err != nil && strings.Contains(err.Error(), "HTTP 403") }
 
@@ -118,10 +122,10 @@ func kubernetes(ctx context.Context, in Inputs) Check {
 	case err == nil:
 		c.Status, c.Detail = OK, fmt.Sprintf("listed %d node(s)", len(nodes.Items))
 	case forbidden(err):
-		c.Status, c.Detail = Fail, err.Error()
+		c.Status, c.Detail = Fail, clean(err.Error())
 		c.Remedy = "Warden's service account may not list nodes. Install with the chart (it creates the read-only ClusterRole and binding), or compare your binding with charts/warden/tests/clusterrole.golden.yaml."
 	default:
-		c.Status, c.Detail = Fail, err.Error()
+		c.Status, c.Detail = Fail, clean(err.Error())
 		c.Remedy = "Warden cannot reach the Kubernetes API server. It must run in the cluster with its service account token mounted; check the pod's NetworkPolicy allows egress to the API server."
 	}
 	return c
@@ -140,13 +144,13 @@ func metrics(ctx context.Context, in Inputs) Check {
 	s, err := in.Metrics.Query(cctx, "up", 1)
 	switch {
 	case err != nil:
-		c.Status, c.Detail = Fail, fmt.Sprintf("query up at %s: %v", in.MetricsURL, err)
+		c.Status, c.Detail = Fail, clean(fmt.Sprintf("query up at %s: %v", in.MetricsURL, err))
 		c.Remedy = "Check " + where + " (in-cluster service DNS and port) and that the NetworkPolicy allows egress to it."
 	case len(s) == 0:
-		c.Status, c.Detail = Warn, fmt.Sprintf("%s answered, but `up` has no series", in.MetricsURL)
+		c.Status, c.Detail = Warn, clean(in.MetricsURL)+" answered, but `up` has no series"
 		c.Remedy = "The URL works but holds no scrape data. Point " + where + " at the Prometheus that scrapes this cluster."
 	default:
-		c.Status, c.Detail = OK, fmt.Sprintf("%s answers queries", in.MetricsURL)
+		c.Status, c.Detail = OK, clean(in.MetricsURL)+" answers queries"
 	}
 	return c
 }
@@ -156,10 +160,10 @@ func alerts(in Inputs) Check {
 	switch {
 	case in.Refused > 0:
 		c.Status, c.Detail = Fail, fmt.Sprintf("%d alert post(s) refused since start: missing or wrong API token", in.Refused)
-		c.Remedy = "Alertmanager's Warden receiver must send the same token: http_config.authorization {type: Bearer, credentials_file: <mounted token>}. The chart's token is in the Secret named by api.existingSecret (or <release>-api)."
+		c.Remedy = "Alertmanager's Warden receiver must send the same token: http_config.authorization {type: Bearer, credentials_file: <mounted token>}. The chart's token is in the Secret named by api.existingSecret, or <Warden Service>-api."
 	case in.Received == 0:
 		c.Status, c.Detail = Warn, "no alert received yet"
-		c.Remedy = "Add a webhook receiver to Alertmanager with url http://<release>.<namespace>.svc:8080/alerts and send_resolved: true, route your alerts to it, and list Alertmanager's namespace in networkPolicy.allowedNamespaces. Or start one now: Console → Investigate now."
+		c.Remedy = "Add a webhook receiver to Alertmanager with url http://<Warden Service>.<namespace>.svc:8080/alerts (kubectl -n <namespace> get svc shows the name) and send_resolved: true, route your alerts to it, and list Alertmanager's namespace in networkPolicy.allowedNamespaces. Or start one now: Console → Investigate now."
 	default:
 		c.Status = OK
 		c.Detail = fmt.Sprintf("%d alert(s) received", in.Received)
@@ -204,10 +208,10 @@ func argocd(ctx context.Context, in Inputs) Check {
 	case errors.Is(err, kube.ErrNotFound):
 		c.Status, c.Detail = Off, "not installed (or not in namespace argocd): the change timeline shows rollouts and jobs only"
 	case forbidden(err):
-		c.Status, c.Detail = Fail, err.Error()
+		c.Status, c.Detail = Fail, clean(err.Error())
 		c.Remedy = "Argo CD is installed but Warden may not read Applications. Upgrade with the chart: its ClusterRole includes applications.argoproj.io (get, list)."
 	default:
-		c.Status, c.Detail = Fail, err.Error()
+		c.Status, c.Detail = Fail, clean(err.Error())
 		c.Remedy = "Reading Argo CD Applications failed; the change timeline misses syncs until it works."
 	}
 	return c
