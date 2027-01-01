@@ -30,6 +30,7 @@ import (
 	"github.com/Blacklotus89898/Warden/internal/notify"
 	"github.com/Blacklotus89898/Warden/internal/redact"
 	"github.com/Blacklotus89898/Warden/internal/services"
+	onboard "github.com/Blacklotus89898/Warden/internal/setup"
 	"github.com/Blacklotus89898/Warden/internal/statusmap"
 )
 
@@ -119,6 +120,12 @@ type Server struct {
 	// Fixer opens fix PRs for an investigation's proposals; nil = proposals
 	// stay in the bundle only.
 	Fixer FixHandler
+	// Setup holds the sources the setup checks read (nil = no
+	// /console/setup). The server fills in its own state per request.
+	Setup *onboard.Inputs
+	// SetupEnv lists the environment for the support export (nil =
+	// os.Environ); only WARDEN_* names leave, never values.
+	SetupEnv func() []string
 
 	queue        chan job
 	unauthorized atomic.Int64 // alert posts refused by the API token

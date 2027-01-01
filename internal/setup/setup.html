@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warden · setup</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --sunk: #f1f3f6; --ink: #1c2330; --muted: #5d6878; --line: #d5dae2;
+  --red: #d64545; --red-bg: #fdecec; --amber: #c98a12; --amber-bg: #fdf4e1;
+  --green: #2f9e62; --green-bg: #e8f6ee; --grey: #8a93a3; --grey-bg: #eef0f3; --focus: #2d6cdf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151b; --panel: #1b2029; --sunk: #161a22; --ink: #e6e9ef; --muted: #98a2b3; --line: #343c4a;
+    --red: #f06a6a; --red-bg: #3a1f22; --amber: #e3a93a; --amber-bg: #3a2f1a;
+    --green: #4cc184; --green-bg: #1a3227; --grey: #8a93a3; --grey-bg: #252a33;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+header { display: flex; gap: 16px; align-items: baseline; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { font-size: 17px; margin: 0; }
+header a { color: var(--muted); text-decoration: none; }
+header a:hover { color: var(--focus); }
+main { padding: 16px 20px; max-width: 900px; margin: 0 auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+.check { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.check:last-child { border-bottom: 0; }
+.tag { display: inline-block; text-align: center; padding: 1px 6px; border-radius: 4px; border-left: 3px solid; font-size: 12px; height: fit-content; }
+.ok { background: var(--green-bg); border-color: var(--green); }
+.warn { background: var(--amber-bg); border-color: var(--amber); }
+.fail { background: var(--red-bg); border-color: var(--red); }
+.off { background: var(--grey-bg); border-color: var(--grey); }
+.title { font-weight: 600; }
+.remedy { margin-top: 4px; padding: 6px 8px; background: var(--sunk); border-radius: 6px; }
+.muted { color: var(--muted); }
+.err { color: var(--red); }
+a.btn, button { font: inherit; background: var(--sunk); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Setup</h1>
+  <a href="/console">Console</a><a href="/services">Services</a><a href="/map">Map</a>
+  <span class="muted" id="sum"></span>
+</header>
+<main>
+  <section class="panel">
+    <p>Each line checks one part of Warden. Fix the red ones first; amber works but a team install should change it; grey is optional.</p>
+    <p><a class="btn" href="/console">Run a test investigation</a> <a class="btn" href="/console/api/setup/export" download="warden-support.json">Download support export</a>
+    <span class="muted small">The export holds these checks, the version and the names of the WARDEN_* variables that are set, never their values.</span></p>
+  </section>
+  <section class="panel" id="list"><span class="muted">Checking…</span></section>
+</main>
+<script>
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+(async () => {
+  const list = document.getElementById("list");
+  try {
+    const r = await fetch("/console/api/setup", { cache: "no-store", credentials: "same-origin" });
+    if (!r.ok) throw new Error(r.status + " " + (await r.text()));
+    const checks = await r.json();
+    list.replaceChildren();
+    const n = { ok: 0, warn: 0, fail: 0, off: 0 };
+    for (const c of checks) {
+      n[c.status] = (n[c.status] || 0) + 1;
+      const row = el("div", "check");
+      const body = el("div");
+      body.append(el("div", "title", c.title), el("div", "muted", c.detail));
+      if (c.remedy) body.append(el("div", "remedy", c.remedy));
+      row.append(el("span", "tag " + c.status, c.status), body);
+      list.append(row);
+    }
+    document.getElementById("sum").textContent = n.fail + " to fix · " + n.warn + " to review · " + n.ok + " ok";
+  } catch (e) {
+    list.replaceChildren(el("div", "err", "Could not run the checks: " + e.message));
+  }
+})();
+</script>
+</body>
+</html>
