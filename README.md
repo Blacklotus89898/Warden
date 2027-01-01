@@ -347,7 +347,9 @@ grouped as on the Kuma status page.
 
 Flags: `-addr` (`:8080`) and `-db` (`data/warden.db`, the journal). `-snapshot <new file>`
 writes a checked copy of the journal and exits: it opens `-db` read-only, so the nightly backup
-job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). The rest is env:
+job can run it beside a live Warden (Homelab `services/warden/backup.yaml`). `-snapshot-dir <dir>`
+does the same into `<dir>/warden-<UTC time>.db` and then deletes its own older copies beyond
+`-keep` (7); the chart's `backup.enabled` CronJob runs it. The rest is env:
 
 | env | default | |
 |---|---|---|

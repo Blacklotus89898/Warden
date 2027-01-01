@@ -74,6 +74,8 @@ jobs:
           if k get --raw "$base/investigations"; then echo "/investigations answered without a token"; exit 1; fi
           # Both were answered by Warden (401), not lost on the way.
           k get --raw "$base/metrics" | grep -x 'warden_alerts_unauthorized_total 1'
+      - name: Backup CronJob writes a copy that restores
+        run: bash scripts/quickstart/backup-check.sh
       - name: Quickstart up again (rerun is safe)
         run: bash scripts/quickstart.sh up
       - name: On failure, show state

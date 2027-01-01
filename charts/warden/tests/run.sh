@@ -123,5 +123,20 @@ hook_mount=$(yq 'select(.kind == "Deployment") | .spec.template.spec.containers[
 [ "$(yq 'select(.kind == "Deployment") | .spec.template.spec.volumes[] | select(.name == "webhook") | .secret.secretName' <<<"$hook")" = team-hook ] || fail "webhook: Secret team-hook mounted"
 render --set notify.webhook.existingSecret=x --set notify.webhook.format=teams >/dev/null 2>&1 && fail "webhook format teams accepted"
 
+# Backup: off by default; on, a CronJob copies the journal into its own PVC, on Warden's node.
+[ -z "$(yq 'select(.kind == "CronJob") | .metadata.name' <<<"$def")" ] || fail "defaults: no backup CronJob"
+bk=$(render -f $tests/values-backup.yaml)
+bjob='select(.kind == "CronJob") | .spec.jobTemplate.spec.template.spec'
+[ "$(yq "$bjob | .containers[0].args | join(\" \")" <<<"$bk")" = "-db /data/warden.db -snapshot-dir /backup -keep 14" ] || fail "backup: args"
+[ "$(yq "$bjob | .volumes[] | select(.name == \"data\") | .persistentVolumeClaim.claimName" <<<"$bk")" = warden-journal ] || fail "backup: reads persistence.existingClaim"
+[ "$(yq "$bjob | .volumes[] | select(.name == \"backup\") | .persistentVolumeClaim.claimName" <<<"$bk")" = warden-copies ] || fail "backup: writes backup.existingClaim"
+[ "$(yq "$bjob | .affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[0].labelSelector.matchLabels.\"app.kubernetes.io/name\"" <<<"$bk")" = warden ] || fail "backup: affinity to the Warden pod"
+[ "$(yq "$bjob | .affinity.podAffinity.requiredDuringSchedulingIgnoredDuringExecution[0].topologyKey" <<<"$bk")" = kubernetes.io/hostname ] || fail "backup: same node as Warden"
+[ "$(yq "$bjob | .automountServiceAccountToken" <<<"$bk")" = false ] || fail "backup: no service account token"
+[ "$(yq 'select(.kind == "CronJob") | .spec.jobTemplate.spec.template.metadata.labels."app.kubernetes.io/name"' <<<"$bk")" = warden-backup ] || fail "backup: pod not selected by the Service"
+err=$(render --set backup.enabled=true 2>&1 >/dev/null) && fail "guard: backup without existingClaim rendered"
+grep -q 'backup.existingClaim' <<<"$err" || fail "guard message (backup): $err"
+render --set backup.enabled=true --set backup.existingClaim=x --set backup.keep=0 >/dev/null 2>&1 && fail "backup.keep=0 accepted"
+
 if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed"; exit 1; fi
 echo "chart: all checks passed"

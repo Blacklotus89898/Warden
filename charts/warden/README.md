@@ -57,6 +57,10 @@ namespaces that have metrics.
 | `notify.webhook.existingSecret` | `""` | Secret with key `url` (Slack incoming webhook or JSON endpoint, https); every push also goes there. Empty: off |
 | `notify.webhook.format` | `json` | `json` or `slack` |
 | `journal.retentionDays` | `90` | prune journal events older than this (0: keep everything); diagnoses, fix records and their investigations are always kept |
+| `backup.enabled` | `false` | nightly CronJob: a checked copy of the journal into `backup.existingClaim` as `warden-<UTC time>.db`; runs on Warden's node (the journal volume is ReadWriteOnce). Copies are not encrypted: move them off the cluster yourself |
+| `backup.existingClaim` | `""` | PVC for the copies (required when enabled); must be writable by uid/gid 65532 |
+| `backup.schedule` | `17 3 * * *` | cron schedule (cluster time zone) |
+| `backup.keep` | `7` | copies kept |
 | `kuma.url` | `off` | Uptime Kuma base URL; `off` disables it |
 | `kuma.slug` | `""` | Uptime Kuma status page slug |
 | `kb.roots` | `""` | knowledge-base folders to search (`name=path,…`), mounted with `extraVolumes`/`extraVolumeMounts` |
