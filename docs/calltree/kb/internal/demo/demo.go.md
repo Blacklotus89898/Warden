@@ -5,8 +5,8 @@ generated_by: calltree
 
 ## New
 Warden · `internal/demo/demo.go:69` · go
-- Called by: `main` (cmd/warden-demo/main.go:41)
-- Tests: `TestDemoGitHubOpensPRs` (internal/demo/demo_test.go:107), `TestDemoInvestigationHasChangesAndFindings` (internal/demo/demo_test.go:86), `TestDemoServesEveryPage` (internal/demo/demo_test.go:24)
+- Called by: `main` (cmd/warden-demo/main.go:42)
+- Tests: `TestDemoGitHubOpensPRs` (internal/demo/demo_test.go:114), `TestDemoInvestigationHasChangesAndFindings` (internal/demo/demo_test.go:93), `TestDemoServesEveryPage` (internal/demo/demo_test.go:25)
 - Libraries: time
 
 ## Source.ago
@@ -20,7 +20,7 @@ Warden · `internal/demo/demo.go:73` · go
 
 ## Source.GetJSON
 Warden · `internal/demo/demo.go:86` · go
-- Called by: `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Console.Blast`?? (internal/console/console.go:431), `Console.Timeline`?? (internal/console/console.go:121), `Investigator.applications`?? (internal/investigate/investigate.go:418), `Investigator.changes`?? (internal/investigate/changes.go:252), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:381), `Investigator.nodes`?? (internal/investigate/investigate.go:466), `Investigator.pods`?? (internal/investigate/investigate.go:241)
+- Called by: `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Console.Blast`?? (internal/console/console.go:431), `Console.Timeline`?? (internal/console/console.go:121), `Investigator.applications`?? (internal/investigate/investigate.go:418), `Investigator.changes`?? (internal/investigate/changes.go:252), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:381), `Investigator.nodes`?? (internal/investigate/investigate.go:466), `Investigator.pods`?? (internal/investigate/investigate.go:241), `argocd`?? (internal/setup/setup.go:199), `kubernetes`?? (internal/setup/setup.go:115)
 - Calls: `Source.object`
 - Libraries: encoding
 
@@ -76,7 +76,7 @@ Warden · `internal/demo/demo.go:312` · go
 
 ## Source.Query
 Warden · `internal/demo/demo.go:382` · go
-- Called by: `Alert.Expr`?? (internal/alert/alert.go:72), `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Builder.diskBusy`?? (internal/statusmap/statusmap.go:179), `Console.Blast`?? (internal/console/console.go:431), `Investigator.metric`?? (internal/investigate/investigate.go:491), `Server.diskLine`?? (internal/server/summary.go:199)
+- Called by: `Alert.Expr`?? (internal/alert/alert.go:72), `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Builder.diskBusy`?? (internal/statusmap/statusmap.go:179), `Console.Blast`?? (internal/console/console.go:431), `Investigator.metric`?? (internal/investigate/investigate.go:491), `Server.diskLine`?? (internal/server/summary.go:199), `metrics`?? (internal/setup/setup.go:134)
 - Calls: `Source.blast`, `Source.value`, `namespaces`, `signal`
 - Libraries: fmt, strings
 
@@ -102,5 +102,5 @@ Warden · `internal/demo/demo.go:569` · go
 
 ## Credentials
 Warden · `internal/demo/demo.go:572` · go
-- Called by: `main` (cmd/warden-demo/main.go:41)
+- Called by: `main` (cmd/warden-demo/main.go:42)
 - Libraries: time

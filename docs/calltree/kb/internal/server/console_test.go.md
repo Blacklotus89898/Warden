@@ -6,8 +6,8 @@ generated_by: calltree
 ## consoleServer
 Warden · `internal/server/console_test.go:25` · go
 - Calls: `setupClock` (internal/server/server_test.go:68)
-- Guessed: `Server.Routes`? (internal/server/server.go:412)
-- Tests: `TestConsoleJWTFromConfiguredHeader` (internal/server/console_test.go:244), `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:192), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:47), `TestDiagnosis` (internal/server/console_test.go:115), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:293), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:107), `TestOperatorInvestigation` (internal/server/console_test.go:69), `credServer` (internal/server/creds_test.go:13)
+- Guessed: `Server.Routes`? (internal/server/server.go:419)
+- Tests: `TestConsoleJWTFromConfiguredHeader` (internal/server/console_test.go:244), `TestConsoleSetup` (internal/server/setup_test.go:20), `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:192), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:47), `TestDiagnosis` (internal/server/console_test.go:115), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:293), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:107), `TestOperatorInvestigation` (internal/server/console_test.go:69), `credServer` (internal/server/creds_test.go:13)
 - Libraries: net, testing
 
 ## post
@@ -39,13 +39,13 @@ Warden · `internal/server/console_test.go:115` · go
 ## TestPushLinksToTheConsole
 Warden · `internal/server/console_test.go:166` · go
 - Calls: `setup` (internal/server/server_test.go:75)
-- Guessed: `Server.InvestigationURL`? (internal/server/server.go:377)
+- Guessed: `Server.InvestigationURL`? (internal/server/server.go:384)
 - Libraries: testing
 
 ## TestConsoleOffWithoutBuilder
 Warden · `internal/server/console_test.go:177` · go
 - Calls: `setup` (internal/server/server_test.go:75)
-- Guessed: `Server.Routes`? (internal/server/server.go:412)
+- Guessed: `Server.Routes`? (internal/server/server.go:419)
 - Libraries: net, testing
 
 ## TestConsoleUserComesFromVerifiedJWT

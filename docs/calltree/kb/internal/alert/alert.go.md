@@ -5,19 +5,19 @@ generated_by: calltree
 
 ## Alert.Key
 Warden · `internal/alert/alert.go:35` · go
-- Called by: `Explain`?? (internal/fix/propose.go:44), `Server.Accept`?? (internal/server/server.go:227), `Server.skip` (internal/server/server.go:220)
+- Called by: `Explain`?? (internal/fix/propose.go:44), `Server.Accept`?? (internal/server/server.go:234), `Server.skip` (internal/server/server.go:227)
 - Calls: `Alert.Name`, `Alert.Namespace`
 - Tests: `TestKeyAndLabels` (internal/alert/alert_test.go:23)
 - Libraries: time
 
 ## Alert.Name
 Warden · `internal/alert/alert.go:44` · go
-- Called by: `Alert.Key` (internal/alert/alert.go:35), `Bundle.Digest`? (internal/investigate/digest.go:17), `Investigator.kb` (internal/investigate/investigate.go:518), `Server.Routes`? (internal/server/server.go:412), `Server.hold` (internal/server/server.go:298), `Server.investigate` (internal/server/server.go:262), `Server.investigationRows` (internal/server/console.go:296), `Server.mapJSON` (internal/server/server.go:569), `Server.skip` (internal/server/server.go:220), `SnapshotRotate`? (internal/journal/rotate.go:28), `groupKey` (internal/server/server.go:289)
+- Called by: `Alert.Key` (internal/alert/alert.go:35), `Bundle.Digest`? (internal/investigate/digest.go:17), `Investigator.kb` (internal/investigate/investigate.go:518), `Server.Routes`? (internal/server/server.go:419), `Server.hold` (internal/server/server.go:305), `Server.investigate` (internal/server/server.go:269), `Server.investigationRows` (internal/server/console.go:297), `Server.mapJSON` (internal/server/server.go:576), `Server.skip` (internal/server/server.go:227), `SnapshotRotate`? (internal/journal/rotate.go:28), `groupKey` (internal/server/server.go:296)
 - Tests: `fakeRunner.Run` (internal/server/server_test.go:23), `names`? (internal/journal/rotate_test.go:25)
 
 ## Alert.Namespace
 Warden · `internal/alert/alert.go:47` · go
-- Called by: `Alert.Key` (internal/alert/alert.go:35), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Investigator.Run` (internal/investigate/investigate.go:149), `Server.investigate` (internal/server/server.go:262), `Server.skip` (internal/server/server.go:220)
+- Called by: `Alert.Key` (internal/alert/alert.go:35), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Investigator.Run` (internal/investigate/investigate.go:149), `Server.investigate` (internal/server/server.go:269), `Server.skip` (internal/server/server.go:227)
 - Tests: `TestKeyAndLabels` (internal/alert/alert_test.go:23), `TestLiveDoorsResolve`?? (internal/door/door_test.go:19), `TestPrefixTieIsStable`?? (internal/door/door_test.go:45), `fakeRunner.Run` (internal/server/server_test.go:23), `fixRunner.Run` (internal/server/server_test.go:221)
 
 ## Alert.Node

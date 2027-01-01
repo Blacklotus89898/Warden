@@ -17,11 +17,11 @@ Warden · `internal/services/services.go:155` · go
 
 ## Builder.Build
 Warden · `internal/services/services.go:174` · go
-- Called by: `Server.BuildSummary` (internal/server/summary.go:98), `Server.servicesJSON` (internal/server/server.go:604)
+- Called by: `Server.BuildSummary` (internal/server/summary.go:98), `Server.servicesJSON` (internal/server/server.go:611)
 - Calls: `NewResolver` (internal/door/door.go:33), `grade`, `isNaN`, `monRank`, `monitorNamespace`, `rank`
 - Registers: `s` (internal/services/services_test.go:61)
 - Ambiguous: `internal/demo/demo.go::Source.Fetch`??, `internal/demo/demo.go::Source.GetJSON`??, `internal/demo/demo.go::Source.Query`??, `internal/kube/kube.go::Client.GetJSON`??, `internal/kuma/kuma.go::Client.Fetch`??, `internal/vm/vm.go::Client.Query`??
-- Tests: `TestBuildCarriesProfilesURL` (internal/services/services_test.go:180), `TestBuildWithoutKuma` (internal/services/services_test.go:152), `TestBuild` (internal/services/services_test.go:88), `TestDemoServesEveryPage` (internal/demo/demo_test.go:24), `TestServicesWithoutArgoListMetricNamespaces` (internal/services/argo_absent_test.go:35), `TestServicesWithoutArgo` (internal/services/argo_absent_test.go:19)
+- Tests: `TestBuildCarriesProfilesURL` (internal/services/services_test.go:180), `TestBuildWithoutKuma` (internal/services/services_test.go:152), `TestBuild` (internal/services/services_test.go:88), `TestDemoServesEveryPage` (internal/demo/demo_test.go:25), `TestServicesWithoutArgoListMetricNamespaces` (internal/services/argo_absent_test.go:35), `TestServicesWithoutArgo` (internal/services/argo_absent_test.go:19)
 - Libraries: errors, fmt, sort, strconv, sync
 
 ## grade

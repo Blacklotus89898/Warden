@@ -10,16 +10,16 @@ Warden · `internal/server/token.go:15` · go
 
 ## Server.needToken
 Warden · `internal/server/token.go:36` · go
-- Called by: `Server.Routes` (internal/server/server.go:412)
+- Called by: `Server.Routes` (internal/server/server.go:419)
 - Calls: `Server.tokenOK`
 - Libraries: net
 
 ## Server.alertRejected
 Warden · `internal/server/token.go:52` · go
-- Called by: `Server.Routes` (registers) (internal/server/server.go:412)
+- Called by: `Server.Routes` (registers) (internal/server/server.go:419)
 - Libraries: log, sync
 
 ## Server.tokenMetrics
 Warden · `internal/server/token.go:58` · go
-- Called by: `Server.Routes` (internal/server/server.go:412)
+- Called by: `Server.Routes` (internal/server/server.go:419)
 - Libraries: fmt, sync

@@ -5,10 +5,10 @@ generated_by: calltree
 
 ## Builder.History
 Warden · `internal/services/history.go:63` · go
-- Called by: `Server.historyJSON` (internal/server/server.go:631)
+- Called by: `Server.historyJSON` (internal/server/server.go:638)
 - Calls: `QueriesFor` (internal/services/services.go:82), `trend`
 - Ambiguous: `internal/demo/demo.go::Source.QueryRange`??, `internal/vm/vm.go::Client.QueryRange`??
-- Tests: `TestDemoServesEveryPage` (internal/demo/demo_test.go:24), `TestHistory` (internal/services/history_test.go:38)
+- Tests: `TestDemoServesEveryPage` (internal/demo/demo_test.go:25), `TestHistory` (internal/services/history_test.go:38)
 - Libraries: fmt, sort, strconv, sync
 
 ## trend

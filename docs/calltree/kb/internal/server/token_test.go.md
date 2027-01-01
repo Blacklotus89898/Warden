@@ -6,7 +6,7 @@ generated_by: calltree
 ## tokenServer
 Warden · `internal/server/token_test.go:13` · go
 - Calls: `setup` (internal/server/server_test.go:75)
-- Guessed: `Server.Routes`? (internal/server/server.go:412)
+- Guessed: `Server.Routes`? (internal/server/server.go:419)
 - Tests: `TestNoTokenKeepsOpenIntake` (internal/server/token_test.go:111), `TestRejectedAlertsAreCountedNotJournaled` (internal/server/token_test.go:66), `TestTokenFailsClosed` (internal/server/token_test.go:81), `TestTokenGuardsIntakeAndInvestigations` (internal/server/token_test.go:41), `TestTokenRotates` (internal/server/token_test.go:98)
 - Libraries: net, testing
 

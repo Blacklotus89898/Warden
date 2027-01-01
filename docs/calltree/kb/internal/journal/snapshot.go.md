@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## SnapshotFile
 Warden · `internal/journal/snapshot.go:19` · go
-- Called by: `SnapshotRotate` (internal/journal/rotate.go:28), `main` (main.go:44)
+- Called by: `SnapshotRotate` (internal/journal/rotate.go:28), `main` (main.go:45)
 - Calls: `checkCopy`, `readOnlyURI`
 - Tests: `TestSnapshotFileCopiesALiveJournal` (internal/journal/snapshot_test.go:10), `TestSnapshotFileRefuses` (internal/journal/snapshot_test.go:47)
 - Libraries: database, errors, fmt, os, strings

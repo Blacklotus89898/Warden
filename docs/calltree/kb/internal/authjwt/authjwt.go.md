@@ -19,7 +19,7 @@ Warden · `internal/authjwt/authjwt.go:84` · go
 
 ## Verifier.Verify
 Warden · `internal/authjwt/authjwt.go:92` · go
-- Called by: `Server.user` (internal/server/console.go:227)
+- Called by: `Server.user` (internal/server/console.go:228)
 - Calls: `Verifier.key`, `Verifier.now`, `decodeJSON`, `invalid`, `stringClaim`
 - Tests: `TestJWKSCachedAndRateLimited` (internal/authjwt/authjwt_test.go:116), `TestJWKSDown` (internal/authjwt/authjwt_test.go:134), `TestNoAudienceRefusesEverything` (internal/authjwt/authjwt_test.go:143), `TestUserClaim`? (internal/authjwt/authjwt_test.go:156), `TestVerify` (internal/authjwt/authjwt_test.go:73)
 - Libraries: crypto, encoding, strings

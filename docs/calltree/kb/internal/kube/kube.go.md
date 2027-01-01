@@ -10,7 +10,7 @@ Warden · `internal/kube/kube.go:46` · go
 
 ## InCluster
 Warden · `internal/kube/kube.go:65` · go
-- Called by: `main` (main.go:44)
+- Called by: `main` (main.go:45)
 - Libraries: crypto, errors, os, strings
 
 ## Client.Get
@@ -22,7 +22,7 @@ Warden · `internal/kube/kube.go:92` · go
 
 ## Client.GetJSON
 Warden · `internal/kube/kube.go:130` · go
-- Called by: `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Console.Blast`?? (internal/console/console.go:431), `Console.Timeline`?? (internal/console/console.go:121), `Investigator.applications`?? (internal/investigate/investigate.go:418), `Investigator.changes`?? (internal/investigate/changes.go:252), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:381), `Investigator.nodes`?? (internal/investigate/investigate.go:466), `Investigator.pods`?? (internal/investigate/investigate.go:241)
+- Called by: `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Console.Blast`?? (internal/console/console.go:431), `Console.Timeline`?? (internal/console/console.go:121), `Investigator.applications`?? (internal/investigate/investigate.go:418), `Investigator.changes`?? (internal/investigate/changes.go:252), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:381), `Investigator.nodes`?? (internal/investigate/investigate.go:466), `Investigator.pods`?? (internal/investigate/investigate.go:241), `argocd`?? (internal/setup/setup.go:199), `kubernetes`?? (internal/setup/setup.go:115)
 - Calls: `Client.Get`
 - Tests: `TestGetJSONDecodeError` (internal/kube/kube_test.go:88), `TestGetSendsAGetWithTheTokenAndQuery` (internal/kube/kube_test.go:50)
 - Libraries: encoding

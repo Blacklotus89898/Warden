@@ -10,7 +10,7 @@ Warden · `internal/console/console.go:72` · go
 
 ## ValidNamespace
 Warden · `internal/console/console.go:83` · go
-- Called by: `Console.Blast` (internal/console/console.go:431), `Console.Timeline` (internal/console/console.go:121), `Console.Traffic` (internal/console/console.go:359), `Server.digestActions` (internal/server/server.go:394)
+- Called by: `Console.Blast` (internal/console/console.go:431), `Console.Timeline` (internal/console/console.go:121), `Console.Traffic` (internal/console/console.go:359), `Server.digestActions` (internal/server/server.go:401)
 - Tests: `TestValidNamespace` (internal/console/console_test.go:63)
 
 ## short
@@ -27,7 +27,7 @@ Warden · `internal/console/console.go:121` · go
 - Called by: `Server.consoleRoutes` (internal/server/console.go:46)
 - Calls: `Console.journalEntries`, `Console.now`, `ValidNamespace`, `clean`, `short`
 - Ambiguous: `internal/demo/demo.go::Source.GetJSON`??, `internal/kube/kube.go::Client.GetJSON`??
-- Tests: `TestConsoleNamespaceWithoutArgo` (internal/console/argo_absent_test.go:23), `TestDemoServesEveryPage` (internal/demo/demo_test.go:24), `TestTimelineSourceFailsAlone` (internal/console/console_test.go:153), `TestTimeline` (internal/console/console_test.go:86), `TestValidNamespace` (internal/console/console_test.go:63)
+- Tests: `TestConsoleNamespaceWithoutArgo` (internal/console/argo_absent_test.go:23), `TestDemoServesEveryPage` (internal/demo/demo_test.go:25), `TestTimelineSourceFailsAlone` (internal/console/console_test.go:153), `TestTimeline` (internal/console/console_test.go:86), `TestValidNamespace` (internal/console/console_test.go:63)
 - Libraries: errors, fmt, sort, sync, time
 
 ## Console.journalEntries
@@ -52,7 +52,7 @@ Warden · `internal/console/console.go:359` · go
 - Called by: `Server.consoleRoutes` (internal/server/console.go:46)
 - Calls: `Console.now`, `TrafficQueries`, `ValidNamespace`, `clean`
 - Ambiguous: `internal/demo/demo.go::Source.QueryRange`??, `internal/vm/vm.go::Client.QueryRange`??
-- Tests: `TestDemoServesEveryPage` (internal/demo/demo_test.go:24), `TestTrafficCarriesProfilesURL` (internal/console/console_test.go:256), `TestTraffic` (internal/console/console_test.go:164), `TestValidNamespace` (internal/console/console_test.go:63)
+- Tests: `TestDemoServesEveryPage` (internal/demo/demo_test.go:25), `TestTrafficCarriesProfilesURL` (internal/console/console_test.go:256), `TestTraffic` (internal/console/console_test.go:164), `TestValidNamespace` (internal/console/console_test.go:63)
 - Libraries: fmt, sort, sync
 
 ## BlastQueries
@@ -64,5 +64,5 @@ Warden · `internal/console/console.go:431` · go
 - Called by: `Server.consoleRoutes` (internal/server/console.go:46)
 - Calls: `BlastQueries`, `ValidNamespace`, `clean`
 - Ambiguous: `internal/demo/demo.go::Source.GetJSON`??, `internal/demo/demo.go::Source.Query`??, `internal/kube/kube.go::Client.GetJSON`??, `internal/vm/vm.go::Client.Query`??
-- Tests: `TestBlast` (internal/console/console_test.go:187), `TestDemoServesEveryPage` (internal/demo/demo_test.go:24), `TestValidNamespace` (internal/console/console_test.go:63)
+- Tests: `TestBlast` (internal/console/console_test.go:187), `TestDemoServesEveryPage` (internal/demo/demo_test.go:25), `TestValidNamespace` (internal/console/console_test.go:63)
 - Libraries: fmt, sort, strconv, strings, sync

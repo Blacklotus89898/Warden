@@ -12,13 +12,13 @@ Warden · `internal/journal/retention.go:30` · go
 
 ## RetentionDays
 Warden · `internal/journal/retention.go:66` · go
-- Called by: `main` (main.go:44)
+- Called by: `main` (main.go:45)
 - Tests: `TestRetentionDays` (internal/journal/retention_test.go:172)
 - Libraries: fmt, strconv, strings
 
 ## RunRetention
 Warden · `internal/journal/retention.go:80` · go
-- Called by: `main` (main.go:44)
+- Called by: `main` (main.go:45)
 - Calls: `Journal.Prune`
 - Tests: `TestRunRetentionPrunesAtStart` (internal/journal/retention_test.go:185)
 - Libraries: context, log, time

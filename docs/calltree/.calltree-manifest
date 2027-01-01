@@ -74,6 +74,8 @@ kb/internal/server/creds_test.go.md
 kb/internal/server/localuser_test.go.md
 kb/internal/server/server.go.md
 kb/internal/server/server_test.go.md
+kb/internal/server/setup.go.md
+kb/internal/server/setup_test.go.md
 kb/internal/server/summary.go.md
 kb/internal/server/summary_test.go.md
 kb/internal/server/token.go.md
@@ -83,6 +85,8 @@ kb/internal/services/history.go.md
 kb/internal/services/history_test.go.md
 kb/internal/services/services.go.md
 kb/internal/services/services_test.go.md
+kb/internal/setup/setup.go.md
+kb/internal/setup/setup_test.go.md
 kb/internal/statusmap/argo_absent_test.go.md
 kb/internal/statusmap/statusmap.go.md
 kb/internal/statusmap/statusmap_test.go.md
