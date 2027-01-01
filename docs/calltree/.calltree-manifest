@@ -46,6 +46,7 @@ kb/internal/investigate/digest_checks_test.go.md
 kb/internal/investigate/investigate.go.md
 kb/internal/investigate/investigate_test.go.md
 kb/internal/investigate/oom_test.go.md
+kb/internal/investigate/replay_test.go.md
 kb/internal/journal/journal.go.md
 kb/internal/journal/journal_test.go.md
 kb/internal/journal/retention.go.md

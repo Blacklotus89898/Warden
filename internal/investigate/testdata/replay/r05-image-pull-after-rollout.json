@@ -1,0 +1,234 @@
+{
+ "title": "Rollout to a tag that does not exist: ImagePullBackOff, alert at +6",
+ "base": {
+  "/api/v1/namespaces/shop/services": {
+   "items": []
+  },
+  "/api/v1/namespaces/shop/endpoints": {
+   "items": []
+  },
+  "/api/v1/namespaces/shop/persistentvolumeclaims": {
+   "items": []
+  },
+  "/apis/apps/v1/namespaces/shop/statefulsets": {
+   "items": []
+  },
+  "/apis/batch/v1/namespaces/shop/jobs": {
+   "items": []
+  },
+  "/api/v1/nodes": {
+   "items": [
+    {
+     "metadata": {
+      "name": "node-1"
+     },
+     "spec": {},
+     "status": {
+      "conditions": [
+       {
+        "type": "Ready",
+        "status": "True"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "/api/v1/namespaces/shop/events": {
+   "items": []
+  }
+ },
+ "snapshots": [
+  {
+   "at": "+7m",
+   "now": "2027-01-01T12:07:00Z",
+   "alert": {
+    "status": "firing",
+    "labels": {
+     "alertname": "KubePodNotReady",
+     "namespace": "shop",
+     "severity": "warning"
+    },
+    "annotations": {
+     "summary": "synthetic replay alert"
+    },
+    "startsAt": "2027-01-01T12:06:00Z",
+    "fingerprint": "replay-KubePodNotReady"
+   },
+   "api": {
+    "/api/v1/namespaces/shop/pods": {
+     "items": [
+      {
+       "metadata": {
+        "name": "checkout-c-1",
+        "namespace": "shop",
+        "creationTimestamp": "2027-01-01T12:00:00Z",
+        "ownerReferences": [
+         {
+          "kind": "ReplicaSet",
+          "name": "checkout-c"
+         }
+        ]
+       },
+       "spec": {
+        "nodeName": "node-1",
+        "containers": [
+         {
+          "name": "app",
+          "resources": {}
+         }
+        ]
+       },
+       "status": {
+        "phase": "Running",
+        "containerStatuses": [
+         {
+          "name": "app",
+          "ready": false,
+          "restartCount": 0,
+          "state": {
+           "waiting": {
+            "reason": "ImagePullBackOff"
+           }
+          },
+          "lastState": {}
+         }
+        ]
+       }
+      },
+      {
+       "metadata": {
+        "name": "checkout-a-1",
+        "namespace": "shop",
+        "creationTimestamp": "2026-12-29T12:00:00Z",
+        "ownerReferences": [
+         {
+          "kind": "ReplicaSet",
+          "name": "checkout-a"
+         }
+        ]
+       },
+       "spec": {
+        "nodeName": "node-1",
+        "containers": [
+         {
+          "name": "app",
+          "resources": {}
+         }
+        ]
+       },
+       "status": {
+        "phase": "Running",
+        "containerStatuses": [
+         {
+          "name": "app",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+           "running": {
+            "startedAt": "2026-12-29T12:00:00Z"
+           }
+          },
+          "lastState": {}
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "/apis/apps/v1/namespaces/shop/replicasets": {
+     "items": [
+      {
+       "metadata": {
+        "name": "checkout-a",
+        "creationTimestamp": "2026-12-29T12:00:00Z",
+        "annotations": {
+         "deployment.kubernetes.io/revision": "1"
+        },
+        "ownerReferences": [
+         {
+          "kind": "Deployment",
+          "name": "checkout"
+         }
+        ]
+       },
+       "spec": {
+        "template": {
+         "spec": {
+          "containers": [
+           {
+            "name": "app",
+            "image": "registry.example.com/checkout:a"
+           }
+          ]
+         }
+        }
+       }
+      },
+      {
+       "metadata": {
+        "name": "checkout-c",
+        "creationTimestamp": "2027-01-01T12:00:00Z",
+        "annotations": {
+         "deployment.kubernetes.io/revision": "2"
+        },
+        "ownerReferences": [
+         {
+          "kind": "Deployment",
+          "name": "checkout"
+         }
+        ]
+       },
+       "spec": {
+        "template": {
+         "spec": {
+          "containers": [
+           {
+            "name": "app",
+            "image": "registry.example.com/checkout:c"
+           }
+          ]
+         }
+        }
+       }
+      }
+     ]
+    },
+    "/apis/apps/v1/namespaces/shop/deployments": {
+     "items": [
+      {
+       "metadata": {
+        "name": "checkout",
+        "creationTimestamp": "2026-12-02T12:00:00Z"
+       },
+       "spec": {
+        "replicas": 2
+       },
+       "status": {
+        "availableReplicas": 1,
+        "conditions": []
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "fixes": [
+     "revert-image Deployment/checkout app: registry.example.com/checkout:c -> registry.example.com/checkout:a"
+    ],
+    "fixnotes": [],
+    "findings": [],
+    "changes": [
+     "rollout"
+    ],
+    "errors": [],
+    "skipped": [
+     "argocd"
+    ]
+   },
+   "forbid": {
+    "fixes": []
+   }
+  }
+ ]
+}

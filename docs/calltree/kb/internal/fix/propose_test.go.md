@@ -9,7 +9,7 @@ Warden · `internal/fix/propose_test.go:14` · go
 
 ## decode
 Warden · `internal/fix/propose_test.go:16` · go
-- Tests: `TestProposeRevertImageSkips` (internal/fix/propose_test.go:115), `crashPod` (internal/fix/propose_test.go:86), `linkdingRS` (internal/fix/propose_test.go:35), `oomPod` (internal/fix/propose_test.go:25), `petalRS` (internal/fix/propose_test.go:80)
+- Tests: `TestProposeRevertImageSkips` (internal/fix/propose_test.go:115), `TestRevertImageOtherRolloutNearby` (internal/fix/propose_test.go:139), `crashPod` (internal/fix/propose_test.go:86), `linkdingRS` (internal/fix/propose_test.go:35), `oomPod` (internal/fix/propose_test.go:25), `petalRS` (internal/fix/propose_test.go:80)
 - Libraries: encoding, testing
 
 ## oomPod
@@ -24,36 +24,46 @@ Warden · `internal/fix/propose_test.go:35` · go
 
 ## TestProposeRaiseMemory
 Warden · `internal/fix/propose_test.go:41` · go
-- Calls: `Propose` (internal/fix/propose.go:29), `linkdingRS`, `oomPod`
+- Calls: `Propose` (internal/fix/propose.go:37), `linkdingRS`, `oomPod`
 - Libraries: strings, testing
 
 ## TestProposeRaiseMemoryStatefulSet
 Warden · `internal/fix/propose_test.go:55` · go
-- Calls: `Propose` (internal/fix/propose.go:29), `oomPod`
+- Calls: `Propose` (internal/fix/propose.go:37), `oomPod`
 - Libraries: testing
 
 ## TestProposeRaiseMemorySkips
 Warden · `internal/fix/propose_test.go:62` · go
-- Calls: `Propose` (internal/fix/propose.go:29), `linkdingRS`, `oomPod`
+- Calls: `Propose` (internal/fix/propose.go:37), `linkdingRS`, `oomPod`
 - Libraries: testing
 
 ## petalRS
 Warden · `internal/fix/propose_test.go:80` · go
 - Calls: `decode`
-- Tests: `TestProposeRevertImageSkips` (internal/fix/propose_test.go:115), `TestProposeRevertImage` (internal/fix/propose_test.go:92)
+- Tests: `TestExplainNotesWhyNot` (internal/fix/propose_test.go:174), `TestProposeRevertImageSkips` (internal/fix/propose_test.go:115), `TestProposeRevertImage` (internal/fix/propose_test.go:92), `TestRevertImageOtherRolloutNearby` (internal/fix/propose_test.go:139)
 - Libraries: time
 
 ## crashPod
 Warden · `internal/fix/propose_test.go:86` · go
 - Calls: `decode`
-- Tests: `TestProposeRevertImageSkips` (internal/fix/propose_test.go:115), `TestProposeRevertImage` (internal/fix/propose_test.go:92)
+- Tests: `TestExplainNotesWhyNot` (internal/fix/propose_test.go:174), `TestProposeRevertImageSkips` (internal/fix/propose_test.go:115), `TestProposeRevertImage` (internal/fix/propose_test.go:92), `TestRevertImageOtherRolloutNearby` (internal/fix/propose_test.go:139)
 
 ## TestProposeRevertImage
 Warden · `internal/fix/propose_test.go:92` · go
-- Calls: `Propose` (internal/fix/propose.go:29), `crashPod`, `petalRS`
+- Calls: `Propose` (internal/fix/propose.go:37), `crashPod`, `petalRS`
 - Libraries: testing
 
 ## TestProposeRevertImageSkips
 Warden · `internal/fix/propose_test.go:115` · go
-- Calls: `Propose` (internal/fix/propose.go:29), `crashPod`, `decode`, `petalRS`
+- Calls: `Propose` (internal/fix/propose.go:37), `crashPod`, `decode`, `petalRS`
 - Libraries: testing
+
+## TestRevertImageOtherRolloutNearby
+Warden · `internal/fix/propose_test.go:139` · go
+- Calls: `Explain` (internal/fix/propose.go:44), `crashPod`, `decode`, `petalRS`
+- Libraries: strings, testing, time
+
+## TestExplainNotesWhyNot
+Warden · `internal/fix/propose_test.go:174` · go
+- Calls: `Explain` (internal/fix/propose.go:44), `crashPod`, `petalRS`
+- Libraries: strings, testing

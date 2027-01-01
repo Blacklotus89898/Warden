@@ -181,10 +181,22 @@ requests). Each names facts, never a cause:
 | Rule | Matches | Proposes |
 |---|---|---|
 | `raise-memory` | a container's last termination was `OOMKilled` and it has a memory limit | the limit ×1.5, rounded up to 64Mi, capped at the ceiling (`WARDEN_FIX_CEILING`, 2Gi) |
-| `revert-image` | a Deployment's pods are failing, exactly one rollout in the last 24h changed one container's image, and the alert started after it | the image the previous ReplicaSet ran |
+| `revert-image` | a Deployment's pods are failing, exactly one rollout in the last 24h changed one container's image, the alert started after it, and no other Deployment in the namespace changed its image from 15 minutes before that rollout until the alert | the image the previous ReplicaSet ran |
 
 A proposal shows as **Suggested fix** on the evidence page and as one line
-in the digest. With `WARDEN_FIX_ENABLED=true` Warden finds the workload's
+in the digest. When `revert-image` does not apply to a failing Deployment,
+the evidence page says which condition did not hold (**No fix suggested**,
+`fix_notes` in the bundle): the alert started first, two changes could be
+the cause, the history could not be read, and so on.
+
+**Replay suite:** `internal/investigate/testdata/replay/` holds recorded,
+synthetic incidents (bad rollout, alert before the rollout, two rollouts at
+once, missing history, image pull, OOM, crash loop without a rollout,
+pending volume). `go test ./internal/investigate -run Replay -v` runs each
+through the real investigator with a fixed clock and no cluster, checks
+what Warden must and must never propose, and logs one report line per
+snapshot. CI runs it on every pull request. How to add a case:
+[its README](internal/investigate/testdata/replay/README.md). With `WARDEN_FIX_ENABLED=true` Warden finds the workload's
 manifest under `services/<namespace>/` in the GitOps repo, edits that one
 value (keeping quotes and comments) on a new `warden/…` branch, and opens a
 pull request labelled `warden` with the facts, the diff, a link to the

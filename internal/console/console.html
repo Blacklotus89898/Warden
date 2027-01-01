@@ -328,6 +328,13 @@ async function investigation(id) {
     fx.append(el("div", "muted small", "Warden names facts, not a cause: check them before you merge. Undo = revert the pull request."));
     grid.append(fx);
   }
+  if ((b.fix_notes || []).length) {
+    const fn = card((b.fixes || []).length ? "Fix rules that did not apply" : "No fix suggested", "full");
+    const ul = el("ul", "small");
+    for (const x of b.fix_notes) ul.append(el("li", null, x));
+    fn.append(ul, el("div", "muted small", "Each line is the condition a fix rule needs that the evidence does not meet. Decide by hand."));
+    grid.append(fn);
+  }
 
   const ec = card("Warning events (last 2h)");
   if (!(b.events || []).length) ec.append(el("div", "empty", "None."));

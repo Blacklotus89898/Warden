@@ -128,7 +128,7 @@ flowchart LR
     n58["Bundle.Digest<br/><small>internal/investigate/digest.go:17</small>"]
   end
   subgraph g19["internal/investigate/investigate.go"]
-    n59["Investigator.Run<br/><small>internal/investigate/investigate.go:145</small>"]
+    n59["Investigator.Run<br/><small>internal/investigate/investigate.go:149</small>"]
   end
   subgraph g20["internal/kube/kube.go"]
     n71["Client.GetJSON<br/><small>internal/kube/kube.go:130</small>"]
@@ -534,7 +534,7 @@ flowchart LR
     n72["Bundle.Digest<br/><small>internal/investigate/digest.go:17</small>"]
   end
   subgraph g23["internal/investigate/investigate.go"]
-    n73["Investigator.Run<br/><small>internal/investigate/investigate.go:145</small>"]
+    n73["Investigator.Run<br/><small>internal/investigate/investigate.go:149</small>"]
   end
   n0 --> n1
   n0 --> n2

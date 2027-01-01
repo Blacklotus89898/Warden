@@ -122,6 +122,10 @@ type Bundle struct {
 	// Fixes are the fix rules that matched (built from the objects already
 	// read: no collector, no extra request).
 	Fixes []fix.Proposal `json:"fixes,omitempty"`
+	// FixNotes say why a fix rule did not propose for a failing workload
+	// (facts only: the rule's missing condition), so an empty Fixes is
+	// explained instead of silent.
+	FixNotes []string `json:"fix_notes,omitempty"`
 }
 
 func (iv *Investigator) now() time.Time {
@@ -223,7 +227,7 @@ func (iv *Investigator) Run(ctx context.Context, id string, a alert.Alert) *Bund
 	step("metric", func(c context.Context) error { return iv.metric(c, b, a) })
 	step("kb", func(context.Context) error { iv.kb(b, a); return nil })
 	if b.Namespace != "" {
-		b.Fixes = iv.fixes(pods, lists, a)
+		b.Fixes, b.FixNotes = iv.fixes(pods, lists, a)
 	}
 	if len(b.Errors) == 0 {
 		b.Errors = nil
@@ -527,7 +531,7 @@ func (iv *Investigator) kb(b *Bundle, a alert.Alert) {
 
 // fixes applies the fix rules to what the collectors fetched. The ceiling
 // here is the default; the fixer applies a pre-approved rule's own ceiling.
-func (iv *Investigator) fixes(pods []kube.Pod, l nsLists, a alert.Alert) []fix.Proposal {
+func (iv *Investigator) fixes(pods []kube.Pod, l nsLists, a alert.Alert) ([]fix.Proposal, []string) {
 	ceiling := iv.Ceiling
 	if ceiling <= 0 {
 		ceiling = fix.DefaultCeilingMi
@@ -535,9 +539,11 @@ func (iv *Investigator) fixes(pods []kube.Pod, l nsLists, a alert.Alert) []fix.P
 	in := fix.Input{Pods: pods, AlertStart: a.StartsAt, Now: iv.now(), Ceiling: func(string) int64 { return ceiling }}
 	if l.rs != nil {
 		in.ReplicaSets = l.rs.Items
+	} else {
+		in.ReplicaSetsUnread = true
 	}
 	if l.deps != nil {
 		in.Deployments = l.deps.Items
 	}
-	return fix.Propose(in)
+	return fix.Explain(in)
 }

@@ -21,7 +21,6 @@ Warden · `internal/vm/vm_test.go:44` · go
 ## TestQueryRangeDropsBadPoints
 Warden · `internal/vm/vm_test.go:56` · go
 - Calls: `serve`
-- Ambiguous: `internal/demo/demo.go::Source.Get`??, `internal/investigate/investigate_test.go::fakeKube.Get`??, `internal/kube/kube.go::Client.Get`??
 - Libraries: context, net, testing, time
 
 ## TestQueryRangeError

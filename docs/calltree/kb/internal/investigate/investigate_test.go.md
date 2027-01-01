@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## fakeKube.Get
 Warden · `internal/investigate/investigate_test.go:24` · go
-- Tests: `TestQueryRangeDropsBadPoints`?? (internal/vm/vm_test.go:56), `fakeKube.GetJSON` (internal/investigate/investigate_test.go:33)
+- Tests: `fakeKube.GetJSON` (internal/investigate/investigate_test.go:33)
 - Libraries: fmt, net
 
 ## fakeKube.GetJSON
