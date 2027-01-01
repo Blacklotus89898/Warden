@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## Bundle.Digest
 Warden · `internal/investigate/digest.go:17` · go
-- Called by: `Server.investigate`? (internal/server/server.go:259)
+- Called by: `Server.investigate`? (internal/server/server.go:262)
 - Calls: `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34), `fixStatus`, `labelString`, `line` (internal/investigate/changes.go:28), `nodeSuffix`
 - Guessed: `Alert.Name`? (internal/alert/alert.go:44)
 - Tests: `TestArgoNotInstalledIsSkipped`? (internal/investigate/argo_absent_test.go:29), `TestBundleFromACrashLoop`? (internal/investigate/investigate_test.go:124), `TestCollectorFailureIsRecordedNotFatal`? (internal/investigate/investigate_test.go:190), `TestDigestShowsChecksAndLastChange` (internal/investigate/digest_checks_test.go:11), `TestDigestSuggestedFix` (internal/investigate/digest_checks_test.go:43), `TestFrontDoorAlertResolvesToItsNamespace`? (internal/investigate/investigate_test.go:219)

@@ -4,13 +4,13 @@ Edges: solid = resolved, `?` = guessed by name, `??` = ambiguous, grey = unresol
 
 | Entry point | Functions | Cut off |
 |---|---:|---:|
-| [`cmd/warden-demo/main.go::main`](#cmdwarden-demomaingomain) | 80 | 75 |
+| [`cmd/warden-demo/main.go::main`](#cmdwarden-demomaingomain) | 80 | 76 |
 | [`cmd/warden-fixcheck/main.go::main`](#cmdwarden-fixcheckmaingomain) | 19 | 0 |
-| [`main.go::main`](#maingomain) | 80 | 97 |
+| [`main.go::main`](#maingomain) | 80 | 98 |
 
 ## `cmd/warden-demo/main.go::main`
 
-80 functions, 156 calls, 75 cut off by limits
+80 functions, 156 calls, 76 cut off by limits
 
 ```mermaid
 flowchart LR
@@ -40,22 +40,22 @@ flowchart LR
     n43["Journal.CountSince<br/><small>internal/journal/journal.go:138</small>"]
   end
   subgraph g4["internal/server/server.go"]
-    n7["Server.Routes<br/><small>internal/server/server.go:409</small>"]
-    n8["Server.Start<br/><small>internal/server/server.go:165</small>"]
-    n15["Server.Accept<br/><small>internal/server/server.go:224</small>"]
-    n16["Server.historyJSON<br/><small>internal/server/server.go:628</small>"]
-    n17["Server.mapJSON<br/><small>internal/server/server.go:566</small>"]
-    n18["Server.servicesJSON<br/><small>internal/server/server.go:601</small>"]
-    n19["writeJSON<br/><small>internal/server/server.go:655</small>"]
-    n24["Server.investigate<br/><small>internal/server/server.go:259</small>"]
-    n38["Server.now<br/><small>internal/server/server.go:210</small>"]
-    n44["Server.cap<br/><small>internal/server/server.go:203</small>"]
-    n45["Server.skip<br/><small>internal/server/server.go:217</small>"]
-    n46["newID<br/><small>internal/server/server.go:197</small>"]
-    n60["Server.digestActions<br/><small>internal/server/server.go:391</small>"]
-    n61["Server.hold<br/><small>internal/server/server.go:295</small>"]
-    n62["Server.send<br/><small>internal/server/server.go:355</small>"]
-    n63["groupKey<br/><small>internal/server/server.go:286</small>"]
+    n7["Server.Routes<br/><small>internal/server/server.go:412</small>"]
+    n8["Server.Start<br/><small>internal/server/server.go:168</small>"]
+    n15["Server.Accept<br/><small>internal/server/server.go:227</small>"]
+    n16["Server.historyJSON<br/><small>internal/server/server.go:631</small>"]
+    n17["Server.mapJSON<br/><small>internal/server/server.go:569</small>"]
+    n18["Server.servicesJSON<br/><small>internal/server/server.go:604</small>"]
+    n19["writeJSON<br/><small>internal/server/server.go:658</small>"]
+    n24["Server.investigate<br/><small>internal/server/server.go:262</small>"]
+    n38["Server.now<br/><small>internal/server/server.go:213</small>"]
+    n44["Server.cap<br/><small>internal/server/server.go:206</small>"]
+    n45["Server.skip<br/><small>internal/server/server.go:220</small>"]
+    n46["newID<br/><small>internal/server/server.go:200</small>"]
+    n60["Server.digestActions<br/><small>internal/server/server.go:394</small>"]
+    n61["Server.hold<br/><small>internal/server/server.go:298</small>"]
+    n62["Server.send<br/><small>internal/server/server.go:358</small>"]
+    n63["groupKey<br/><small>internal/server/server.go:289</small>"]
   end
   subgraph g5["internal/alert/alert.go"]
     n9["Alert.Name<br/><small>internal/alert/alert.go:44</small>"]
@@ -64,13 +64,13 @@ flowchart LR
   end
   subgraph g6["internal/server/console.go"]
     n13["Server.consoleRoutes<br/><small>internal/server/console.go:46</small>"]
-    n14["Server.credMetrics<br/><small>internal/server/console.go:431</small>"]
-    n32["Server.handleDiagnosis<br/><small>internal/server/console.go:384</small>"]
-    n33["Server.handleInvestigate<br/><small>internal/server/console.go:315</small>"]
-    n34["Server.investigationRows<br/><small>internal/server/console.go:277</small>"]
-    n35["Server.signInRequired<br/><small>internal/server/console.go:233</small>"]
-    n36["Server.user<br/><small>internal/server/console.go:208</small>"]
-    n37["Server.withFixOutcomes<br/><small>internal/server/console.go:452</small>"]
+    n14["Server.credMetrics<br/><small>internal/server/console.go:450</small>"]
+    n32["Server.handleDiagnosis<br/><small>internal/server/console.go:403</small>"]
+    n33["Server.handleInvestigate<br/><small>internal/server/console.go:334</small>"]
+    n34["Server.investigationRows<br/><small>internal/server/console.go:296</small>"]
+    n35["Server.signInRequired<br/><small>internal/server/console.go:252</small>"]
+    n36["Server.user<br/><small>internal/server/console.go:227</small>"]
+    n37["Server.withFixOutcomes<br/><small>internal/server/console.go:471</small>"]
   end
   subgraph g7["internal/server/token.go"]
     n20["Server.alertRejected<br/><small>internal/server/token.go:52</small>"]
@@ -300,7 +300,7 @@ flowchart LR
   n32 -.- t0
   t1["+2 more"]:::faint
   n33 -.- t1
-  t2["+2 more"]:::faint
+  t2["+3 more"]:::faint
   n36 -.- t2
   t3["+2 more"]:::faint
   n47 -.- t3
@@ -404,17 +404,17 @@ flowchart LR
 
 ## `main.go::main`
 
-80 functions, 139 calls, 97 cut off by limits
+80 functions, 139 calls, 98 cut off by limits
 
 ```mermaid
 flowchart LR
   subgraph g0["main.go"]
     n0["main<br/><small>main.go:44</small>"]
-    n15["apiTokenFromEnv<br/><small>main.go:282</small>"]
-    n16["authFromEnv<br/><small>main.go:304</small>"]
-    n17["envOr<br/><small>main.go:245</small>"]
-    n18["fixerFromEnv<br/><small>main.go:255</small>"]
-    n19["linkURL<br/><small>main.go:237</small>"]
+    n15["apiTokenFromEnv<br/><small>main.go:284</small>"]
+    n16["authFromEnv<br/><small>main.go:306</small>"]
+    n17["envOr<br/><small>main.go:247</small>"]
+    n18["fixerFromEnv<br/><small>main.go:257</small>"]
+    n19["linkURL<br/><small>main.go:239</small>"]
   end
   subgraph g1["internal/creds/creds.go"]
     n1["Load<br/><small>internal/creds/creds.go:49</small>"]
@@ -454,23 +454,23 @@ flowchart LR
     n10["ParseFormat<br/><small>internal/notify/webhook.go:23</small>"]
   end
   subgraph g9["internal/server/server.go"]
-    n11["Server.InvestigationURL<br/><small>internal/server/server.go:374</small>"]
-    n12["Server.Routes<br/><small>internal/server/server.go:409</small>"]
-    n13["Server.Start<br/><small>internal/server/server.go:165</small>"]
-    n30["Server.Accept<br/><small>internal/server/server.go:224</small>"]
-    n31["Server.historyJSON<br/><small>internal/server/server.go:628</small>"]
-    n32["Server.mapJSON<br/><small>internal/server/server.go:566</small>"]
-    n33["Server.servicesJSON<br/><small>internal/server/server.go:601</small>"]
-    n34["writeJSON<br/><small>internal/server/server.go:655</small>"]
-    n39["Server.investigate<br/><small>internal/server/server.go:259</small>"]
-    n53["Server.now<br/><small>internal/server/server.go:210</small>"]
-    n58["Server.cap<br/><small>internal/server/server.go:203</small>"]
-    n59["Server.skip<br/><small>internal/server/server.go:217</small>"]
-    n60["newID<br/><small>internal/server/server.go:197</small>"]
-    n74["Server.digestActions<br/><small>internal/server/server.go:391</small>"]
-    n75["Server.hold<br/><small>internal/server/server.go:295</small>"]
-    n76["Server.send<br/><small>internal/server/server.go:355</small>"]
-    n77["groupKey<br/><small>internal/server/server.go:286</small>"]
+    n11["Server.InvestigationURL<br/><small>internal/server/server.go:377</small>"]
+    n12["Server.Routes<br/><small>internal/server/server.go:412</small>"]
+    n13["Server.Start<br/><small>internal/server/server.go:168</small>"]
+    n30["Server.Accept<br/><small>internal/server/server.go:227</small>"]
+    n31["Server.historyJSON<br/><small>internal/server/server.go:631</small>"]
+    n32["Server.mapJSON<br/><small>internal/server/server.go:569</small>"]
+    n33["Server.servicesJSON<br/><small>internal/server/server.go:604</small>"]
+    n34["writeJSON<br/><small>internal/server/server.go:658</small>"]
+    n39["Server.investigate<br/><small>internal/server/server.go:262</small>"]
+    n53["Server.now<br/><small>internal/server/server.go:213</small>"]
+    n58["Server.cap<br/><small>internal/server/server.go:206</small>"]
+    n59["Server.skip<br/><small>internal/server/server.go:220</small>"]
+    n60["newID<br/><small>internal/server/server.go:200</small>"]
+    n74["Server.digestActions<br/><small>internal/server/server.go:394</small>"]
+    n75["Server.hold<br/><small>internal/server/server.go:298</small>"]
+    n76["Server.send<br/><small>internal/server/server.go:358</small>"]
+    n77["groupKey<br/><small>internal/server/server.go:289</small>"]
   end
   subgraph g10["internal/server/summary.go"]
     n14["ParseSummaryAt<br/><small>internal/server/summary.go:35</small>"]
@@ -486,13 +486,13 @@ flowchart LR
   end
   subgraph g12["internal/server/console.go"]
     n28["Server.consoleRoutes<br/><small>internal/server/console.go:46</small>"]
-    n29["Server.credMetrics<br/><small>internal/server/console.go:431</small>"]
-    n47["Server.handleDiagnosis<br/><small>internal/server/console.go:384</small>"]
-    n48["Server.handleInvestigate<br/><small>internal/server/console.go:315</small>"]
-    n49["Server.investigationRows<br/><small>internal/server/console.go:277</small>"]
-    n50["Server.signInRequired<br/><small>internal/server/console.go:233</small>"]
-    n51["Server.user<br/><small>internal/server/console.go:208</small>"]
-    n52["Server.withFixOutcomes<br/><small>internal/server/console.go:452</small>"]
+    n29["Server.credMetrics<br/><small>internal/server/console.go:450</small>"]
+    n47["Server.handleDiagnosis<br/><small>internal/server/console.go:403</small>"]
+    n48["Server.handleInvestigate<br/><small>internal/server/console.go:334</small>"]
+    n49["Server.investigationRows<br/><small>internal/server/console.go:296</small>"]
+    n50["Server.signInRequired<br/><small>internal/server/console.go:252</small>"]
+    n51["Server.user<br/><small>internal/server/console.go:227</small>"]
+    n52["Server.withFixOutcomes<br/><small>internal/server/console.go:471</small>"]
   end
   subgraph g13["internal/server/token.go"]
     n35["Server.alertRejected<br/><small>internal/server/token.go:52</small>"]
@@ -685,7 +685,7 @@ flowchart LR
   n47 -.- t3
   t4["+2 more"]:::faint
   n48 -.- t4
-  t5["+2 more"]:::faint
+  t5["+3 more"]:::faint
   n51 -.- t5
   t6["+4 more"]:::faint
   n61 -.- t6

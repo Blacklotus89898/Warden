@@ -25,22 +25,22 @@ flowchart LR
     n43["Journal.CountSince<br/><small>internal/journal/journal.go:138</small>"]
   end
   subgraph g4["internal/server/server.go"]
-    n7["Server.Routes<br/><small>internal/server/server.go:409</small>"]
-    n8["Server.Start<br/><small>internal/server/server.go:165</small>"]
-    n15["Server.Accept<br/><small>internal/server/server.go:224</small>"]
-    n16["Server.historyJSON<br/><small>internal/server/server.go:628</small>"]
-    n17["Server.mapJSON<br/><small>internal/server/server.go:566</small>"]
-    n18["Server.servicesJSON<br/><small>internal/server/server.go:601</small>"]
-    n19["writeJSON<br/><small>internal/server/server.go:655</small>"]
-    n24["Server.investigate<br/><small>internal/server/server.go:259</small>"]
-    n38["Server.now<br/><small>internal/server/server.go:210</small>"]
-    n44["Server.cap<br/><small>internal/server/server.go:203</small>"]
-    n45["Server.skip<br/><small>internal/server/server.go:217</small>"]
-    n46["newID<br/><small>internal/server/server.go:197</small>"]
-    n60["Server.digestActions<br/><small>internal/server/server.go:391</small>"]
-    n61["Server.hold<br/><small>internal/server/server.go:295</small>"]
-    n62["Server.send<br/><small>internal/server/server.go:355</small>"]
-    n63["groupKey<br/><small>internal/server/server.go:286</small>"]
+    n7["Server.Routes<br/><small>internal/server/server.go:412</small>"]
+    n8["Server.Start<br/><small>internal/server/server.go:168</small>"]
+    n15["Server.Accept<br/><small>internal/server/server.go:227</small>"]
+    n16["Server.historyJSON<br/><small>internal/server/server.go:631</small>"]
+    n17["Server.mapJSON<br/><small>internal/server/server.go:569</small>"]
+    n18["Server.servicesJSON<br/><small>internal/server/server.go:604</small>"]
+    n19["writeJSON<br/><small>internal/server/server.go:658</small>"]
+    n24["Server.investigate<br/><small>internal/server/server.go:262</small>"]
+    n38["Server.now<br/><small>internal/server/server.go:213</small>"]
+    n44["Server.cap<br/><small>internal/server/server.go:206</small>"]
+    n45["Server.skip<br/><small>internal/server/server.go:220</small>"]
+    n46["newID<br/><small>internal/server/server.go:200</small>"]
+    n60["Server.digestActions<br/><small>internal/server/server.go:394</small>"]
+    n61["Server.hold<br/><small>internal/server/server.go:298</small>"]
+    n62["Server.send<br/><small>internal/server/server.go:358</small>"]
+    n63["groupKey<br/><small>internal/server/server.go:289</small>"]
   end
   subgraph g5["internal/alert/alert.go"]
     n9["Alert.Name<br/><small>internal/alert/alert.go:44</small>"]
@@ -49,13 +49,13 @@ flowchart LR
   end
   subgraph g6["internal/server/console.go"]
     n13["Server.consoleRoutes<br/><small>internal/server/console.go:46</small>"]
-    n14["Server.credMetrics<br/><small>internal/server/console.go:431</small>"]
-    n32["Server.handleDiagnosis<br/><small>internal/server/console.go:384</small>"]
-    n33["Server.handleInvestigate<br/><small>internal/server/console.go:315</small>"]
-    n34["Server.investigationRows<br/><small>internal/server/console.go:277</small>"]
-    n35["Server.signInRequired<br/><small>internal/server/console.go:233</small>"]
-    n36["Server.user<br/><small>internal/server/console.go:208</small>"]
-    n37["Server.withFixOutcomes<br/><small>internal/server/console.go:452</small>"]
+    n14["Server.credMetrics<br/><small>internal/server/console.go:450</small>"]
+    n32["Server.handleDiagnosis<br/><small>internal/server/console.go:403</small>"]
+    n33["Server.handleInvestigate<br/><small>internal/server/console.go:334</small>"]
+    n34["Server.investigationRows<br/><small>internal/server/console.go:296</small>"]
+    n35["Server.signInRequired<br/><small>internal/server/console.go:252</small>"]
+    n36["Server.user<br/><small>internal/server/console.go:227</small>"]
+    n37["Server.withFixOutcomes<br/><small>internal/server/console.go:471</small>"]
   end
   subgraph g7["internal/server/token.go"]
     n20["Server.alertRejected<br/><small>internal/server/token.go:52</small>"]
@@ -285,7 +285,7 @@ flowchart LR
   n32 -.- t0
   t1["+2 more"]:::faint
   n33 -.- t1
-  t2["+2 more"]:::faint
+  t2["+3 more"]:::faint
   n36 -.- t2
   t3["+2 more"]:::faint
   n47 -.- t3

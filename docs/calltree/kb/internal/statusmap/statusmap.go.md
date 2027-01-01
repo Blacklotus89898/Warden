@@ -31,7 +31,7 @@ Warden · `internal/statusmap/statusmap.go:209` · go
 
 ## Builder.Build
 Warden · `internal/statusmap/statusmap.go:219` · go
-- Called by: `Server.hold` (internal/server/server.go:295), `Server.mapJSON` (internal/server/server.go:566)
+- Called by: `Server.hold` (internal/server/server.go:298), `Server.mapJSON` (internal/server/server.go:569)
 - Calls: `Builder.diskBusy`, `Builder.now`, `Map.causes`, `Name` (internal/door/door.go:97), `NewResolver` (internal/door/door.go:33), `appendOnce`, `firstLine`, `in`, `worst`
 - Ambiguous: `internal/alert/alert.go::Alert.Namespace`??, `internal/demo/demo.go::Source.GetJSON`??, `internal/demo/demo.go::Source.Query`??, `internal/door/door.go::Resolver.Namespace`??, `internal/kube/kube.go::Client.GetJSON`??, `internal/vm/vm.go::Client.Query`??
 - Tests: `TestMapWithoutArgo` (internal/statusmap/argo_absent_test.go:27), `TestNodeDiskBusy` (internal/statusmap/statusmap_test.go:237), `build` (internal/statusmap/statusmap_test.go:67)
@@ -44,7 +44,7 @@ Warden · `internal/statusmap/statusmap.go:484` · go
 
 ## Map.Attach
 Warden · `internal/statusmap/statusmap.go:526` · go
-- Called by: `Server.mapJSON`? (internal/server/server.go:566)
+- Called by: `Server.mapJSON`? (internal/server/server.go:569)
 - Tests: `TestAttach`? (internal/statusmap/statusmap_test.go:215)
 
 ## firstLine

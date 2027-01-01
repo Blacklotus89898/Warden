@@ -5,7 +5,7 @@ generated_by: calltree
 
 ## main
 Warden · `cmd/warden-demo/main.go:41` · go
-- Calls: `Credentials` (internal/demo/demo.go:572), `New` (internal/demo/demo.go:69), `Open` (internal/journal/journal.go:72), `Server.Routes` (internal/server/server.go:409), `Server.Start` (internal/server/server.go:165), `WriteKB` (internal/demo/kb.go:18), `fail`, `seed`
+- Calls: `Credentials` (internal/demo/demo.go:572), `New` (internal/demo/demo.go:69), `Open` (internal/journal/journal.go:72), `Server.Routes` (internal/server/server.go:412), `Server.Start` (internal/server/server.go:168), `WriteKB` (internal/demo/kb.go:18), `fail`, `seed`
 - Libraries: context, flag, fmt, log, net, os, path, time
 
 ## seed

@@ -6,8 +6,8 @@ generated_by: calltree
 ## consoleServer
 Warden · `internal/server/console_test.go:25` · go
 - Calls: `setupClock` (internal/server/server_test.go:68)
-- Guessed: `Server.Routes`? (internal/server/server.go:409)
-- Tests: `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:192), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:47), `TestDiagnosis` (internal/server/console_test.go:115), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:244), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:107), `TestOperatorInvestigation` (internal/server/console_test.go:69), `credServer` (internal/server/creds_test.go:13)
+- Guessed: `Server.Routes`? (internal/server/server.go:412)
+- Tests: `TestConsoleJWTFromConfiguredHeader` (internal/server/console_test.go:244), `TestConsoleUserComesFromVerifiedJWT` (internal/server/console_test.go:192), `TestConsoleWritesNeedCSRFHeaderAndUser` (internal/server/console_test.go:47), `TestDiagnosis` (internal/server/console_test.go:115), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:293), `TestOperatorInvestigationRespectsOffSwitch` (internal/server/console_test.go:107), `TestOperatorInvestigation` (internal/server/console_test.go:69), `credServer` (internal/server/creds_test.go:13)
 - Libraries: net, testing
 
 ## post
@@ -39,13 +39,13 @@ Warden · `internal/server/console_test.go:115` · go
 ## TestPushLinksToTheConsole
 Warden · `internal/server/console_test.go:166` · go
 - Calls: `setup` (internal/server/server_test.go:75)
-- Guessed: `Server.InvestigationURL`? (internal/server/server.go:374)
+- Guessed: `Server.InvestigationURL`? (internal/server/server.go:377)
 - Libraries: testing
 
 ## TestConsoleOffWithoutBuilder
 Warden · `internal/server/console_test.go:177` · go
 - Calls: `setup` (internal/server/server_test.go:75)
-- Guessed: `Server.Routes`? (internal/server/server.go:409)
+- Guessed: `Server.Routes`? (internal/server/server.go:412)
 - Libraries: net, testing
 
 ## TestConsoleUserComesFromVerifiedJWT
@@ -54,8 +54,13 @@ Warden · `internal/server/console_test.go:192` · go
 - Ambiguous: `internal/console/console_test.go::fakeJournal.List`??, `internal/fixer/fixer_test.go::flakyJournal.List`??, `internal/journal/journal.go::Journal.List`??
 - Libraries: context, crypto, encoding, math, net, strings, testing, time
 
-## TestInvestigationShowsFixOutcome
+## TestConsoleJWTFromConfiguredHeader
 Warden · `internal/server/console_test.go:244` · go
+- Calls: `consoleServer`
+- Libraries: crypto, encoding, math, net, strings, testing, time
+
+## TestInvestigationShowsFixOutcome
+Warden · `internal/server/console_test.go:293` · go
 - Calls: `consoleServer`, `get` (internal/server/creds_test.go:20)
 - Ambiguous: `internal/fixer/fixer_test.go::flakyJournal.Append`??, `internal/journal/journal.go::Journal.Append`??
 - Libraries: context, encoding, testing

@@ -9,4 +9,4 @@ Entry points:
 - `cmd/warden-fixcheck/main.go::main`
 - `main.go::main`
 
-87 files, 575 functions, 2207 calls
+87 files, 580 functions, 2230 calls

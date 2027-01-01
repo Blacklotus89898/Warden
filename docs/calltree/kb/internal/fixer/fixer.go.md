@@ -21,7 +21,7 @@ Warden · `internal/fixer/fixer.go:143` · go
 
 ## Fixer.Handle
 Warden · `internal/fixer/fixer.go:179` · go
-- Called by: `Server.investigate`? (internal/server/server.go:259)
+- Called by: `Server.investigate`? (internal/server/server.go:262)
 - Calls: `Fixer.now`, `Fixer.one`, `String` (internal/redact/redact.go:22), `Truncate` (internal/redact/redact.go:34)
 - Guessed: `Journal.Append`? (internal/journal/journal.go:91)
 - Tests: `TestDemoGitHubOpensPRs` (internal/demo/demo_test.go:107), `TestOnePreApprovedPerWorkload`?? (internal/fixer/fixer_test.go:473), `handle` (internal/fixer/fixer_test.go:142)
@@ -75,7 +75,7 @@ Warden · `internal/fixer/fixer.go:415` · go
 
 ## Fixer.Poll
 Warden · `internal/fixer/fixer.go:440` · go
-- Called by: `Server.Start`? (internal/server/server.go:165)
+- Called by: `Server.Start`? (internal/server/server.go:168)
 - Calls: `Fixer.load`, `Fixer.now`
 - Guessed: `Journal.Append`? (internal/journal/journal.go:91)
 - Ambiguous: `internal/demo/github.go::GitHub.PR`??, `internal/gh/gh.go::Client.PR`??

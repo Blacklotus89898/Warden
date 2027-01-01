@@ -190,7 +190,7 @@ Warden · `internal/fixer/fixer_test.go:402` · go
 ## flakyJournal.Append
 Warden · `internal/fixer/fixer_test.go:423` · go
 - Calls: `Journal.Append` (internal/journal/journal.go:91)
-- Tests: `TestAppendListByRefAndCounts`?? (internal/journal/journal_test.go:24), `TestAppendRejectsWhatJSONCannotEncode`?? (internal/journal/journal_test.go:142), `TestInvestigationShowsFixOutcome`?? (internal/server/console_test.go:244), `TestJournalIsAppendOnly`?? (internal/journal/journal_test.go:79), `TestListLimitIsBounded`?? (internal/journal/journal_test.go:62), `TestReopenKeepsEvents`?? (internal/journal/journal_test.go:108), `TestSnapshotFileCopiesALiveJournal`?? (internal/journal/snapshot_test.go:10), `liveJournal`?? (internal/journal/rotate_test.go:11)
+- Tests: `TestAppendListByRefAndCounts`?? (internal/journal/journal_test.go:24), `TestAppendRejectsWhatJSONCannotEncode`?? (internal/journal/journal_test.go:142), `TestInvestigationShowsFixOutcome`?? (internal/server/console_test.go:293), `TestJournalIsAppendOnly`?? (internal/journal/journal_test.go:79), `TestListLimitIsBounded`?? (internal/journal/journal_test.go:62), `TestReopenKeepsEvents`?? (internal/journal/journal_test.go:108), `TestSnapshotFileCopiesALiveJournal`?? (internal/journal/snapshot_test.go:10), `liveJournal`?? (internal/journal/rotate_test.go:11)
 - Libraries: errors
 
 ## flakyJournal.List

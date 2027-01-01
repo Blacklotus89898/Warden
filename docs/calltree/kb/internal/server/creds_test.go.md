@@ -11,7 +11,7 @@ Warden · `internal/server/creds_test.go:13` · go
 
 ## get
 Warden · `internal/server/creds_test.go:20` · go
-- Tests: `TestCredentialsCalendar` (internal/server/creds_test.go:30), `TestCredentialsOffWithoutInventory` (internal/server/creds_test.go:57), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:244)
+- Tests: `TestCredentialsCalendar` (internal/server/creds_test.go:30), `TestCredentialsOffWithoutInventory` (internal/server/creds_test.go:57), `TestInvestigationShowsFixOutcome` (internal/server/console_test.go:293)
 - Libraries: net
 
 ## TestCredentialsCalendar
