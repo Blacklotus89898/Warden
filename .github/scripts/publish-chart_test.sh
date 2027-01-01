@@ -21,10 +21,12 @@ if [ "$1 $2 $3" = "buildx imagetools inspect" ]; then
 fi
 echo "unexpected docker $*" >&2; exit 3
 SH
-# gh run list …: prints $GH_RUNS (default: no runs); exits 1 with GH_FAIL=1.
+# gh run list -w build-image.yaml -c <sha> …: prints $GH_RUNS (default: no
+# runs), only for $GH_RUNS_FOR when that is set; exits 1 with GH_FAIL=1.
 cat >"$work/bin/gh" <<'SH'
 #!/usr/bin/env bash
 [ -n "${GH_FAIL:-}" ] && { echo "gh: HTTP 502" >&2; exit 1; }
+if [ -n "${GH_RUNS_FOR:-}" ] && [ "$6" != "$GH_RUNS_FOR" ]; then echo "[]"; exit 0; fi
 echo "${GH_RUNS:-[]}"
 SH
 chmod +x "$work/bin/docker" "$work/bin/gh"
@@ -55,6 +57,15 @@ grep -q "still running" <<<"$out" || fail "timeout message: $out"
 if out=$(run env INSPECT_ERR="unauthorized: authentication required"); then fail "registry error must fail: $out"; fi
 grep -q "unauthorized" <<<"$out" || fail "registry error message: $out"
 out=$(run env GH_RUNS='[{"status":"completed","conclusion":"skipped"}]') || fail "a skipped build falls back to the ancestor: $out"
+
+# The tag sits on a commit that built nothing (a [skip ci] call-graph
+# commit) while its parent's image is still building: wait for the parent,
+# never skip past it to an older image (v0.5.0 shipped without #52 that way).
+parent=$(git rev-parse HEAD~1)
+if out=$(run env GH_RUNS_FOR="$parent" GH_RUNS='[{"status":"in_progress","conclusion":""}]'); then fail "an ancestor's running build must be waited for: $out"; fi
+grep -q "image build of $parent is still running" <<<"$out" || fail "ancestor timeout message: $out"
+if out=$(run env GH_RUNS_FOR="$parent" GH_RUNS='[{"status":"completed","conclusion":"failure"}]'); then fail "an ancestor's failed build must stop the release: $out"; fi
+grep -q "image build of $parent failed" <<<"$out" || fail "ancestor failed message: $out"
 
 if [ "$fails" -gt 0 ]; then echo "$fails check(s) failed"; exit 1; fi
 echo "publish-chart: all checks passed"

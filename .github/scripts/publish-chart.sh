@@ -28,35 +28,40 @@ ver=${tag#v}
 
 run() { if [ "$dry" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 
-# The tagged commit's own image build (build-image.yaml runs only when code
-# changed, so there may be none). Wait while one runs; refuse if it failed or
-# outlasts the wait, or if gh can't tell: falling back to an ancestor is right
-# only when this commit built nothing.
-sha=$(git rev-parse --verify -q "$tag^{commit}" || git rev-parse HEAD)
+# A commit's own image build (build-image.yaml runs only when code changed,
+# so there may be none). Wait while one runs; refuse if it failed or outlasts
+# the wait, or if gh can't tell. The walk below calls this for every commit
+# it reaches, so it never skips past an image that is still being built
+# (the tag often sits on a [skip ci] call-graph commit above the real one).
 tries=${PUBLISH_WAIT_TRIES:-30}
 pause=${PUBLISH_WAIT_SECONDS:-30}
-for i in $(seq 1 "$tries"); do
-  if ! runs=$(gh run list -w build-image.yaml -c "$sha" --json status,conclusion); then
-    echo "can't list the image builds of $sha: not publishing $tag" >&2
+wait_build() {
+  local c=$1 runs i
+  for i in $(seq 1 "$tries"); do
+    if ! runs=$(gh run list -w build-image.yaml -c "$c" --json status,conclusion); then
+      echo "can't list the image builds of $c: not publishing $tag" >&2
+      exit 1
+    fi
+    if [ "$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")" = 0 ]; then break; fi
+    if [ "$i" = "$tries" ]; then
+      echo "the image build of $c is still running after the wait: rerun publish-chart.sh $tag when it is done" >&2
+      exit 1
+    fi
+    echo "waiting for the image build of $c…"
+    sleep "$pause"
+  done
+  if [ "$(jq '[.[] | select(.conclusion != "success" and .conclusion != "skipped")] | length' <<<"$runs")" != 0 ]; then
+    echo "the image build of $c failed: fix it, then run publish-chart.sh $tag" >&2
     exit 1
   fi
-  if [ "$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")" = 0 ]; then break; fi
-  if [ "$i" = "$tries" ]; then
-    echo "the image build of $sha is still running after the wait: rerun publish-chart.sh $tag when it is done" >&2
-    exit 1
-  fi
-  echo "waiting for the image build of $sha…"
-  sleep "$pause"
-done
-if [ "$(jq '[.[] | select(.conclusion != "success" and .conclusion != "skipped")] | length' <<<"$runs")" != 0 ]; then
-  echo "the image build of $sha failed: fix it, then run publish-chart.sh $tag" >&2
-  exit 1
-fi
+}
+sha=$(git rev-parse --verify -q "$tag^{commit}" || git rev-parse HEAD)
 
 # The nearest image at or before the tag. "Not found" means keep walking;
 # any other registry error stops the release.
 image=""
 for c in $(git rev-list --max-count=50 "$sha"); do
+  wait_build "$c"
   if err=$(docker buildx imagetools inspect "$repo:$c" 2>&1 >/dev/null); then
     image="$repo:$c"
     break

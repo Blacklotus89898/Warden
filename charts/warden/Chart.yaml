@@ -6,8 +6,8 @@ type: application
 # published chart but commits nothing: bump them here after each release.
 # appVersion is the default image tag, so a stale value installs an old image
 # from a git checkout.
-version: 0.4.0
-appVersion: v0.4.0
+version: 0.5.1
+appVersion: v0.5.1
 home: https://github.com/Blacklotus89898/Warden
 sources:
   - https://github.com/Blacklotus89898/Warden
