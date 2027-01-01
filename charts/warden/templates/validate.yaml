@@ -20,6 +20,9 @@
 {{- if and .Values.vmRule.enabled (not .Values.vmServiceScrape.enabled) }}
 {{- fail "vmRule.enabled needs vmServiceScrape.enabled: WardenDown fires whenever Warden is not scraped" }}
 {{- end }}
+{{- if and .Values.backup.enabled (not .Values.backup.existingClaim) }}
+{{- fail "backup.enabled=true needs backup.existingClaim (a PVC for the copies)" }}
+{{- end }}
 {{- if and (eq .Values.auth.mode "oidc") (not .Values.auth.jwksUrl) }}
 {{- fail "auth.mode=oidc needs auth.jwksUrl (and auth.audience)" }}
 {{- end }}

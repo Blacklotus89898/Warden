@@ -59,6 +59,22 @@ journal:
   # fix records and their investigations are always kept.
   retentionDays: 90
 
+backup:
+  # Nightly checked copy of the journal into a PVC you provide (an NFS share,
+  # or a volume you snapshot or copy off-site). The copies are not encrypted.
+  enabled: false
+  # Name of an existing PVC for the copies (required when enabled).
+  existingClaim: ""
+  schedule: "17 3 * * *"
+  # Copies kept; older warden-<time>.db files are deleted.
+  keep: 7
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
 kuma:
   # Uptime Kuma base URL for the services page, or off.
   url: "off"

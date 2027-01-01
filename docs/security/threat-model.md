@@ -140,6 +140,17 @@ only the public paths: the Homelab gateway does (`/map`, `/services`, `/console`
   **Pinned** (`TestWebhookSlackEscapesAlertText`, `TestWebhookErrorsNeverHoldTheURL`).
 - Residual: whoever reads the receiving channel reads the digests.
 
+### 5c. Outputs: journal copies (optional)
+
+- The chart's `backup.enabled` CronJob runs `warden -snapshot-dir`: it opens the journal
+  read-only, writes a checked copy to the operator's PVC and deletes only its own
+  `warden-<UTC time>.db` files beyond `backup.keep`. No service account token, no network,
+  not selected by Warden's Service or NetworkPolicy.
+  **Pinned** (`TestSnapshotRotateKeepsTheNewest`, chart `tests/run.sh`).
+- Residual: the copies hold the whole journal (evidence bundles, redacted log lines) and
+  are **not encrypted**. Whoever can read that PVC reads them; encrypting and moving
+  them off the cluster is the operator's job.
+
 ### 6. Outputs: fix pull requests
 
 - `internal/gh` is the only GitHub client: one repo, nine REST calls, no GraphQL, never

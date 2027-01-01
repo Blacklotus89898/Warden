@@ -45,6 +45,8 @@ func main() {
 	addr := flag.String("addr", ":8080", "listen address")
 	dbPath := flag.String("db", "data/warden.db", "journal database path")
 	snapshot := flag.String("snapshot", "", "write a checked copy of -db to this new file and exit (nightly backup; opens -db read-only)")
+	snapshotDir := flag.String("snapshot-dir", "", "like -snapshot, into this directory as warden-<UTC time>.db, then delete its older copies beyond -keep")
+	keep := flag.Int("keep", 7, "copies -snapshot-dir keeps")
 	flag.Parse()
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 	if *snapshot != "" {
@@ -54,6 +56,17 @@ func main() {
 			os.Exit(1)
 		}
 		logger.Info("snapshot written", "from", *dbPath, "to", *snapshot, "events", n)
+		return
+	}
+	if *snapshotDir != "" {
+		r, err := journal.SnapshotRotate(context.Background(), *dbPath, *snapshotDir, *keep, time.Now())
+		if r.Path != "" {
+			logger.Info("snapshot written", "from", *dbPath, "to", r.Path, "events", r.Events, "removed", len(r.Removed))
+		}
+		if err != nil {
+			logger.Error("snapshot", "err", err)
+			os.Exit(1)
+		}
 		return
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

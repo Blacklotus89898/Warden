@@ -1,0 +1,6 @@
+backup:
+  enabled: true
+  existingClaim: warden-copies
+  keep: 14
+persistence:
+  existingClaim: warden-journal
