@@ -19,9 +19,9 @@ kubectl() {
   fi
 }
 export -f docker helm kind kubectl sleep
-old='{"ID":"old","Alert":"QuickstartContainerOOMKilled","Namespace":"shop"}'
-new='{"Namespace":"shop","Alert":"QuickstartContainerOOMKilled","ID":"new"}'
-other='{"ID":"other","Alert":"QuickstartContainerOOMKilled","Namespace":"inventory"}'
+old='{"id":"old","alert":"QuickstartContainerOOMKilled","namespace":"shop"}'
+new='{"namespace":"shop","alert":"QuickstartContainerOOMKilled","id":"new"}'
+other='{"id":"other","alert":"QuickstartContainerOOMKilled","namespace":"inventory"}'
 run() {
   rm -f "$tmp/count" "$tmp/warden-quickstart.id"
   BEFORE="$1" AFTER="$2" QUICKSTART_REQUIRE_NEW="$3" bash -c '
