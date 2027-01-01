@@ -50,6 +50,8 @@ kb/internal/journal/journal.go.md
 kb/internal/journal/journal_test.go.md
 kb/internal/journal/retention.go.md
 kb/internal/journal/retention_test.go.md
+kb/internal/journal/rotate.go.md
+kb/internal/journal/rotate_test.go.md
 kb/internal/journal/snapshot.go.md
 kb/internal/journal/snapshot_test.go.md
 kb/internal/kb/kb.go.md

@@ -12,8 +12,8 @@ Warden · `internal/alert/alert.go:35` · go
 
 ## Alert.Name
 Warden · `internal/alert/alert.go:44` · go
-- Called by: `Alert.Key` (internal/alert/alert.go:35), `Bundle.Digest`? (internal/investigate/digest.go:17), `Investigator.kb` (internal/investigate/investigate.go:514), `Server.Routes`? (internal/server/server.go:409), `Server.hold` (internal/server/server.go:295), `Server.investigate` (internal/server/server.go:259), `Server.investigationRows` (internal/server/console.go:277), `Server.mapJSON` (internal/server/server.go:566), `Server.skip` (internal/server/server.go:217), `groupKey` (internal/server/server.go:286)
-- Tests: `fakeRunner.Run` (internal/server/server_test.go:23)
+- Called by: `Alert.Key` (internal/alert/alert.go:35), `Bundle.Digest`? (internal/investigate/digest.go:17), `Investigator.kb` (internal/investigate/investigate.go:514), `Server.Routes`? (internal/server/server.go:409), `Server.hold` (internal/server/server.go:295), `Server.investigate` (internal/server/server.go:259), `Server.investigationRows` (internal/server/console.go:277), `Server.mapJSON` (internal/server/server.go:566), `Server.skip` (internal/server/server.go:217), `SnapshotRotate`? (internal/journal/rotate.go:28), `groupKey` (internal/server/server.go:286)
+- Tests: `fakeRunner.Run` (internal/server/server_test.go:23), `names`? (internal/journal/rotate_test.go:25)
 
 ## Alert.Namespace
 Warden · `internal/alert/alert.go:47` · go
