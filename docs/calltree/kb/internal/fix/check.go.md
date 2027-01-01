@@ -14,7 +14,7 @@ Warden · `internal/fix/check.go:23` · go
 
 ## diff
 Warden · `internal/fix/check.go:91` · go
-- Called by: `Check` (internal/fix/check.go:23), `diff` (internal/fix/check.go:91), `revertImage` (registers) (internal/fix/propose.go:136)
+- Called by: `Check` (internal/fix/check.go:23), `diff` (internal/fix/check.go:91), `revertImage` (registers) (internal/fix/propose.go:161)
 - Calls: `containerAt`, `diff`
 - Libraries: errors, fmt, strconv
 

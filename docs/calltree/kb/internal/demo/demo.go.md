@@ -20,14 +20,13 @@ Warden · `internal/demo/demo.go:73` · go
 
 ## Source.GetJSON
 Warden · `internal/demo/demo.go:86` · go
-- Called by: `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Console.Blast`?? (internal/console/console.go:431), `Console.Timeline`?? (internal/console/console.go:121), `Investigator.applications`?? (internal/investigate/investigate.go:414), `Investigator.changes`?? (internal/investigate/changes.go:252), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:377), `Investigator.nodes`?? (internal/investigate/investigate.go:462), `Investigator.pods`?? (internal/investigate/investigate.go:237)
+- Called by: `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Console.Blast`?? (internal/console/console.go:431), `Console.Timeline`?? (internal/console/console.go:121), `Investigator.applications`?? (internal/investigate/investigate.go:418), `Investigator.changes`?? (internal/investigate/changes.go:252), `Investigator.checks`?? (internal/investigate/checks.go:148), `Investigator.events`?? (internal/investigate/investigate.go:381), `Investigator.nodes`?? (internal/investigate/investigate.go:466), `Investigator.pods`?? (internal/investigate/investigate.go:241)
 - Calls: `Source.object`
 - Libraries: encoding
 
 ## Source.Get
 Warden · `internal/demo/demo.go:99` · go
-- Called by: `Alert.Expr`?? (internal/alert/alert.go:72), `Client.do`?? (internal/gh/gh.go:68), `Investigator.logs`?? (internal/investigate/investigate.go:335)
-- Tests: `TestQueryRangeDropsBadPoints`?? (internal/vm/vm_test.go:56)
+- Called by: `Alert.Expr`?? (internal/alert/alert.go:72), `Client.do`?? (internal/gh/gh.go:68), `Investigator.logs`?? (internal/investigate/investigate.go:339)
 - Libraries: strings
 
 ## Source.workloads
@@ -77,7 +76,7 @@ Warden · `internal/demo/demo.go:312` · go
 
 ## Source.Query
 Warden · `internal/demo/demo.go:382` · go
-- Called by: `Alert.Expr`?? (internal/alert/alert.go:72), `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Builder.diskBusy`?? (internal/statusmap/statusmap.go:179), `Console.Blast`?? (internal/console/console.go:431), `Investigator.metric`?? (internal/investigate/investigate.go:487), `Server.diskLine`?? (internal/server/summary.go:199)
+- Called by: `Alert.Expr`?? (internal/alert/alert.go:72), `Builder.Build`?? (internal/services/services.go:174), `Builder.Build`?? (internal/statusmap/statusmap.go:219), `Builder.diskBusy`?? (internal/statusmap/statusmap.go:179), `Console.Blast`?? (internal/console/console.go:431), `Investigator.metric`?? (internal/investigate/investigate.go:491), `Server.diskLine`?? (internal/server/summary.go:199)
 - Calls: `Source.blast`, `Source.value`, `namespaces`, `signal`
 - Libraries: fmt, strings
 

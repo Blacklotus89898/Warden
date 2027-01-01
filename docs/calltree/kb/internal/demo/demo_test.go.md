@@ -15,10 +15,10 @@ Warden · `internal/demo/demo_test.go:72` · go
 
 ## TestDemoInvestigationHasChangesAndFindings
 Warden · `internal/demo/demo_test.go:86` · go
-- Calls: `Investigator.Run` (internal/investigate/investigate.go:145), `New` (internal/demo/demo.go:69)
+- Calls: `Investigator.Run` (internal/investigate/investigate.go:149), `New` (internal/demo/demo.go:69)
 - Libraries: context, strings, testing, time
 
 ## TestDemoGitHubOpensPRs
 Warden · `internal/demo/demo_test.go:107` · go
-- Calls: `Fixer.Handle` (internal/fixer/fixer.go:179), `Investigator.Run` (internal/investigate/investigate.go:145), `New` (internal/demo/demo.go:69), `Open` (internal/journal/journal.go:72)
+- Calls: `Fixer.Handle` (internal/fixer/fixer.go:179), `Investigator.Run` (internal/investigate/investigate.go:149), `New` (internal/demo/demo.go:69), `Open` (internal/journal/journal.go:72)
 - Libraries: context, path, testing, time

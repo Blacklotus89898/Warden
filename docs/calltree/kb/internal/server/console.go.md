@@ -48,7 +48,7 @@ Warden · `internal/server/console.go:296` · go
 Warden · `internal/server/console.go:334` · go
 - Called by: `Server.consoleRoutes` (registers) (internal/server/console.go:46)
 - Calls: `Journal.Append` (internal/journal/journal.go:91), `Journal.CountSince` (internal/journal/journal.go:138), `Server.cap` (internal/server/server.go:206), `Server.now` (internal/server/server.go:213), `Server.writeGuard`, `newID` (internal/server/server.go:200), `validName`, `writeJSON` (internal/server/server.go:658)
-- Guessed: `Investigator.Run`? (internal/investigate/investigate.go:145)
+- Guessed: `Investigator.Run`? (internal/investigate/investigate.go:149)
 - Libraries: context, encoding, fmt, net, sync, time
 
 ## Server.handleDiagnosis
