@@ -371,6 +371,8 @@ does the same into `<dir>/warden-<UTC time>.db` and then deletes its own older c
 | `WARDEN_AUTH_JWKS_URL` | — | authentik provider JWKS (`http://authentik.default.svc:9000/application/o/<slug>/jwks/`). Set in production: the console user then comes only from a verified `X-Authentik-Jwt` |
 | `WARDEN_AUTH_AUDIENCE` | — | **required with a JWKS URL**: the provider's client ID, which must be in `aud`. Without it the console refuses every sign-in (a token minted for another authentik app would otherwise pass); the rest of Warden runs |
 | `WARDEN_AUTH_ISSUER` | — | optional exact `iss` |
+| `WARDEN_AUTH_JWT_HEADER` | `X-Authentik-Jwt` | the header the gateway puts the signed JWT in; `Authorization` takes a `Bearer` token. Only this header counts |
+| `WARDEN_AUTH_USER_CLAIM` | `preferred_username` | the string claim that is the console user (e.g. `email`); missing or empty falls back to `sub` |
 | `WARDEN_USER_HEADER` | `X-Authentik-Username` | **development only**, used when no JWKS is set: the header is trusted as-is. Every console API call requires a user either way, so a missing gateway policy fails closed |
 | `WARDEN_LOCAL_USER` | empty | Single-user mode: every console request is this user and the user header is ignored. Only behind `kubectl port-forward` (the Helm chart refuses an Ingress with it); refused together with `WARDEN_AUTH_JWKS_URL` |
 | `WARDEN_MAP_HOSTS` | — | `label=namespace,…` for front-door hosts whose first label isn't a namespace or app name (`grafana=monitoring`). Used by both the map and front-door investigations |

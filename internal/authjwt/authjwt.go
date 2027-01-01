@@ -1,5 +1,6 @@
-// Package authjwt verifies the JWT authentik's proxy outpost forwards with
-// every request it allows (X-Authentik-Jwt), so the console's notion of "who
+// Package authjwt verifies the JWT an auth gateway forwards with every request
+// it allows (authentik's X-Authentik-Jwt by default; oauth2-proxy, Pomerium,
+// Cloudflare Access and Google IAP sign one too), so the console's notion of "who
 // is signed in" can't be spoofed by a client, or by a pod calling Warden's
 // Service directly, that simply sets a username header.
 //
@@ -31,8 +32,11 @@ type Verifier struct {
 	JWKSURL  string // http://authentik.default.svc:9000/application/o/<slug>/jwks/
 	Issuer   string // optional: exact "iss"
 	Audience string // required: must be in "aud" (the provider's client ID)
-	HTTP     *http.Client
-	Now      func() time.Time
+	// UserClaim names the string claim that is the username (default
+	// preferred_username). Missing, empty or not a string: "sub" is used.
+	UserClaim string
+	HTTP      *http.Client
+	Now       func() time.Time
 	// CacheFor is how long a fetched key set is reused (default 10m). An
 	// unknown key ID refetches at most once per minute.
 	CacheFor time.Duration
@@ -151,13 +155,30 @@ func (v *Verifier) Verify(ctx context.Context, token string) (*Claims, error) {
 	if !ok {
 		return nil, invalid("audience")
 	}
-	if c.Username == "" {
-		c.Username = c.Subject
+	if v.UserClaim != "" && v.UserClaim != "preferred_username" {
+		c.Username = stringClaim(parts[1], v.UserClaim)
+	}
+	if c.Username = strings.TrimSpace(c.Username); c.Username == "" {
+		c.Username = strings.TrimSpace(c.Subject)
 	}
 	if c.Username == "" {
 		return nil, invalid("no username")
 	}
 	return &c, nil
+}
+
+// stringClaim is the claim name in the (already verified) payload seg, or ""
+// when it is missing or not a string.
+func stringClaim(seg, name string) string {
+	var m map[string]json.RawMessage
+	if decodeJSON(seg, &m) != nil {
+		return ""
+	}
+	var v string
+	if json.Unmarshal(m[name], &v) != nil {
+		return ""
+	}
+	return v
 }
 
 func decodeJSON(seg string, out any) error {

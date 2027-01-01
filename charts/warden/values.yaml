@@ -34,13 +34,22 @@ auth:
   #   chart refuses an Ingress with it).
   # header: trust auth.userHeader, set by an auth proxy that strips it from
   #   clients first.
-  # oidc: verify a signed JWT against auth.jwksUrl (authentik's X-Authentik-Jwt).
+  # oidc: verify the signed JWT your auth gateway forwards against auth.jwksUrl
+  #   (authentik, oauth2-proxy, Pomerium, Cloudflare Access, Google IAP).
   mode: local
   localUser: admin
   userHeader: X-Authentik-Username
   jwksUrl: ""
   issuer: ""
   audience: ""
+  # oidc: the header holding the JWT. Authorization = a Bearer token
+  # (oauth2-proxy --pass-authorization-header); Pomerium
+  # X-Pomerium-Jwt-Assertion; Cloudflare Cf-Access-Jwt-Assertion; Google IAP
+  # X-Goog-Iap-Jwt-Assertion.
+  jwtHeader: X-Authentik-Jwt
+  # oidc: the string claim that is the username (email for Cloudflare Access
+  # and IAP); missing falls back to sub.
+  userClaim: preferred_username
 
 notify:
   ntfy:

@@ -199,15 +199,34 @@ func (s *Server) consoleRoutes(mux *http.ServeMux) {
 	})
 }
 
-// JWTHeader is where authentik's proxy outpost forwards the signed token.
+// JWTHeader is where authentik's proxy outpost forwards the signed token: the
+// default when Server.TokenHeader is empty.
 const JWTHeader = "X-Authentik-Jwt"
 
+// token is the signed JWT the gateway forwarded, "" if none. Only the
+// configured header counts; Authorization must carry a Bearer token.
+func (s *Server) token(r *http.Request) string {
+	name := s.TokenHeader
+	if name == "" {
+		name = JWTHeader
+	}
+	v := strings.TrimSpace(r.Header.Get(name))
+	if http.CanonicalHeaderKey(name) != "Authorization" {
+		return v
+	}
+	scheme, tok, ok := strings.Cut(v, " ")
+	if !ok || !strings.EqualFold(scheme, "Bearer") {
+		return ""
+	}
+	return strings.TrimSpace(tok)
+}
+
 // user is the signed-in operator, "" if none. With a verifier, only a valid
-// authentik JWT counts: a username header alone is ignored, so neither a LAN
+// gateway JWT counts: a username header alone is ignored, so neither a LAN
 // client nor a pod calling the Service directly can claim to be someone.
 func (s *Server) user(r *http.Request) string {
 	if s.Auth != nil {
-		tok := strings.TrimSpace(r.Header.Get(JWTHeader))
+		tok := s.token(r)
 		if tok == "" {
 			return ""
 		}

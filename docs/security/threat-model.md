@@ -96,10 +96,19 @@ Warden enforces the token on `/investigations` and `/alerts` when one is configu
 only the public paths: the Homelab gateway does (`/map`, `/services`, `/console`,
 `/health`), and so does the Helm chart's ingress (`/map`, `/services`, `/console`).
 
-- Console identity comes only from a signed identity token (`X-Authentik-Jwt` today),
-  verified against the provider's public JWKS: RS256 or ES256, expiry, issuer, audience.
-  A bare username header is ignored, so a pod calling the Service directly cannot claim
-  to be someone.
+- Console identity comes only from a signed identity token, read from one configured
+  header (`WARDEN_AUTH_JWT_HEADER`, default `X-Authentik-Jwt`; `Authorization` must be
+  `Bearer`) and verified against the provider's public JWKS: RS256 or ES256, expiry,
+  issuer, audience. A bare username header, or a token in any other header, is ignored,
+  so a pod calling the Service directly cannot claim to be someone. The username is one
+  claim (`WARDEN_AUTH_USER_CLAIM`, default `preferred_username`, else `sub`).
+  **Pinned** (`TestConsoleUserComesFromVerifiedJWT`, `TestConsoleJWTFromConfiguredHeader`,
+  `TestVerify`, `TestUserClaim`, `TestJWKSDown`).
+- Data flow: the gateway signs in the user and forwards the JWT; Warden fetches only the
+  JWKS URL the operator set (one `GET`, cached 10 minutes, an unknown key ID refetches at
+  most once a minute, so key rotation needs no restart). No `.well-known` discovery, no
+  client secret, no login redirect in Warden. If the JWKS is unreachable, sign-in is
+  refused; the public pages keep working.
 - Console writes need `Content-Type: application/json`, the `X-Warden-Request: 1` header
   (CSRF) and a signed-in user. They reach only Warden's own journal: an operator
   investigation (the same read-only collectors, rate-limited) or a diagnosis

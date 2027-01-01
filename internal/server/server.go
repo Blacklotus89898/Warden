@@ -102,6 +102,9 @@ type Server struct {
 	// comes from the verified token. When nil, UserHeader is trusted as-is
 	// (local development only: any client can set a header).
 	Auth *authjwt.Verifier
+	// TokenHeader is the header the gateway puts the signed JWT in (default
+	// JWTHeader; "Authorization" takes a Bearer token). Used only with Auth.
+	TokenHeader string
 	// UserHeader names the header the auth proxy sets to the signed-in user
 	// (authentik: X-Authentik-Username); used only when Auth is nil.
 	UserHeader string

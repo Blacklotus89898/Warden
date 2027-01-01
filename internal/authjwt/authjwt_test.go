@@ -150,3 +150,39 @@ func TestNoAudienceRefusesEverything(t *testing.T) {
 		t.Error("and must not even fetch keys")
 	}
 }
+
+// W03: other gateways name the user in another claim (email for Cloudflare
+// Access and Google IAP). Missing or non-string falls back to sub; neither refuses.
+func TestUserClaim(t *testing.T) {
+	ts, _ := jwks(t)
+	ctx := context.Background()
+	base := func() map[string]any { c := good(); delete(c, "preferred_username"); return c }
+	cases := []struct {
+		name, claim string
+		set         map[string]any
+		want        string // "" = refused
+	}{
+		{"default claim", "", map[string]any{"preferred_username": "steve"}, "steve"},
+		{"email", "email", map[string]any{"email": "ops@example.com", "preferred_username": "steve"}, "ops@example.com"},
+		{"custom claim", "upn", map[string]any{"upn": "ops"}, "ops"},
+		{"missing falls back to sub", "email", map[string]any{"sub": "u-123"}, "u-123"},
+		{"non-string falls back to sub", "upn", map[string]any{"upn": 42, "sub": "u-123"}, "u-123"},
+		{"malformed standard claim refuses", "email", map[string]any{"email": 42, "sub": "u-123"}, ""},
+		{"empty falls back to sub", "email", map[string]any{"email": "  ", "sub": "u-123"}, "u-123"},
+		{"nothing refuses", "email", map[string]any{}, ""},
+	}
+	for _, c := range cases {
+		claims := base()
+		for k, v := range c.set {
+			claims[k] = v
+		}
+		v := &Verifier{JWKSURL: ts.URL, Audience: "warden-client", UserClaim: c.claim, Now: func() time.Time { return now }}
+		got, err := v.Verify(ctx, sign(t, "ES256", "ec1", claims))
+		switch {
+		case c.want == "" && !errors.Is(err, ErrInvalid):
+			t.Errorf("%s: want refused, got %+v %v", c.name, got, err)
+		case c.want != "" && (err != nil || got.Username != c.want):
+			t.Errorf("%s: got %+v %v, want user %q", c.name, got, err, c.want)
+		}
+	}
+}

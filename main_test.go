@@ -29,6 +29,13 @@ func TestAuthFromEnvOIDC(t *testing.T) {
 	}
 }
 
+func TestAuthFromEnvUserClaim(t *testing.T) {
+	auth, _, err := authFromEnv(env(map[string]string{"WARDEN_AUTH_JWKS_URL": "http://x/jwks", "WARDEN_AUTH_AUDIENCE": "a", "WARDEN_AUTH_USER_CLAIM": " email "}))
+	if err != nil || auth == nil || auth.UserClaim != "email" {
+		t.Fatalf("auth %+v err %v", auth, err)
+	}
+}
+
 func TestLinkURL(t *testing.T) {
 	for in, want := range map[string]string{
 		"":                                    "",

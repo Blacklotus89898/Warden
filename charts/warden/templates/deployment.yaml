@@ -63,6 +63,10 @@ spec:
               value: {{ .Values.auth.issuer | quote }}
             - name: WARDEN_AUTH_AUDIENCE
               value: {{ .Values.auth.audience | quote }}
+            - name: WARDEN_AUTH_JWT_HEADER
+              value: {{ .Values.auth.jwtHeader | quote }}
+            - name: WARDEN_AUTH_USER_CLAIM
+              value: {{ .Values.auth.userClaim | quote }}
             {{- end }}
             {{- with .Values.notify.ntfy.url }}
             - name: WARDEN_NTFY_URL
