@@ -198,10 +198,12 @@ func main() {
 		GrafanaURL: os.Getenv("WARDEN_GRAFANA_URL"),
 		Summary:    summary,
 		Auth:       auth,
-		UserHeader: envOr("WARDEN_USER_HEADER", "X-Authentik-Username"),
-		LocalUser:  localUser,
-		APIToken:   apiToken,
-		Notify:     notifier,
+		// Where the gateway puts the signed JWT (default X-Authentik-Jwt).
+		TokenHeader: strings.TrimSpace(os.Getenv("WARDEN_AUTH_JWT_HEADER")),
+		UserHeader:  envOr("WARDEN_USER_HEADER", "X-Authentik-Username"),
+		LocalUser:   localUser,
+		APIToken:    apiToken,
+		Notify:      notifier,
 	}
 	if p := os.Getenv("WARDEN_CREDENTIALS_FILE"); p != "" {
 		srv.Creds = func() ([]creds.Item, error) { return creds.Load(p) } // re-read: ConfigMap edits show without a restart
@@ -298,7 +300,7 @@ func apiTokenFromEnv(getenv func(string) string) (func() (string, error), error)
 	return read, nil
 }
 
-// authFromEnv picks how the console knows its user: authentik's signed JWT
+// authFromEnv picks how the console knows its user: a gateway's signed JWT
 // (WARDEN_AUTH_JWKS_URL), or single-user mode (WARDEN_LOCAL_USER), never both.
 // Neither: the user header is trusted as-is (development only).
 func authFromEnv(getenv func(string) string) (*authjwt.Verifier, string, error) {
@@ -307,7 +309,8 @@ func authFromEnv(getenv func(string) string) (*authjwt.Verifier, string, error) 
 		return nil, "", errors.New("WARDEN_LOCAL_USER and WARDEN_AUTH_JWKS_URL are both set: pick one")
 	}
 	if jwks != "" {
-		return &authjwt.Verifier{JWKSURL: jwks, Issuer: getenv("WARDEN_AUTH_ISSUER"), Audience: getenv("WARDEN_AUTH_AUDIENCE")}, "", nil
+		return &authjwt.Verifier{JWKSURL: jwks, Issuer: getenv("WARDEN_AUTH_ISSUER"), Audience: getenv("WARDEN_AUTH_AUDIENCE"),
+			UserClaim: strings.TrimSpace(getenv("WARDEN_AUTH_USER_CLAIM"))}, "", nil
 	}
 	return nil, local, nil
 }

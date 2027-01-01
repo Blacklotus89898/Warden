@@ -239,6 +239,55 @@ func TestConsoleUserComesFromVerifiedJWT(t *testing.T) {
 	}
 }
 
+// W03: another gateway's header. Only the configured header counts; with
+// Authorization the token must be a Bearer one.
+func TestConsoleJWTFromConfiguredHeader(t *testing.T) {
+	key, _ := rsa.GenerateKey(rand.Reader, 2048)
+	b64 := func(b []byte) string { return base64.RawURLEncoding.EncodeToString(b) }
+	ks := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{"keys": []map[string]string{
+			{"kty": "RSA", "kid": "k1", "n": b64(key.N.Bytes()), "e": b64(big.NewInt(int64(key.E)).Bytes())}}})
+	}))
+	defer ks.Close()
+	h, _ := json.Marshal(map[string]string{"alg": "RS256", "kid": "k1"})
+	c, _ := json.Marshal(map[string]any{"email": "ops@example.com", "sub": "u1", "aud": "warden", "exp": time.Now().Add(time.Hour).Unix()})
+	in := b64(h) + "." + b64(c)
+	sum := sha256.Sum256([]byte(in))
+	sig, _ := rsa.SignPKCS1v15(rand.Reader, key, crypto.SHA256, sum[:])
+	tok := in + "." + b64(sig)
+
+	cases := []struct {
+		name, header string
+		send         map[string]string
+		want         int
+	}{
+		{"bearer in Authorization", "Authorization", map[string]string{"Authorization": "Bearer " + tok}, 200},
+		{"bearer, any case", "Authorization", map[string]string{"Authorization": "bearer " + tok}, 200},
+		{"Authorization without Bearer", "Authorization", map[string]string{"Authorization": tok}, 401},
+		{"Basic credentials", "Authorization", map[string]string{"Authorization": "Basic b3BzOnB3"}, 401},
+		{"token in the default header is ignored", "Authorization", map[string]string{JWTHeader: tok}, 401},
+		{"raw token in a gateway header", "Cf-Access-Jwt-Assertion", map[string]string{"Cf-Access-Jwt-Assertion": tok}, 200},
+		{"default header still works", "", map[string]string{JWTHeader: tok}, 200},
+	}
+	for _, tc := range cases {
+		s, _, mux, _ := consoleServer(t)
+		s.Auth = &authjwt.Verifier{JWKSURL: ks.URL, Audience: "warden", UserClaim: "email"}
+		s.TokenHeader = tc.header
+		req := httptest.NewRequest(http.MethodGet, "/console/api/whoami", nil)
+		for k, v := range tc.send {
+			req.Header.Set(k, v)
+		}
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Errorf("%s: got %d, want %d (%s)", tc.name, rec.Code, tc.want, rec.Body)
+		}
+		if tc.want == 200 && !strings.Contains(rec.Body.String(), "ops@example.com") {
+			t.Errorf("%s: user must be the email claim: %s", tc.name, rec.Body)
+		}
+	}
+}
+
 // Review fix 4: the evidence page shows where a fix PR ended up, not the state
 // frozen in the bundle.
 func TestInvestigationShowsFixOutcome(t *testing.T) {

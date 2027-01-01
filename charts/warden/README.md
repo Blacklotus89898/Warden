@@ -52,6 +52,8 @@ namespaces that have metrics.
 | `auth.jwksUrl` | `""` | oidc: the provider's JWKS URL (required) |
 | `auth.issuer` | `""` | oidc: expected `iss` |
 | `auth.audience` | `""` | oidc: expected `aud` |
+| `auth.jwtHeader` | `X-Authentik-Jwt` | oidc: the header your gateway puts the signed JWT in; `Authorization` takes a Bearer token (oauth2-proxy `--pass-authorization-header`, Pomerium `X-Pomerium-Jwt-Assertion`, Cloudflare Access `Cf-Access-Jwt-Assertion`, Google IAP `X-Goog-Iap-Jwt-Assertion`) |
+| `auth.userClaim` | `preferred_username` | oidc: the claim shown as the user (`email` for Cloudflare Access and IAP); missing falls back to `sub` |
 | `notify.ntfy.url` | `""` | ntfy server for digests; empty: no pushes |
 | `notify.ntfy.topic` | `warden` | ntfy topic |
 | `notify.webhook.existingSecret` | `""` | Secret with key `url` (Slack incoming webhook or JSON endpoint, https); every push also goes there. Empty: off |
@@ -120,8 +122,12 @@ namespaces that have metrics.
 - **Header mode** trusts `auth.userHeader` as sent. It is only safe behind a
   proxy that strips that header from clients and sets it itself, with
   nothing else able to reach the pod (use the NetworkPolicy).
-- **oidc mode** verifies a signed JWT against `auth.jwksUrl`; use it for a
-  shared install.
+- **oidc mode** verifies a signed JWT (RS256 or ES256) from `auth.jwtHeader`
+  against `auth.jwksUrl`, with expiry, `auth.audience` (required) and
+  `auth.issuer`; use it for a shared install. Any gateway that signs a JWT
+  works. The JWKS is cached 10 minutes and a new key ID refetches it (at most
+  once a minute), so key rotation needs no restart. Warden does not run the
+  login itself and does not use `.well-known` discovery: set the JWKS URL.
 - **`/alerts` and `/investigations` need the API token** (`api.*`), sent as
   `Authorization: Bearer`. Refused alerts are counted in
   `warden_alerts_unauthorized_total` and raise WardenRejectingAlerts. To

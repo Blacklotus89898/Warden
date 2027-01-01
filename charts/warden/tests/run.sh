@@ -71,6 +71,12 @@ paths=$(yq 'select(.kind == "Ingress") | .spec.rules[].http.paths[] | .pathType 
 [ "$paths" = "Exact /map,Exact /map.json,Exact /services.json,Prefix /console,Prefix /services" ] || fail "oidc: Ingress paths are $paths"
 [ -n "$(env_of "$oidc" WARDEN_AUTH_JWKS_URL)" ] || fail "oidc: JWKS"
 [ -z "$(env_of "$oidc" WARDEN_LOCAL_USER)" ] || fail "oidc: no local user"
+[ "$(env_of "$oidc" WARDEN_AUTH_JWT_HEADER)" = X-Authentik-Jwt ] || fail "oidc: default JWT header"
+[ "$(env_of "$oidc" WARDEN_AUTH_USER_CLAIM)" = preferred_username ] || fail "oidc: default user claim"
+cf=$(render -f $tests/values-oidc-ingress.yaml --set auth.jwtHeader=Cf-Access-Jwt-Assertion --set auth.userClaim=email)
+[ "$(env_of "$cf" WARDEN_AUTH_JWT_HEADER)" = Cf-Access-Jwt-Assertion ] || fail "oidc: jwtHeader"
+[ "$(env_of "$cf" WARDEN_AUTH_USER_CLAIM)" = email ] || fail "oidc: userClaim"
+render -f $tests/values-oidc-ingress.yaml --set 'auth.jwtHeader=X-Jwt: x' >/dev/null 2>&1 && fail "oidc: a jwtHeader with a colon accepted"
 
 err=$(render --set ingress.enabled=true 2>&1 >/dev/null) && fail "guard: local+ingress rendered"
 grep -q 'auth.mode=local is port-forward only' <<<"$err" || fail "guard message (local+ingress): $err"
